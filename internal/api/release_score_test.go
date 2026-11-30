@@ -39,8 +39,8 @@ func TestScoreColumnEqualsTheSumOfItsParts(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			var p searchResultPayload
-			p.setPreferredHits(tc.profile, tc.title)
-			setFormatScore(&p, tc.profile, tc.title)
+			p.setPreferredHits(tc.profile, tc.title, 0)
+			setFormatScore(&p, tc.profile, tc.title, 0)
 			if p.Score == nil {
 				t.Fatal("the profile scores something, so the release has a score")
 			}
@@ -60,7 +60,7 @@ func TestScoreColumnEqualsTheSumOfItsParts(t *testing.T) {
 	// A profile that scores nothing has no Score column.
 	var p searchResultPayload
 	plain := quality.Presets()[quality.Preset1080p]
-	p.setPreferredHits(plain, "Heat.1995.1080p.WEB-DL.x265-GRP")
+	p.setPreferredHits(plain, "Heat.1995.1080p.WEB-DL.x265-GRP", 0)
 	if p.Score != nil {
 		t.Fatalf("score %d for a profile with no formats or terms", *p.Score)
 	}

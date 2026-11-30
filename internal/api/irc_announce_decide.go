@@ -169,6 +169,8 @@ func (d ircDecider) finish(o announce.DecideOptions, item string, grab func(url 
 			return announce.Decision{Action: announce.DecisionSkipped, Reason: "Already being downloaded.", Item: item}
 		case errors.Is(err, errNZBLinkHeld):
 			return announce.Decision{Action: announce.DecisionSkipped, Reason: "That release is held back for a few hours because its indexer sent a web page instead of the NZB file.", Item: item}
+		case errors.Is(err, errGrabLimit):
+			return announce.Decision{Action: announce.DecisionSkipped, Reason: "Its indexer has reached its daily grab limit, or is only used when you search by hand.", Item: item}
 		case errors.Is(err, errBlocklisted):
 			return announce.Decision{Action: announce.DecisionSkipped, Reason: "That release is on the blocklist.", Item: item}
 		case errors.Is(err, errTorrentsDisabled):

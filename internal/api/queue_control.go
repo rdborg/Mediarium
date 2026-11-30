@@ -238,12 +238,13 @@ func (s *Server) preparePipeline(item queue.Item) (func(), error) {
 		if err != nil {
 			return nil, errors.New("That show isn't in your library any more.")
 		}
-		season, episodes := resolveTVTarget(item.ReleaseTitle, item.Season, item.Episode)
+		season, episodes := s.resolveTVTargetFor(series, item.ReleaseTitle, item.Season, item.Episode)
 		if season == 0 && len(episodes) == 0 {
 			return nil, errors.New("Couldn't tell which season this download is for.")
 		}
 		targets, err := s.tvGrabTargetsFor(series.ID, item.ReleaseTitle, season, episodes)
 		if err != nil {
+			slog.Info("queue: no episode to download into", "queueId", item.ID, "season", season, "err", err)
 			return nil, errors.New("Those episodes are already in your library.")
 		}
 		for i := range targets {

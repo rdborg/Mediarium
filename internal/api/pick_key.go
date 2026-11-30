@@ -109,7 +109,7 @@ func (p *picker) best() (int, bool) {
 
 // keyFor is the pickKey of a release that profile accepts.
 func keyFor(profile quality.Profile, rel parser.Release, res *indexers.Result) pickKey {
-	k := pickKey{alive: 1, language: profile.LanguageRank(rel), tier: profile.TierRank(quality.Classify(rel)), sub: quality.Rank(quality.Classify(rel)), score: profile.Score(res.Title)}
+	k := pickKey{alive: 1, language: profile.LanguageRank(rel), tier: profile.TierRank(quality.Classify(rel)), sub: quality.Rank(quality.Classify(rel)), score: profile.ScoreSized(res.Title, res.SizeBytes)}
 	if res.SeedersKnown && !res.Cached && res.Seeders <= 0 {
 		k.alive = 0
 	}

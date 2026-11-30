@@ -33,10 +33,16 @@ func rejectionsFor(title string, profile quality.Profile, downloaded bool, curre
 // (not allowed, or only as a fallback) and upgrade (the file you have is as
 // good or better, or the import would turn the release away: keeps).
 func rejectionReasonsFor(title string, profile quality.Profile, downloaded bool, currentQuality, currentRelease string, keeps importKeeps) []releaseReason {
+	return rejectionReasonsSized(title, 0, profile, downloaded, currentQuality, currentRelease, keeps)
+}
+
+// rejectionReasonsSized is rejectionReasonsFor for a release of a known size in
+// bytes, so the size conditions of the custom formats count in the minimum score.
+func rejectionReasonsSized(title string, size int64, profile quality.Profile, downloaded bool, currentQuality, currentRelease string, keeps importKeeps) []releaseReason {
 	var out []releaseReason
 	rel := parser.Parse(title)
 	tier := quality.Classify(rel)
-	if ok, why := profile.TitleAllowed(title); !ok {
+	if ok, why := profile.TitleAllowedRelSized(title, rel, size); !ok {
 		out = append(out, releaseReason{"profile", why})
 	}
 	if reason := profile.LanguageReason(rel); reason != "" {
@@ -72,11 +78,11 @@ func rejectionReasonsFor(title string, profile quality.Profile, downloaded bool,
 
 // setFormatScore adds a release's custom-format score when the profile
 // scores formats.
-func setFormatScore(p *searchResultPayload, profile quality.Profile, title string) {
+func setFormatScore(p *searchResultPayload, profile quality.Profile, title string, size int64) {
 	if len(profile.Formats) == 0 {
 		return
 	}
-	score, hits := profile.FormatBreakdown(title)
+	score, hits := profile.FormatBreakdownSized(title, size)
 	p.FormatScore = &score
 	p.Formats = hits
 	p.MinScore, p.UpgradeUntil = profile.MinFormatScore, profile.CutoffFormatScore
@@ -155,13 +161,13 @@ func (s *Server) handleMovieSearch(w http.ResponseWriter, r *http.Request) {
 		p := s.toSearchResultPayload(res)
 		p.MatchedTitle = matchedOtherTitle(res.Title, m.Title, m.AltTitles)
 		p.Blocklisted = releaseBlocked(blocked, res, blocklist.Scope{MovieID: m.ID})
-		p.addReasonList(rejectionReasonsFor(res.Title, profile, m.Status == library.StatusDownloaded, m.Quality, m.ReleaseTitle, keeps))
+		p.addReasonList(rejectionReasonsSized(res.Title, res.SizeBytes, profile, m.Status == library.StatusDownloaded, m.Quality, m.ReleaseTitle, keeps))
 		p.addReasons("size", sizeReasons(res.Title, res.SizeBytes))
 		if beforeHome && looksLikeHomeCopy(res.Title) {
 			p.addReasons("release", []string{cinemaCopyWarning})
 		}
 		p.addStateReasons()
-		setFormatScore(&p, profile, res.Title)
+		setFormatScore(&p, profile, res.Title, res.SizeBytes)
 		p.AcceptedBy = acceptedBy(profile, res.Title)
 		out = append(out, p)
 		found = append(found, res)

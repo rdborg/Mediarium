@@ -10,6 +10,7 @@ import { apiKey as apiKeyCheck, firstError, maxLength, numberRange, required, ur
 import { plural, t, st } from '../i18n'
 import { untilText } from '../delayText'
 import TipLabel from './TipLabel'
+import InfoTip from './InfoTip'
 import KnownFixHint from './KnownFixHint'
 import { EXTRA_KINDS, addToText, buildExtra, suggestionsFor, textsFrom, type CapCategory, type ExtraKind } from '../extraCategories'
 
@@ -27,6 +28,8 @@ export default function IndexerCard({ indexer: i, onChanged, onToggle, onRemove 
   const [baseUrl, setBaseUrl] = useState(i.baseUrl)
   const [apiKey, setApiKey] = useState('')
   const [perDay, setPerDay] = useState(String(i.requestsPerDay ?? 0))
+  const [grabDay, setGrabDay] = useState(String(i.grabsPerDay ?? 0))
+  const [manualOnly, setManualOnly] = useState(!!i.manualOnly)
   const [saving, setSaving] = useState(false)
   const [prio, setPrio] = useState(String(i.priority ?? 25))
   const [minSeed, setMinSeed] = useState(String(i.minSeeders ?? 0))
@@ -51,6 +54,7 @@ export default function IndexerCard({ indexer: i, onChanged, onToggle, onRemove 
   const v = useValidation({
     name: firstError(required(name, t('Give this indexer a name.')), maxLength(name, 80, t('The name'))),
     perDay: numberRange(perDay, t('Requests per day'), { min: 0, max: 100000 }),
+    grabDay: numberRange(grabDay, t('Grabs per day'), { min: 0, max: 100000 }),
     ...(site ? {} : Object.fromEntries(EXTRA_KINDS.map((k) => [`extra_${k}`, extra.errors[k] ?? null]))),
     ...(site
       ? i.localSite
@@ -109,8 +113,10 @@ export default function IndexerCard({ indexer: i, onChanged, onToggle, onRemove 
 
   // Two short lines: what the daily limit and the feed check say, then the last test.
   const limitText = i.dailyLimit ? (i.limitNote ? st(i.limitNote) : t('{used} of {limit} requests today', { used: i.requestsToday ?? 0, limit: i.dailyLimit })) : ''
-  const limitBad = !!i.dailyLimit && !!i.limitNote
-  const info = [limitText, i.rssNote ? st(i.rssNote) : ''].filter(Boolean).join(' \u00b7 ')
+  const grabText = i.grabsPerDay ? t('{used} of {limit} grabs today', { used: i.grabsToday ?? 0, limit: i.grabsPerDay }) : ''
+  const grabsUsedUp = !!i.grabsPerDay && (i.grabsToday ?? 0) >= i.grabsPerDay
+  const limitBad = (!!i.dailyLimit && !!i.limitNote) || grabsUsedUp
+  const info = [i.manualOnly ? t('Only used when you search by hand.') : '', limitText, grabText, i.rssNote ? st(i.rssNote) : ''].filter(Boolean).join(' \u00b7 ')
   const testFull = i.lastTestAt ? (i.lastTestError ? t('Last test failed {when}: {error}', { when: timeAgo(i.lastTestAt), error: friendlyIndexerError(i.lastTestError) }) : t('Last test passed {when}', { when: timeAgo(i.lastTestAt) })) : ''
   // A pass from more than a day ago says little any more, so it is shown dimmer. A failure never fades.
   const testOld = !!i.lastTestAt && !i.lastTestError && Date.now() - new Date(i.lastTestAt).getTime() > 86400000
@@ -167,7 +173,7 @@ export default function IndexerCard({ indexer: i, onChanged, onToggle, onRemove 
     if (!v.attempt()) return
     setSaving(true)
     try {
-      await api.updateIndexer(i.id, { name: name.trim(), requestsPerDay: Number(perDay.trim() || '0'), ...(site ? (i.localSite ? { baseUrl: baseUrl.trim() } : {}) : { baseUrl: baseUrl.trim(), apiKey: apiKey.trim(), extraCategories: extra.extra }) })
+      await api.updateIndexer(i.id, { name: name.trim(), requestsPerDay: Number(perDay.trim() || '0'), grabsPerDay: Number(grabDay.trim() || '0'), manualOnly, ...(site ? (i.localSite ? { baseUrl: baseUrl.trim() } : {}) : { baseUrl: baseUrl.trim(), apiKey: apiKey.trim(), extraCategories: extra.extra }) })
       toast.success(t('{name} saved.', { name: name.trim() || i.name }))
       setEditing(false)
       setApiKey('')
@@ -324,6 +330,15 @@ export default function IndexerCard({ indexer: i, onChanged, onToggle, onRemove 
             <TipLabel text={t('The most requests a day Mediarium makes to this indexer. Free indexers often allow only a few, such as 25. Leave it at 0 to use the limit the indexer reports, if it reports one.')} learnMore="indexers#daily-limits">{t('Requests per day')}</TipLabel>
             <input type="number" min={0} max={100000} value={perDay} onChange={(e) => setPerDay(e.target.value)} {...v.bind('perDay', perDay, setPerDay)} />
             <FieldError v={v} name="perDay" />
+          </label>
+          <label>
+            <TipLabel text={t('The most releases a day Mediarium grabs from this indexer by itself. Some indexers allow unlimited searches but only a few downloads. Once it is used up, automatic searches leave the indexer alone until midnight (UTC); you can still grab from it by hand. Leave it at 0 for no limit.')} learnMore="indexers#daily-limits">{t('Grabs per day')}</TipLabel>
+            <input type="number" min={0} max={100000} value={grabDay} onChange={(e) => setGrabDay(e.target.value)} {...v.bind('grabDay', grabDay, setGrabDay)} />
+            <FieldError v={v} name="grabDay" />
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={manualOnly} onChange={(e) => setManualOnly(e.target.checked)} /> {t('Only use when I search by hand')}
+            <InfoTip text={t('Keeps this indexer out of everything Mediarium starts by itself: automatic searches, the check for new releases and IRC announces. It is only asked when you search yourself with Choose a release.')} />
           </label>
           {!site && (
             <div className="indexer-extra">

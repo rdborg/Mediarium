@@ -55,3 +55,9 @@ test('an album is listed with its year, and its type when it is not a plain albu
   assert.equal(albumOption({ title: 'Small One', year: 2001, type: 'ep' }), 'Small One (2001) · EP')
   assert.equal(albumOption({ title: 'No Year' }), 'No Year')
 })
+
+test('a whole series is sent as season "all" and needs no episode', () => {
+  const g = { ...emptyTarget('show'), seriesId: 2, season: 'all' }
+  assert.equal(targetProblem(g), '')
+  assert.deepEqual(targetFields(g), [['seriesId', '2'], ['season', 'all'], ['episode', '0']])
+})

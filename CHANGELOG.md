@@ -8,6 +8,25 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+## [4.1.3] - 2026-11-30
+
+### Added
+- **My Stats (#213, thanks to mirisbowring on GitHub), first step.** **Settings > People and access > My Stats** shows every account what it asked for and whether each request is waiting, on its way or available, what it added itself, and the list of its requests. Administrators also see everyone's numbers on the same page, and **View stats** on each account in **All accounts** opens that person's page. Watch history and Tracearr come in a later step. See [Accounts](docs/accounts.md#my-stats).
+- **Steven Lu's popular movies as an import list (#221, thanks to BB-BenBridges on GitHub).** Under **Settings > Library and files > Import lists**, **Steven Lu's popular movies** is a new source, the same list Radarr has built in. There is nothing to paste: pick it, choose a quality profile and a folder, and the popular movies are added a few at a time like from any other list. See [Import lists](docs/lists.md).
+- **Add a whole-series pack by hand (#219, thanks to Salih800 on GitHub).** In **Add a download by hand**, the season list for a show now starts with **Every season (the whole series)**. Use it for a pack that holds all the seasons, even when its name doesn't say so. See [Activity](docs/activity.md#add-a-download-by-hand).
+- **Sort the book library by series (idea from Marco, in-app report).** The **Sort** menu on the Ebooks and Audiobooks library has a new **Series** choice. The books of a series sit together in reading order, and books without a series come after them. See [Books](docs/books.md#series).
+
+- **A grab limit per indexer (#235, thanks to mirisbowring on GitHub).** Some indexers allow unlimited searches but only a number of downloads a day. Edit the indexer and fill in **Grabs per day**: once that many releases were grabbed from it today (UTC), automatic searches, the check for new releases and IRC announces leave it alone until midnight and use the other indexers. Releases you pick by hand are never refused. The card shows "12 of 200 grabs today". See [Indexers](docs/indexers.md#daily-limits).
+- **Keep an indexer for hand searches only (#225, thanks to SanketBaraiya on GitHub).** Edit an indexer and tick **Only use when I search by hand**: automatic searches, the check for new releases and IRC announces then leave it alone, and only **Choose a release** asks it. See [Indexers](docs/indexers.md#daily-limits).
+
+### Fixed
+- **More fields for Arrmatey and other apps (#215, thanks to balkie31 on GitHub).** A Radarr-style movie file now has `qualityCutoffNotMet`, and a Lidarr-style artist and album have `ratings`, which those apps require to open the movie or music list.
+- **Size conditions of custom formats never matched (#222, thanks to sammcf on GitHub).** The score of a release was worked out from its name only, so a format with a Size condition always scored 0. The size the indexer gives is now used in the release list, in the automatic pick, in the minimum format score and in the profile simulator. See [Quality profiles](docs/quality-profiles.md).
+- **An episode that airs later today was flagged missing (#230, thanks to JCQuintas on GitHub).** The show page compared dates only, so the episode due this evening already had the amber missing badge, its season the missing dot and a **Find missing** button. It now counts an episode as aired once its exact air time has passed (the end of the day when there is no time), and shows it as unaired until then.
+- **A movie's page ignored the download queue (#228, thanks to JCQuintas on GitHub).** The status at the top said "Waiting for a release" for a movie that was queued, paused or failed, while its card in the library said so. The page now shows the same status as the card, with the percentage while it downloads.
+- **A release grabbed with your own numbering could not start (#233, thanks to andyburri on GitHub).** With **Custom numbering and names** set (library season 1 is release season 8), the grab was accepted and shown as S01E06, but when the queue started the download it read the name as season 8 again, found no such season and failed with "Those episodes are already in your library." The queue now reads the name through the show's own numbering, the same as the grab does.
+- **SABnzbd look-alikes such as AltMount could not be added (#234, thanks to Bayharbourbutcher1 on GitHub).** Some of them only answer under `/sabnzbd/api`, and Mediarium cut `/sabnzbd` off the address you typed, so it asked in the wrong place and said "That address answered, but not like SABnzbd." If the plain address gets no answer, it now tries the one with `/sabnzbd` as you typed it, and remembers which worked. See [Downloads](docs/downloads.md#sabnzbd-and-nzbget).
+
 ## [4.1.2] - 2026-11-24
 
 ### Added

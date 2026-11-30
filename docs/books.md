@@ -85,6 +85,8 @@ A cover you chose is kept apart from the automatic one, so nothing that looks th
 
 When a book is part of a series, its page (and its info page from Discover) shows **Book 2 of Harry Potter** with every book of the series in reading order, each with **Add**. Books you already have say so. A book that isn't out yet shows the day it comes out.
 
+In your own Ebooks and Audiobooks library, **Sort > Series** puts the books of a series together in reading order, with the books that have no series after them. The series comes from the book's own details (Open Library, Hardcover or Audnexus).
+
 Switch on **Follow this series** and Mediarium:
 
 - adds the books of the series you don't have yet, in the formats that are switched on (ebook first), and starts looking for the ones that are out;

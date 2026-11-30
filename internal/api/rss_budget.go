@@ -33,6 +33,9 @@ func (s *Server) rssInstances(instances []indexers.Instance) []indexers.Instance
 	calls := s.rssCallsPerRun()
 	out := make([]indexers.Instance, 0, len(instances))
 	for _, inst := range instances {
+		if inst.ManualOnly || inst.GrabQuota().Reached {
+			continue // set to be used by hand only, or no grabs left today
+		}
 		plan := inst.Tracker.RSSAdvice(inst.ID, inst.RequestsPerDay, calls)
 		if !plan.Allowed {
 			slog.Debug("rss-sync: indexer skipped to keep its daily limit for searches", "indexer", inst.Name, "budget", plan.Budget, "usedToday", plan.Used)

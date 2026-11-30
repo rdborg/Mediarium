@@ -85,3 +85,44 @@ func TestIndexerLearnsDailyLimitFromTheTestButton(t *testing.T) {
 		t.Fatalf("the day's count should be at least the limit: %+v", card)
 	}
 }
+
+// A person can set how many releases a day Mediarium grabs from an indexer by
+// itself. Leaving the field out keeps it, 0 removes it, and a silly number is
+// kept within bounds.
+func TestIndexerGrabsPerDay(t *testing.T) {
+	_, base, client := loginNewServer(t)
+	idx := newTVIndexerWith(t, nil)
+
+	created := postJSON[map[string]any](t, client, base+"/api/indexers", map[string]any{
+		"name": "Capped", "definitionId": "fixture", "baseUrl": idx.URL, "apiKey": "k", "grabsPerDay": 200,
+	}, http.StatusCreated)
+	id := int64(created["id"].(float64))
+	if created["grabsPerDay"] != float64(200) {
+		t.Fatalf("the limit should be saved: %+v", created)
+	}
+	url := fmt.Sprintf("%s/api/indexers/%d", base, id)
+	if kept := putJSONStatus(t, client, url, map[string]any{"name": "Capped 2"}, http.StatusOK); kept["grabsPerDay"] != float64(200) {
+		t.Fatalf("leaving the field out should keep it: %+v", kept)
+	}
+	if big := putJSONStatus(t, client, url, map[string]any{"grabsPerDay": 99999999}, http.StatusOK); big["grabsPerDay"] != float64(100000) {
+		t.Fatalf("a huge number should be kept to the largest: %+v", big)
+	}
+	if neg := putJSONStatus(t, client, url, map[string]any{"grabsPerDay": -5}, http.StatusOK); neg["grabsPerDay"] != float64(0) {
+		t.Fatalf("a negative number means no limit: %+v", neg)
+	}
+	list := getJSON[[]map[string]any](t, client, base+"/api/indexers")
+	if len(list) != 1 || list[0]["grabsPerDay"] != float64(0) {
+		t.Fatalf("the list should carry it too: %+v", list)
+	}
+
+	// Used by hand only: saved, kept when the field is left out, and cleared.
+	if on := putJSONStatus(t, client, url, map[string]any{"manualOnly": true}, http.StatusOK); on["manualOnly"] != true {
+		t.Fatalf("manualOnly should be saved: %+v", on)
+	}
+	if kept := putJSONStatus(t, client, url, map[string]any{"name": "Capped 3"}, http.StatusOK); kept["manualOnly"] != true {
+		t.Fatalf("leaving the field out should keep it: %+v", kept)
+	}
+	if off := putJSONStatus(t, client, url, map[string]any{"manualOnly": false}, http.StatusOK); off["manualOnly"] != nil {
+		t.Fatalf("manualOnly should be cleared: %+v", off)
+	}
+}

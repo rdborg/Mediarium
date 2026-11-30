@@ -413,7 +413,10 @@ function SeriesPage() {
 
   const creators = crewWith(tv?.crew, 'Creator')
   const today = localDate(new Date())
-  const isMissing = (e: { status: string; airDate?: string }) => e.status === 'missing' && !!e.airDate && e.airDate <= today
+  // An episode has aired once its exact air time has passed; with no exact time, once its date has come.
+  const nowMs = Date.now()
+  const hasAired = (e: { airDate?: string; airAt?: string }) => (e.airAt && !Number.isNaN(Date.parse(e.airAt)) ? Date.parse(e.airAt) <= nowMs : !!e.airDate && e.airDate <= today)
+  const isMissing = (e: { status: string; airDate?: string; airAt?: string }) => e.status === 'missing' && hasAired(e)
   // The next episode still to air, for the facts at the top.
   const next = series.episodes.filter((e) => e.airDate && e.airDate >= today).sort((a, b) => (a.airDate! < b.airDate! ? -1 : 1))[0]
   // With an exact air time the day and hour are the viewer's own; without one, the date as TMDB has it.
@@ -681,7 +684,7 @@ function SeriesPage() {
               </thead>
               <tbody>
                 {eps.map((e) => {
-                  const unaired = !e.airDate || e.airDate > today
+                  const unaired = !hasAired(e)
                   return (
                     <Fragment key={e.id}>
                     <tr>

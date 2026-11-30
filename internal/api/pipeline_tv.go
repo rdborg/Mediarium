@@ -42,6 +42,25 @@ func resolveTVTarget(releaseTitle string, hintSeason, hintEpisode int) (season i
 	return hintSeason, nil
 }
 
+// resolveTVTargetFor is resolveTVTarget read through the show's own numbering:
+// anime and daily names carry no season marker ("[Group] Show - 14" is S02E01),
+// scene numbering ("Show S01E21" is S02E01 of the show), and the person's own
+// rules ("library season 1 is release season 8") come first. The grab and the
+// moment the queue starts the download must read a name the same way, or a
+// grab that was accepted fails when it starts.
+func (s *Server) resolveTVTargetFor(series library.Series, releaseTitle string, hintSeason, hintEpisode int) (season int, episodes []int) {
+	season, episodes = resolveTVTarget(releaseTitle, hintSeason, hintEpisode)
+	raw := parser.Parse(releaseTitle)
+	if rel := s.releaseMapper(series)(raw); raw.Season == 0 && !raw.Special {
+		if (rel.Season > 0 || rel.Special) && len(rel.Episodes) > 0 {
+			season, episodes = rel.Season, rel.Episodes
+		}
+	} else if rel.Season != raw.Season || !equalInts(rel.Episodes, raw.Episodes) {
+		season, episodes = rel.Season, rel.Episodes
+	}
+	return season, episodes
+}
+
 // grabTVRelease enqueues a TV release for series and starts its pipeline in
 // the background — the TV counterpart of grabRelease.
 func (s *Server) grabTVRelease(series library.Series, hintSeason, hintEpisode int, releaseTitle, downloadURL string, sizeBytes int64, protocol indexers.Protocol) (int64, error) {
@@ -71,20 +90,7 @@ func (s *Server) grabTVOpts(series library.Series, hintSeason, hintEpisode int, 
 	if protocol == indexers.ProtocolTorrent && !s.torrentReleasesOn() {
 		return 0, errTorrentsDisabled
 	}
-	season, episodes := resolveTVTarget(releaseTitle, hintSeason, hintEpisode)
-	// Anime and daily names carry no season marker: read them the way the
-	// show numbers its episodes ("[Group] Show - 14" is S02E01), so one
-	// episode isn't taken for a whole season.
-	raw := parser.Parse(releaseTitle)
-	if rel := s.releaseMapper(series)(raw); raw.Season == 0 && !raw.Special {
-		if (rel.Season > 0 || rel.Special) && len(rel.Episodes) > 0 {
-			season, episodes = rel.Season, rel.Episodes
-		}
-	} else if rel.Season != raw.Season || !equalInts(rel.Episodes, raw.Episodes) {
-		// Scene numbering ("Show S01E21" is S02E01 of the show): the name is
-		// read through the show's numbering.
-		season, episodes = rel.Season, rel.Episodes
-	}
+	season, episodes := s.resolveTVTargetFor(series, releaseTitle, hintSeason, hintEpisode)
 	if season == 0 && len(episodes) == 0 {
 		return 0, fmt.Errorf("can't tell which season %q is for. Its title has no season marker and none was given", releaseTitle)
 	}

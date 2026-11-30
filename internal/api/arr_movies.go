@@ -28,6 +28,8 @@ type arrMovieFile struct {
 	ReleaseGroup string          `json:"releaseGroup,omitempty"`
 	Quality      arrQualityModel `json:"quality"`
 	Languages    []arrLanguage   `json:"languages"`
+	// QualityCutoffNotMet is always false: apps such as Arrmatey refuse a file without it.
+	QualityCutoffNotMet bool `json:"qualityCutoffNotMet"`
 	// MediaInfo is what Mediarium read from the file's headers; left out until it has.
 	MediaInfo *arrMediaInfo `json:"mediaInfo,omitempty"`
 }

@@ -270,7 +270,7 @@ func pickTVResultFor(results []indexers.Result, series library.Series, season, e
 	for i := range results {
 		parsed := results[i].Parsed()
 		rel := mapped(mapper, parsed)
-		if ok, _ := profile.TitleAllowedRel(results[i].Title, parsed); !ok {
+		if ok, _ := profile.TitleAllowedRelSized(results[i].Title, parsed, results[i].SizeBytes); !ok {
 			continue
 		}
 		if !matchesShowForRel(parsed, series, season) || !coversTarget(rel, season, episode) || untaggedForOtherShow(parsed, series) {

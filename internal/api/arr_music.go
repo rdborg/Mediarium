@@ -31,6 +31,13 @@ type arrLink struct {
 	Name string `json:"name"`
 }
 
+// arrRatings is Lidarr's votes and value; Mediarium has no ratings to give, so both are 0,
+// but apps such as Arrmatey refuse an artist or album without the field.
+type arrRatings struct {
+	Votes int     `json:"votes"`
+	Value float64 `json:"value"`
+}
+
 type arrArtist struct {
 	ID                int64           `json:"id,omitempty"`
 	ArtistName        string          `json:"artistName"`
@@ -54,6 +61,7 @@ type arrArtist struct {
 	Genres            []string        `json:"genres"`
 	Images            []arrImage      `json:"images"`
 	Links             []arrLink       `json:"links"`
+	Ratings           arrRatings      `json:"ratings"`
 	Statistics        *arrArtistStats `json:"statistics,omitempty"`
 }
 
@@ -72,6 +80,7 @@ type arrAlbum struct {
 	Genres         []string        `json:"genres"`
 	Images         []arrImage      `json:"images"`
 	Links          []arrLink       `json:"links"`
+	Ratings        arrRatings      `json:"ratings"`
 	Statistics     *arrArtistStats `json:"statistics,omitempty"`
 	Artist         *arrArtist      `json:"artist,omitempty"`
 }

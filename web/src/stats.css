@@ -67,3 +67,30 @@
   .stats-page .bar-row .bar-value { grid-column: 2; grid-row: 1; }
   .stats-page .bar-row .bar-label { grid-column: 1; grid-row: 1; }
 }
+
+/* My Stats: counts, what an account added, and everyone's table. */
+.my-stats .stat-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.my-stats section.card { margin-top: 18px; }
+.my-stats .stat-card { gap: 4px; }
+.my-stats-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.my-stats-who h2 { margin: 0; font-size: 1.3rem; letter-spacing: -0.02em; }
+.stat-note { margin: 0; color: var(--text-dim); }
+.my-added { display: flex; flex-wrap: wrap; gap: 8px 28px; color: var(--text-dim); }
+.my-added strong { font-family: var(--font-mono); font-weight: 500; font-size: 1.4rem; color: var(--text); margin-right: 4px; }
+.people-table { display: grid; margin-top: 8px; }
+.people-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 90px 90px max-content; align-items: center; gap: 12px; padding: 10px 4px; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); font-family: var(--font-mono); font-size: 0.86rem; }
+.people-row > :nth-child(n+2):nth-child(-n+4) { text-align: right; }
+.people-row .btn-sm { white-space: nowrap; }
+.people-head { border-top: 0; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); }
+.people-name { font-family: var(--font-body, inherit); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.people-name small { font-weight: 400; color: var(--text-faint); }
+@media (max-width: 560px) {
+  .my-stats .stat-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .my-stats .stat-card { padding: 12px 14px; }
+  .people-head { display: none; }
+  .people-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; padding: 12px 4px; }
+  .people-name { grid-column: 1 / 3; grid-row: 1; white-space: normal; }
+  .people-row > :last-child { grid-column: 3; grid-row: 1; justify-self: end; }
+  .people-row > [data-label][data-label] { grid-row: 2; text-align: left; }
+  .people-row > [data-label]::before { content: attr(data-label); display: block; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); }
+}

@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -18,16 +19,48 @@ type sab struct {
 	base   string
 	apiKey string
 	hc     *http.Client
+	// raw is the address as it was typed; alt is the address with the /sabnzbd
+	// part kept, for the clients that only answer under it (AltMount and other
+	// look-alikes). It is tried once when base gets no answer that looks like
+	// SABnzbd.
+	raw, alt string
 }
+
+// sabBases remembers which form of an address answered, so a look-alike that
+// only lives under /sabnzbd is not asked twice on every call.
+var sabBases sync.Map // address as typed -> base that answered
 
 func newSAB(base, apiKey string, hc *http.Client) *sab {
 	if hc == nil {
 		hc = http.DefaultClient
 	}
-	return &sab{base: baseURL(base), apiKey: strings.TrimSpace(apiKey), hc: hc}
+	c := &sab{base: baseURL(base), apiKey: strings.TrimSpace(apiKey), hc: hc, raw: strings.TrimSpace(base)}
+	if alt := keepSabnzbdPath(base); alt != "" && alt != c.base {
+		c.alt = alt
+		if known, ok := sabBases.Load(c.raw); ok && known.(string) == alt {
+			c.base, c.alt = alt, c.base
+		}
+	}
+	return c
 }
 
-func (c *sab) endpoint(mode string, extra url.Values) string {
+// keepSabnzbdPath is the address with a /sabnzbd path left in (and /api taken
+// off), or "" when the address has none.
+func keepSabnzbdPath(raw string) string {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || u.Host == "" {
+		return ""
+	}
+	p := strings.TrimRight(u.Path, "/")
+	p = strings.TrimSuffix(p, "/api")
+	if !strings.HasSuffix(p, "/sabnzbd") {
+		return ""
+	}
+	u.Path, u.RawQuery, u.Fragment = p, "", ""
+	return strings.TrimRight(u.String(), "/")
+}
+
+func (c *sab) endpoint(base, mode string, extra url.Values) string {
 	q := url.Values{}
 	for k, v := range extra {
 		q[k] = v
@@ -37,17 +70,39 @@ func (c *sab) endpoint(mode string, extra url.Values) string {
 	if c.apiKey != "" {
 		q.Set("apikey", c.apiKey)
 	}
-	return c.base + "/api?" + q.Encode()
+	return base + "/api?" + q.Encode()
 }
 
 // do asks for mode and decodes the answer into out. SABnzbd answers
 // {"status": false, "error": "..."} for a refusal.
 func (c *sab) do(ctx context.Context, mode string, extra url.Values, out any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint(mode, extra), nil)
+	return c.exec(func(base string) (*http.Request, error) {
+		return http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint(base, mode, extra), nil)
+	}, out)
+}
+
+// exec sends the request build makes for the address. When the answer is not
+// SABnzbd's at all (a 404, or a page instead of JSON) and the address had a
+// /sabnzbd path, the other form of the address is tried once, and remembered
+// when it answers.
+func (c *sab) exec(build func(base string) (*http.Request, error), out any) error {
+	req, err := build(c.base)
 	if err != nil {
 		return err
 	}
-	return c.send(req, out)
+	err = c.send(req, out)
+	if err == nil || !errors.Is(err, ErrNotThisClient) || c.alt == "" {
+		return err
+	}
+	req, berr := build(c.alt)
+	if berr != nil {
+		return err
+	}
+	if c.send(req, out) != nil {
+		return err
+	}
+	sabBases.Store(c.raw, c.alt)
+	return nil
 }
 
 func (c *sab) send(req *http.Request, out any) error {
@@ -169,12 +224,15 @@ func (c *sab) Add(ctx context.Context, o AddOptions) (string, error) {
 		if err := mw.Close(); err != nil {
 			return "", err
 		}
-		req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint("addfile", extra), &buf)
-		if err != nil {
-			return "", err
-		}
-		req.Header.Set("Content-Type", mw.FormDataContentType())
-		if err := c.send(req, &added); err != nil {
+		payload := buf.Bytes()
+		if err := c.exec(func(base string) (*http.Request, error) {
+			req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.endpoint(base, "addfile", extra), bytes.NewReader(payload))
+			if err != nil {
+				return nil, err
+			}
+			req.Header.Set("Content-Type", mw.FormDataContentType())
+			return req, nil
+		}, &added); err != nil {
 			return "", err
 		}
 	}

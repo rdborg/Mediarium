@@ -38,6 +38,9 @@ func addQuotaInfo(p *indexerPayload, inst indexers.Instance) {
 	q := inst.Tracker.Quota(inst.ID, inst.RequestsPerDay)
 	p.DailyLimit, p.LimitLearned, p.RequestsToday = q.Limit, q.Learned, q.Used
 	p.LimitNote = q.Message(nil)
+	if gq := inst.GrabQuota(); gq.Limit > 0 {
+		p.GrabsToday = gq.Used
+	}
 }
 
 // handleResumeIndexer is "Try again now": the indexer is asked by the next

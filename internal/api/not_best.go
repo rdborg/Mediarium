@@ -21,12 +21,12 @@ type preferredHit struct {
 // (Profile.Score), which is what the Score column shows. Score is only set
 // when the profile scores something, so a list with nothing to score has no
 // Score column.
-func (p *searchResultPayload) setPreferredHits(profile quality.Profile, title string) {
+func (p *searchResultPayload) setPreferredHits(profile quality.Profile, title string, size int64) {
 	for _, h := range profile.PreferredHits(title) {
 		p.Terms = append(p.Terms, preferredHit{Term: h.Term, Score: h.Score})
 	}
 	if len(profile.Formats) > 0 || len(profile.Preferred) > 0 {
-		score := profile.Score(title)
+		score := profile.ScoreSized(title, size)
 		p.Score = &score
 		p.FixScore = profile.FixScore(title)
 	}

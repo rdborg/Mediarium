@@ -13,6 +13,7 @@ import (
 // TestSetMDBListBase points MDBList reads at a fixture server.
 func (s *Server) TestListsNoPause()                      { s.lists.noPause = true }
 func (s *Server) TestSetMDBListBase(base string)         { s.lists.mdblistBase = base }
+func (s *Server) TestSetStevenLuURL(u string)            { s.lists.stevenluURL = u }
 func (s *Server) TestImportListsJob(ctx context.Context) { s.importListsJob(ctx) }
 
 // TestRequestAvailableJob runs the check that tells people their request is

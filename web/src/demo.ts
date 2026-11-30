@@ -641,6 +641,8 @@ export function installDemo() {
         return json(demoIndexers)
       case p === '/api/stats/library':
         return json(demoLibraryStats())
+      case p === '/api/stats/me' || p.startsWith('/api/stats/people'):
+        return json(demoPersonStats(p))
       case p === '/api/stats/history':
         return json({ days: demoStatsHistory(Number(u.searchParams.get('days') ?? 0) || 90) })
       case p === '/api/stats/indexers':
@@ -822,4 +824,28 @@ const demoBatch = {
     { title: 'Harbour Street', kind: 'series', outcome: 'added', state: 'done', imported: 16, skipped: 0 },
     { title: 'Quiet Hours', kind: 'series', outcome: 'added', state: 'done', imported: 15, skipped: 0 },
   ],
+}
+
+// My Stats in demo mode: a few requests in each state.
+function demoPersonStats(p: string) {
+  const recent = [
+    { id: 1, kind: 'movie', title: 'The Long Harbour', year: 2024, state: 'available', action: 'add', requestedAt: '2026-11-02T10:00:00Z', availableAt: '2026-11-04T08:00:00Z' },
+    { id: 2, kind: 'tv', title: 'Night Shift', year: 2023, state: 'approved', action: 'add', requestedAt: '2026-11-20T18:30:00Z' },
+    { id: 3, kind: 'book', title: 'A Quiet Orchard', year: 2019, state: 'pending', action: 'add', requestedAt: '2026-11-23T09:15:00Z' },
+    { id: 4, kind: 'movie', title: 'Paper Moons', year: 2021, state: 'declined', action: 'add', note: 'Already planned', requestedAt: '2026-10-28T20:00:00Z' },
+  ]
+  const me = {
+    userId: 1,
+    name: 'Mediarium',
+    username: 'mediarium',
+    requests: { total: 4, pending: 1, approved: 1, available: 1, declined: 1 },
+    added: { movies: 12, shows: 5, music: 3, books: 8 },
+    recent,
+  }
+  if (p === '/api/stats/me' || /\/api\/stats\/people\/\d+/.test(p)) return me
+  return {
+    people: [me, { ...me, userId: 2, name: 'Sam', username: 'sam', requests: { total: 9, pending: 0, approved: 2, available: 6, declined: 1 }, added: { movies: 0, shows: 0, music: 0, books: 1 }, recent: [] }],
+    totals: { total: 13, pending: 1, approved: 3, available: 7, declined: 2 },
+    added: { movies: 12, shows: 5, music: 3, books: 9 },
+  }
 }

@@ -27,6 +27,7 @@ import { crewWith } from '../people'
 import WatchLinks from '../components/WatchLinks'
 import FolderLine from '../components/FolderLine'
 import { originText } from '../origin'
+import { useOwned } from '../useOwned'
 import LocateDialog from '../components/LocateDialog'
 import TitleEvents from '../components/TitleEvents'
 import SearchStatus from '../components/SearchStatus'
@@ -174,6 +175,8 @@ function MoviePage() {
     api.tmdbSimilarMovies(id).then(setSimilar).catch(() => undefined)
   }
   useEffect(reload, [id])
+  // What the library card says about this movie, with the download queue: Downloading 43%, Pending, Paused, Failed.
+  const owned = useOwned()
   // Only a title in the library changes by itself (a download starts, finishes); the details of one that isn't don't need re-reading.
   useLive(() => api.tmdbMovieDetail(id).then((m) => m.tmdbId === id && setMovie(m)).catch(() => undefined), 5000, !!movie?.libraryId)
 
@@ -334,7 +337,7 @@ function MoviePage() {
   const directors = crewWith(movie.crew, 'Director')
   const writers = crewWith(movie.crew, 'Writer')
   const stateKey = !inLibrary ? null : movie.status === 'downloaded' ? 'downloaded' : movie.status === 'downloading' ? 'downloading' : monitored === false ? 'added' : 'searching'
-  const state = stateKey ? describeState(stateKey) : null
+  const state = stateKey ? (owned.movies.get(movie.tmdbId)?.state ?? describeState(stateKey)) : null
 
   return (
     <div>

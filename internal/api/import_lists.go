@@ -43,6 +43,7 @@ const (
 	listLetterboxd     = "letterboxd"
 	listSimkl          = "simkl"
 	listRSS            = "rss"
+	listStevenLu       = "stevenlu"
 )
 
 // listSource describes a source for the page that adds lists.
@@ -65,6 +66,7 @@ func listSources() []listSource {
 		{listMDBList, "MDBList list", "both", "A public list on mdblist.com. Needs your own MDBList API key."},
 		{listSimkl, "Simkl list", "both", "Your own Plan to Watch, Watching or Completed list on simkl.com, movies, shows and anime. Needs your Simkl account connected."},
 		{listRSS, "RSS feed", "both", "A feed of releases or titles, such as an indexer's RSS feed or a site that posts new releases. Each entry's IMDb or TMDB id, or else its name, says which movie or show it is. It can also download better releases from the feed for titles you have."},
+		{listStevenLu, "Steven Lu's popular movies", "movie", "A list of popular movies that is refreshed every day, the same one Radarr offers. Nothing to set up. Movies only."},
 		{listLetterboxd, "Letterboxd list", "movie", "A Letterboxd list or watchlist exported as a CSV file. Letterboxd doesn't let programs read its pages, so you export the file in your browser and upload it here. Movies only."},
 	}
 }
@@ -161,6 +163,7 @@ type importListState struct {
 	// Tests set these: no pauses between requests, and MDBList's address.
 	noPause     bool
 	mdblistBase string
+	stevenluURL string
 }
 
 func (st *importListState) setRunning(id int64, on bool) {
@@ -459,6 +462,8 @@ func (s *Server) checkImportListInput(in importListInput, cur *importList) (impo
 			return l, err.Error() + "."
 		}
 		cfg = listConfig{URL: cfg.URL, Grab: cfg.Grab}
+	case listStevenLu:
+		cfg = listConfig{}
 	case listSimkl:
 		cfg.Status = strings.TrimSpace(cfg.Status)
 		if cfg.Status == "" {

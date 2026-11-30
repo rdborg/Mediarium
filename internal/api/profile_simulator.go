@@ -81,13 +81,13 @@ func (s *Server) simulateRelease(req simulateRequest) (simulateResponse, error) 
 		p.BelowMinSeeders, p.MinSeeders = true, res.MinSeeders
 	}
 	p.setLanguage(quality.FitLanguageWith(rel, profile.Language, profile.LanguageOnly, profile.IgnoreExtraLanguages))
-	p.addReasonList(rejectionReasonsFor(res.Title, profile, false, "", "", keepsNothing))
+	p.addReasonList(rejectionReasonsSized(res.Title, res.SizeBytes, profile, false, "", "", keepsNothing))
 	if res.SizeBytes > 0 {
 		p.addReasons("size", s.sizeRejections(s.sizeLimitsFor(kind), 0, profile, res.Title, res.SizeBytes, simulatedEpisodes(rel)))
 	}
 	p.addStateReasons()
-	setFormatScore(&p, profile, res.Title)
-	p.setPreferredHits(profile, res.Title)
+	setFormatScore(&p, profile, res.Title, res.SizeBytes)
+	p.setPreferredHits(profile, res.Title, res.SizeBytes)
 	p.AcceptedBy = acceptedBy(profile, res.Title)
 	checks := explainChecks(p, res, profile)
 

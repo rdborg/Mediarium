@@ -16,7 +16,21 @@ import { useAddSearchNow } from '../useAddSearchNow'
 import { useModules } from '../ModulesContext'
 import { looseIncludes } from '../looseText'
 
-type Sort = 'added' | 'title' | 'author'
+// Books of a series together, in reading order; books without a series after them, by title.
+export function bySeries(a: { title: string; seriesName?: string; seriesPosition?: string }, b: { title: string; seriesName?: string; seriesPosition?: string }): number {
+  const an = (a.seriesName ?? '').trim()
+  const bn = (b.seriesName ?? '').trim()
+  if (an && !bn) return -1
+  if (!an && bn) return 1
+  if (an !== bn) return an.localeCompare(bn)
+  const ap = parseFloat(a.seriesPosition ?? '')
+  const bp = parseFloat(b.seriesPosition ?? '')
+  if (!Number.isNaN(ap) && !Number.isNaN(bp) && ap !== bp) return ap - bp
+  if (!Number.isNaN(ap) !== !Number.isNaN(bp)) return Number.isNaN(ap) ? 1 : -1
+  return a.title.localeCompare(b.title)
+}
+
+type Sort = 'added' | 'title' | 'author' | 'series'
 
 export const FORMAT_WORD: Record<BookFormat, string> = { ebook: 'ebook', audiobook: 'audiobook' }
 export const FORMAT_PLURAL: Record<BookFormat, string> = { ebook: 'ebooks', audiobook: 'audiobooks' }
@@ -87,6 +101,7 @@ export default function BookLibrary({
     const list = mine.filter((b) => test(bookState(b, format, queue)) && (!needle || looseIncludes(b.title, needle) || looseIncludes(b.author, needle)))
     if (sort === 'title') list.sort((a, b) => a.title.localeCompare(b.title))
     else if (sort === 'author') list.sort((a, b) => a.author.localeCompare(b.author) || a.title.localeCompare(b.title))
+    else if (sort === 'series') list.sort(bySeries)
     else list.sort((a, b) => b.addedAt.localeCompare(a.addedAt))
     return list
   }, [books, mine, filter, text, sort, format, queue])
@@ -106,6 +121,7 @@ export default function BookLibrary({
             { value: 'added', label: t('Recently added') },
             { value: 'title', label: t('Title') },
             { value: 'author', label: t('Author') },
+            { value: 'series', label: t('Series') },
           ]}
         />
         <div className="toolbar-end">

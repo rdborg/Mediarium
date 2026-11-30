@@ -249,7 +249,7 @@ Mediarium downloads from Usenet by itself and that stays the default. If you alr
 
 **Set up:** Settings > Downloading > Usenet > **Use SABnzbd or NZBGet** (the last card on the page). Pick the downloader, then fill in:
 
-- **Address:** where you open its web page, for example `http://192.168.1.10:8080` for SABnzbd or `http://192.168.1.10:6789` for NZBGet. In Docker, use the container name if both are on the same network (`http://sabnzbd:8080`).
+- **Address:** where you open its web page, for example `http://192.168.1.10:8080` for SABnzbd or `http://192.168.1.10:6789` for NZBGet. In Docker, use the container name if both are on the same network (`http://sabnzbd:8080`). Tools that pretend to be SABnzbd (AltMount and similar) usually answer only under `/sabnzbd`, so type the address with it, for example `http://192.168.1.10:8084/sabnzbd`; Mediarium tries both forms.
 - **API key** (SABnzbd): in SABnzbd under Config > General. It is stored encrypted and never shown again.
 - **User name** and **Password** (NZBGet): the `ControlUsername` and `ControlPassword` from NZBGet's settings (Security). Stored encrypted.
 - **Category:** NZBs are added in this category (`mediarium` if you never set anything). It has to exist in the downloader already: in SABnzbd under Config > Categories, in NZBGet under Settings > Categories. That is also where its download folder is set. As with torrent clients, you can clear it when you fill in a category for some kinds: a kind without one then gets no category.

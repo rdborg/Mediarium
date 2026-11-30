@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { api, DEFAULT_PERMISSIONS, displayName, isAdmin, type Account, type AccountChanges, type APIKey, type Permissions, type Role } from '../api'
 import PermissionsChoice from '../components/PermissionsChoice'
 import ProxySignIn from '../components/ProxySignIn'
@@ -383,6 +383,9 @@ function AccountCard({ a, self, onEdit, onRemove, onTwoStepOff }: { a: Account; 
         </li>
       </ul>
       <div className="account-actions">
+        <Link className="btn-sm btn-with-icon" to={`/settings/my-stats/${a.id}`}>
+          <Icon name="activity" size={14} /> {t('View stats')}
+        </Link>
         <button className="btn-sm btn-with-icon" onClick={onEdit}>
           <Icon name="sliders" size={14} /> {t('Edit')}
         </button>

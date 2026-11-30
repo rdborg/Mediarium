@@ -269,11 +269,32 @@ func TestTVTargetMismatch(t *testing.T) {
 		{"Show.S01.1080p", manualTarget{seriesID: 1, season: 1, episode: 2}, "whole season"},
 		{"Show.S01E02.1080p", manualTarget{seriesID: 1, season: 1}, "an episode"},
 		{"Show.S01E01E02.1080p", manualTarget{seriesID: 1, season: 1, episode: 2}, ""},
+		{"randomname", manualTarget{seriesID: 1, season: 1, whole: true}, ""},
+		{"Show.S01-S05.1080p", manualTarget{seriesID: 1, season: 1, whole: true}, ""},
+		{"Show.Complete.Series.1080p", manualTarget{seriesID: 1, season: 1, whole: true}, ""},
+		{"Show.S02.1080p", manualTarget{seriesID: 1, season: 1, whole: true}, "not the whole series"},
+		{"Show.S01E02.1080p", manualTarget{seriesID: 1, season: 1, whole: true}, "not the whole series"},
 	}
 	for _, tt := range tests {
 		got := tvTargetMismatch(tt.title, tt.target)
 		if tt.wantMsg == "" && got != "" || tt.wantMsg != "" && !strings.Contains(got, tt.wantMsg) {
 			t.Errorf("%q for %+v: got %q, want %q", tt.title, tt.target, got, tt.wantMsg)
 		}
+	}
+}
+
+func TestWholeSeriesTitle(t *testing.T) {
+	whole := manualTarget{seriesID: 1, season: 1, whole: true}
+	for title, want := range map[string]string{
+		"The Mentalist 1080p":                "The Mentalist 1080p Complete Series",
+		"The.Mentalist.S01-S07.1080p":        "The.Mentalist.S01-S07.1080p",
+		"The.Mentalist.Complete.Series.720p": "The.Mentalist.Complete.Series.720p",
+	} {
+		if got := wholeSeriesTitle(title, whole); got != want {
+			t.Errorf("%q = %q, want %q", title, got, want)
+		}
+	}
+	if got := wholeSeriesTitle("Show S01", manualTarget{seriesID: 1, season: 1}); got != "Show S01" {
+		t.Errorf("not whole changed the name: %q", got)
 	}
 }

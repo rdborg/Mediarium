@@ -374,8 +374,9 @@ func releaseNameScore(name string) int {
 type manualTarget struct {
 	movieID    int64
 	seriesID   int64
-	season     int // 0 is the specials
-	episode    int // 0 is the whole season
+	season     int  // 0 is the specials
+	episode    int  // 0 is the whole season
+	whole      bool // every season of the series (season is then 1, where it starts)
 	albumID    int64
 	bookID     int64
 	bookFormat books.Format
@@ -592,7 +593,7 @@ func (s *Server) handleManualDownload(w http.ResponseWriter, r *http.Request) {
 	case target.movieID > 0:
 		queueID, err = s.grabRelease(movie, src.title, src.ref, src.size, src.protocol)
 	default:
-		queueID, err = s.grabTVRelease(series, target.season, target.episode, src.title, src.ref, src.size, src.protocol)
+		queueID, err = s.grabTVRelease(series, target.season, target.episode, wholeSeriesTitle(src.title, target), src.ref, src.size, src.protocol)
 	}
 	if err != nil {
 		s.removeUpload(src.ref)
@@ -651,6 +652,9 @@ func parseManualTarget(r *http.Request) (manualTarget, string) {
 	case hasMovie && movieID > 0:
 		return manualTarget{movieID: int64(movieID)}, ""
 	case hasSeries && seriesID > 0:
+		if strings.TrimSpace(r.FormValue("season")) == "all" {
+			return manualTarget{seriesID: int64(seriesID), season: 1, whole: true}, ""
+		}
 		season, ok := num("season")
 		if !ok {
 			return manualTarget{}, "Choose the season this is for."
@@ -668,6 +672,14 @@ func parseManualTarget(r *http.Request) (manualTarget, string) {
 // episode than the one the person picked. A name with no season or episode
 // in it (random names, and most names from an NZB's file) fits any choice.
 func tvTargetMismatch(title string, t manualTarget) string {
+	if t.whole {
+		// A name that says one season or one episode isn't the whole series.
+		rel := parser.Parse(title)
+		if _, _, span := rel.SeasonSpan(); !span && (rel.Season > 0 || len(rel.Episodes) > 0 || rel.AirDate != "") {
+			return "The name says this is not the whole series. Choose the season or episode it is for instead."
+		}
+		return ""
+	}
 	season, episodes := resolveTVTarget(title, -1, 0)
 	if season == -1 {
 		return "" // the name says nothing about the season
@@ -694,6 +706,18 @@ func tvTargetMismatch(title string, t manualTarget) string {
 		return fmt.Sprintf("The name says episode %d, but you chose episode %d.", episodes[0], t.episode)
 	}
 	return ""
+}
+
+// wholeSeriesTitle is the name a whole-series pack is grabbed under: a name
+// that doesn't say "complete" gets it added, so every season is read from it.
+func wholeSeriesTitle(title string, t manualTarget) string {
+	if !t.whole {
+		return title
+	}
+	if _, _, span := parser.Parse(title).SeasonSpan(); span {
+		return title
+	}
+	return title + " Complete Series"
 }
 
 func containsInt(list []int, n int) bool {

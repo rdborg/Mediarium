@@ -69,6 +69,7 @@ const MusicImport = lazy(() => import('./pages/MusicImport'))
 const MusicPlaylists = lazy(() => import('./pages/MusicPlaylists').then((m) => ({ default: m.MusicPlaylists })))
 const MusicPlaylistPage = lazy(() => import('./pages/MusicPlaylists').then((m) => ({ default: m.MusicPlaylistPage })))
 const Statistics = lazy(() => import('./pages/Statistics'))
+const MyStats = lazy(() => import('./pages/MyStats'))
 const ManualImport = lazy(() => import('./pages/ManualImport'))
 const ReleaseSearch = lazy(() => import('./pages/ReleaseSearch'))
 const About = lazy(() => import('./pages/About'))
@@ -231,6 +232,8 @@ function Gate() {
           <Route path="logs" element={<AdminOnly><LogsSettings /></AdminOnly>} />
           <Route path="about" element={<About />} />
           <Route path="statistics" element={<Statistics />} />
+          <Route path="my-stats" element={<MyStats />} />
+          <Route path="my-stats/:id" element={<AdminOnly><MyStats /></AdminOnly>} />
           {SETTINGS_REDIRECTS.map(([from, to]) => (
             <Route key={from} path={from.replace('/settings/', '')} element={<Navigate to={to} replace />} />
           ))}

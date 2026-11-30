@@ -814,6 +814,9 @@ Every route the server exposes. Routes marked **public** need no sign-in; all ot
 | GET | `/api/stats/history` | any account |  |
 | GET | `/api/stats/indexers` | admin | gives each indexer's searches, failures, releases found and grabs over the last 30 days. |
 | GET | `/api/stats/library` | any account |  |
+| GET | `/api/stats/me` | any account | is the signed-in person's own numbers. |
+| GET | `/api/stats/people` | admin | is every account's numbers, for administrators. |
+| GET | `/api/stats/people/{id}` | admin | is one account's numbers, with their requests, for administrators. |
 | POST | `/api/stats/reset` | admin | answers POST /api/stats/reset: the download totals on the Statistics page and the dashboard start again from zero. |
 | GET | `/api/stats/usenet-months` | admin | gives each Usenet server's traffic month by month, newest month first, for the last `months` months (default 12, at most 24), so a yearly plan can be judged ... |
 
@@ -1007,4 +1010,4 @@ Every route the server exposes. Routes marked **public** need no sign-in; all ot
 | PUT | `/api/watched/settings` | admin | PUT /api/watched/settings {"sync": true, "cleanup": {...}} |
 | POST | `/api/watched/sync` | admin | POST /api/watched/sync: read what's been watched now. |
 
-622 routes.
+625 routes.

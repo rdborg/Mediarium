@@ -14,7 +14,7 @@ import (
 func markBestMatch(payloads []searchResultPayload, found []indexers.Result, profile quality.Profile) {
 	var pk picker
 	for i := range payloads {
-		payloads[i].setPreferredHits(profile, found[i].Title)
+		payloads[i].setPreferredHits(profile, found[i].Title, found[i].SizeBytes)
 		payloads[i].Checks = explainChecks(payloads[i], found[i], profile)
 		if !bestCandidate(payloads[i], found[i], profile) {
 			continue

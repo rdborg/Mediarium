@@ -70,6 +70,14 @@ type Instance struct {
 	// RequestsPerDay is the daily limit a person set for the indexer; 0 = none
 	// set, so what the indexer itself reported (if anything) is used.
 	RequestsPerDay int
+	// GrabsPerDay is the most releases Mediarium grabs from this indexer by
+	// itself in a UTC day; 0 = no limit. Searching it is not limited by this,
+	// and a person can still grab by hand.
+	GrabsPerDay int
+	// ManualOnly keeps the indexer out of everything Mediarium starts by itself
+	// (automatic searches, the check for new releases, IRC announces): it is only
+	// asked by a search a person starts.
+	ManualOnly bool
 	// MinSeeders is the fewest seeders a torrent release from this indexer needs
 	// to be picked by itself; 0 = off. Usenet indexers ignore it.
 	MinSeeders int
@@ -242,6 +250,16 @@ func SearchAll(ctx context.Context, instances []Instance, query string, categori
 				continue
 			}
 			slog.Warn("indexers: asking an indexer that has reached its daily limit, because a person started the search", "indexer", inst.Name)
+		}
+		if inst.ManualOnly && !manual {
+			outcomes[i] = Outcome{IndexerName: inst.Name, Skipped: true, LimitNote: ManualOnlyNote}
+			continue
+		}
+		if gq := inst.GrabQuota(); gq.Reached && !manual {
+			// Its releases would not be grabbed anyway, so leave it out of the
+			// automatic searches and let the others find something else.
+			outcomes[i] = Outcome{IndexerName: inst.Name, Skipped: true, PausedUntil: gq.BackAt, LimitNote: gq.Message(nil)}
+			continue
 		}
 		wg.Add(1)
 		go func(i int, inst Instance, limitNote string) {

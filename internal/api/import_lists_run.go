@@ -276,6 +276,16 @@ func (s *Server) fetchListItems(ctx context.Context, l importList) ([]importlist
 		}
 		return feedListItems(entries, l.Media), nil
 
+	case listStevenLu:
+		if !wanted["movie"] {
+			return nil, nil
+		}
+		address := importlists.StevenLuAddress
+		if s.lists.stevenluURL != "" {
+			address = s.lists.stevenluURL
+		}
+		return importlists.StevenLuItems(ctx, address)
+
 	case listMDBList:
 		user, name, err := importlists.ParseMDBListAddress(cfg.URL)
 		if err != nil {

@@ -319,6 +319,14 @@ func (p Profile) TitleAllowedRel(title string, rel parser.Release) (bool, string
 	return p.titleAllowed(knownRel(title, rel))
 }
 
+// TitleAllowedRelSized is TitleAllowedRel for a release of a known size in
+// bytes, so the size conditions of the custom formats count.
+func (p Profile) TitleAllowedRelSized(title string, rel parser.Release, size int64) (bool, string) {
+	l := knownRel(title, rel)
+	l.size = size
+	return p.titleAllowed(l)
+}
+
 func (p Profile) titleAllowed(l *lazyRel) (bool, string) {
 	title := l.title
 	if ok, why := p.formatRestrictions(l); !ok {
@@ -347,8 +355,13 @@ func (p Profile) titleAllowed(l *lazyRel) (bool, string) {
 // Score is the summed score of every preferred term the title matches, plus
 // its custom-format score.
 func (p Profile) Score(title string) int {
+	return p.ScoreSized(title, 0)
+}
+
+// ScoreSized is Score for a release of a known size in bytes.
+func (p Profile) ScoreSized(title string, size int64) int {
 	norm := normalizeForMatch(title)
-	total, _ := p.FormatScore(title)
+	total, _ := p.FormatScoreSized(title, size)
 	total += p.fixScore(title)
 	for _, pr := range p.Preferred {
 		if containsTerm(norm, pr.Term) {

@@ -71,7 +71,7 @@ func TestSetFormatScoreBreakdown(t *testing.T) {
 	profile = quality.AttachFormats(profile, map[int64]*quality.CustomFormat{1: &hdr})
 
 	var p searchResultPayload
-	setFormatScore(&p, profile, "Heat.1995.1080p.WEB-DL.HDR.x264-GRP")
+	setFormatScore(&p, profile, "Heat.1995.1080p.WEB-DL.HDR.x264-GRP", 0)
 	if p.FormatScore == nil || *p.FormatScore != 500 || len(p.Formats) != 1 || p.Formats[0].Name != "HDR" || p.Formats[0].Score != 500 {
 		t.Fatalf("score %v formats %+v", p.FormatScore, p.Formats)
 	}

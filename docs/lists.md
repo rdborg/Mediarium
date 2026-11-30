@@ -1,6 +1,6 @@
 # Import lists
 
-An import list is a list somewhere else (on Trakt, TMDB, IMDb, MDBList, Simkl or Letterboxd, or an RSS feed) that Mediarium reads on a schedule. Whatever is new on it is added to your library, with the quality profile, folder, monitoring and tags you chose for that list. It is the same idea as Lists in Radarr and Sonarr.
+An import list is a list somewhere else (on Trakt, TMDB, IMDb, MDBList, Simkl or Letterboxd, an RSS feed, or Steven Lu's popular movies) that Mediarium reads on a schedule. Whatever is new on it is added to your library, with the quality profile, folder, monitoring and tags you chose for that list. It is the same idea as Lists in Radarr and Sonarr.
 
 You find it under **Settings > Library and files > Import lists**. It is for administrators. Nothing is added until you add a list yourself.
 
@@ -66,6 +66,10 @@ If the saved sign-in can no longer be read (the key file `secret.key` does not b
 ### Letterboxd (a CSV file)
 
 Letterboxd does not let programs read its pages (it shows them a check meant for people), so, as with IMDb, you export the file yourself: your watchlist from **Settings > Import & Export** on letterboxd.com, or a single list exported as CSV, and upload it. Letterboxd files do not carry TMDB numbers, so Mediarium finds each movie by its name and year. A title is only taken when the name matches and the year is within one year; a few titles may not be found, and the list's result says how many. Movies only.
+
+### Steven Lu's popular movies
+
+A list of popular movies that is refreshed every day. Radarr offers the same one. Pick **Steven Lu's popular movies** as the source, give it a quality profile and a folder, and that is all: there is nothing to paste or upload, and no account or key. It holds movies only, so it is always **Movies only**. It is read from `popular-movies-data.stevenlu.com/movies.json`; each entry's TMDB or IMDb id says which movie it is, and an entry with neither is left out. The usual rules apply: only a few titles are added at a time, titles you already have or marked as not interested are skipped, and a minimum rating or year can hold back the rest.
 
 ### RSS feeds
 

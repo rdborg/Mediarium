@@ -34,7 +34,7 @@ var Lists = []ListSection{
 	},
 	{
 		Name: "indexers", Path: "/api/indexers", Partial: true,
-		Fields:  []string{"name", "kind", "definitionId", "baseUrl", "apiKey", "protocol", "enabled", "settings", "priority", "requestsPerDay", "minSeeders", "extraCategories", "torrentRoute"},
+		Fields:  []string{"name", "kind", "definitionId", "baseUrl", "apiKey", "protocol", "enabled", "settings", "priority", "requestsPerDay", "grabsPerDay", "manualOnly", "minSeeders", "extraCategories", "torrentRoute"},
 		Secrets: []string{"apiKey"},
 	},
 	{

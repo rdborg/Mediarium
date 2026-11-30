@@ -375,3 +375,47 @@ func TestNZBGetFailure(t *testing.T) {
 		})
 	}
 }
+
+// Look-alikes such as AltMount answer only under /sabnzbd/api. The address
+// typed with that path must work, and so must the same one asked many times.
+func TestSABnzbdLookAlikeUnderSabnzbdPath(t *testing.T) {
+	ctx := context.Background()
+	f := &fake.SAB{APIKey: "k3y", Categories: []string{"movies", "tv"}}
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		if !strings.HasPrefix(r.URL.Path, "/sabnzbd/") {
+			http.NotFound(w, r)
+			return
+		}
+		r.URL.Path = strings.TrimPrefix(r.URL.Path, "/sabnzbd")
+		f.ServeHTTP(w, r)
+	}))
+	defer srv.Close()
+
+	for _, typed := range []string{srv.URL + "/sabnzbd", srv.URL + "/sabnzbd/", srv.URL + "/sabnzbd/api"} {
+		api := usenetclient.NewAPI(usenetclient.SABnzbd, typed, "k3y", "", "", srv.Client())
+		if _, err := api.Check(ctx, []string{"movies"}); err != nil {
+			t.Fatalf("%s: %v", typed, err)
+		}
+		id, err := api.Add(ctx, usenetclient.AddOptions{Name: "Some.Movie", NZB: []byte("<nzb/>"), Category: "movies"})
+		if err != nil || id == "" {
+			t.Fatalf("%s: add: %q %v", typed, id, err)
+		}
+	}
+
+	// Once it has answered, the next client for the same address goes straight there.
+	typed := srv.URL + "/sabnzbd"
+	hits = 0
+	if _, err := usenetclient.NewAPI(usenetclient.SABnzbd, typed, "k3y", "", "", srv.Client()).Check(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if hits != 2 { // version and categories, no wasted first try
+		t.Errorf("asked %d times, want 2", hits)
+	}
+
+	// An address that is plainly not it still says so.
+	if _, err := usenetclient.NewAPI(usenetclient.SABnzbd, srv.URL+"/other", "k3y", "", "", srv.Client()).Check(ctx, nil); !errors.Is(err, usenetclient.ErrNotThisClient) {
+		t.Errorf("err = %v, want ErrNotThisClient", err)
+	}
+}

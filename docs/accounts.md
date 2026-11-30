@@ -83,6 +83,14 @@ The card on someone's profile has a switch, **Send me these messages**, for peop
 
 **Problem reports.** Switch on **Let people report a problem with a title**. Every account then has a **Report a problem** button on movie and show pages in the library: what is wrong (wrong file, no sound or wrong audio, bad subtitles, bad picture, something else), for a show which episode, and a few words. Reports are listed under **Activity > Reports**, which shows only when reports are on. Admins see everyone's with who reported them, answer with **Resolve** and an optional comment (the person is told, when messages are on), can **Reopen** or remove one, and are told of new ones through notifications that have **Requests** ticked. A person sees their own reports and your answers. The same person can't report the same thing twice while it is open, and has at most 20 open reports.
 
+## My Stats
+
+**Settings > People and access > My Stats** (`/settings/my-stats`) is open to every account. It shows how many things you asked for and where each one stands: **Waiting** for an administrator, **On its way** (approved, not in the library yet), **Available** (approved and in the library) or **Declined**. Below the numbers is **Added by this account**, the movies, shows, artists and books you added yourself, and the list of your requests, newest first (up to 100), with the day you asked and the day it arrived. Requests to remove a title are not counted.
+
+Administrators also see **Everyone** under their own numbers: the same counts for the whole server, and a row for each account with **View stats**. **View stats** is also on every account in **Settings > People and access > All accounts**; it opens that person's page (`/settings/my-stats/{id}`). Only administrators can open another person's stats. Scripts: `GET /api/stats/me` (yourself), and for administrators `GET /api/stats/people` and `GET /api/stats/people/{id}`.
+
+Watch history (who watched what) is not part of this yet. It needs a data source, such as your media server or Tracearr, and will come in a later step.
+
 ## What a basic user sees
 
 - Under **Settings** they have **General** (app language and light or dark), their own **Your profile**, **Security** (passkeys, two-step sign-in, API keys), **Linked services** (not for view-only accounts), Statistics and About and credits. Any other settings address lands on General. The profile menu in the top-right corner has **Your profile** and **App language**.

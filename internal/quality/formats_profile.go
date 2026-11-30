@@ -40,11 +40,17 @@ type FormatHit struct {
 // FormatBreakdown is FormatScore with the score of each matched format, so a
 // list can show where the total comes from.
 func (p Profile) FormatBreakdown(title string) (int, []FormatHit) {
+	return p.FormatBreakdownSized(title, 0)
+}
+
+// FormatBreakdownSized is FormatBreakdown for a release of a known size in
+// bytes, so the size conditions of the formats can match.
+func (p Profile) FormatBreakdownSized(title string, size int64) (int, []FormatHit) {
 	if len(p.Formats) == 0 {
 		return 0, nil
 	}
-	l := lazyFor(title)
-	in := FormatInput{Title: l.title, Release: l.get(), OriginalLanguage: p.OriginalLanguage}
+	l := lazySized(title, size)
+	in := FormatInput{Title: l.title, Release: l.get(), OriginalLanguage: p.OriginalLanguage, SizeBytes: size}
 	total := 0
 	var hits []FormatHit
 	for _, sf := range p.Formats {
@@ -56,6 +62,11 @@ func (p Profile) FormatBreakdown(title string) (int, []FormatHit) {
 	return total, hits
 }
 
+// FormatScoreSized is FormatScore for a release of a known size in bytes.
+func (p Profile) FormatScoreSized(title string, size int64) (int, []string) {
+	return p.formatScore(lazySized(title, size))
+}
+
 // FormatScoreRel is FormatScore for a title that is already parsed.
 func (p Profile) FormatScoreRel(title string, rel parser.Release) (int, []string) {
 	return p.formatScore(knownRel(title, rel))
@@ -65,7 +76,7 @@ func (p Profile) formatScore(l *lazyRel) (int, []string) {
 	if len(p.Formats) == 0 {
 		return 0, nil
 	}
-	in := FormatInput{Title: l.title, Release: l.get()}
+	in := FormatInput{Title: l.title, Release: l.get(), SizeBytes: l.size}
 	in.OriginalLanguage = p.OriginalLanguage
 	total := 0
 	var names []string

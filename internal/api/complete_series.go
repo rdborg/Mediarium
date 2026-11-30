@@ -217,7 +217,7 @@ func pickCompletePack(results []indexers.Result, series library.Series, seasons 
 			if !ok || !packCovers(from, to, seasons) || (packOK != nil && !packOK(from, to)) {
 				continue
 			}
-			if ok, _ := p.TitleAllowedRel(res.Title, parsed); !ok {
+			if ok, _ := p.TitleAllowedRelSized(res.Title, parsed, res.SizeBytes); !ok {
 				continue
 			}
 			if !matchesShowRel(parsed, series) || untaggedForOtherShow(parsed, series) || !p.Accepts(parsed) {

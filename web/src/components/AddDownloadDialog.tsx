@@ -264,6 +264,7 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
                   <label>
                     {t('Season')}
                     <select value={seasonShown} onChange={(e) => { setSeason(e.target.value); setEpisode('0') }} disabled={busy || episodes === null}>
+                      <option value="all">{t('Every season (the whole series)')}</option>
                       {seasons.map((s) => (
                         <option key={s} value={s}>
                           {s === 0 ? t('Specials') : t('Season {n}', { n: s })}
@@ -273,7 +274,7 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
                   </label>
                   <label>
                     {t('Episode')}
-                    <select value={episode} onChange={(e) => setEpisode(e.target.value)} disabled={busy || episodes === null}>
+                    <select value={episode} onChange={(e) => setEpisode(e.target.value)} disabled={busy || episodes === null || seasonShown === 'all'}>
                       <option value="0">{t('The whole season')}</option>
                       {seasonEpisodes.map((e) => (
                         <option key={e.id} value={e.episode}>

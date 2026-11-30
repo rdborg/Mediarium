@@ -47,6 +47,24 @@ func (s *Server) releaseBlocklistedAny(releaseTitle string, releaseIDs []string,
 // blocklisted for the callers that only check for that.
 var errNZBLinkHeld = fmt.Errorf("held back for a few hours because its indexer sent a web page instead of the NZB file: %w", errBlocklisted)
 
+// errGrabLimit is what an automatic grab is refused with when the indexer that
+// has the release has used up its daily grab limit. It counts as blocklisted
+// for the callers that only check for that: the release is left, not failed.
+var errGrabLimit = fmt.Errorf("its indexer has reached its daily grab limit or is only used by hand: %w", errBlocklisted)
+
+// indexerGrabLimitReached says whether the indexer that gave the release at
+// downloadURL (a search in the last day found it) has no automatic grabs left
+// today.
+func (s *Server) indexerGrabLimitReached(downloadURL string) bool {
+	tr := s.IndexerRepo.Tracker()
+	id, ok := tr.SourceOf(downloadURL)
+	if !ok {
+		return false
+	}
+	inst, err := s.IndexerRepo.Get(id)
+	return err == nil && (inst.ManualOnly || inst.GrabQuota().Reached)
+}
+
 // grabRefused says why a grab of this kind may not take the release now:
 // it is on the blocklist, or held back after its link sent no NZB. A release
 // a person picked is never refused here. Call with grabMu held.
@@ -59,6 +77,9 @@ func (s *Server) grabRefused(kind grabKind, releaseTitle, downloadURL string, si
 	}
 	if s.nzbLinkHeld(downloadURL, releaseTitle) {
 		return errNZBLinkHeld
+	}
+	if s.indexerGrabLimitReached(downloadURL) {
+		return errGrabLimit
 	}
 	return nil
 }

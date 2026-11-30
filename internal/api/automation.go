@@ -435,7 +435,7 @@ func pickBestFor(results []indexers.Result, profile quality.Profile, wantYear in
 		if !profile.Accepts(release) {
 			continue
 		}
-		if ok, _ := profile.TitleAllowedRel(results[i].Title, release); !ok {
+		if ok, _ := profile.TitleAllowedRelSized(results[i].Title, release, results[i].SizeBytes); !ok {
 			continue
 		}
 		if !sameMovieYear(release.Year, wantYear) {
@@ -464,7 +464,7 @@ func pickUpgradeResult(results []indexers.Result, profile quality.Profile, curre
 		if !profile.IsUpgradeOverRel(currentTier, currentRelease, results[i].Title, release) {
 			continue
 		}
-		if ok, _ := profile.TitleAllowedRel(results[i].Title, release); !ok {
+		if ok, _ := profile.TitleAllowedRelSized(results[i].Title, release, results[i].SizeBytes); !ok {
 			continue
 		}
 		if !sameMovieYear(release.Year, wantYear) {

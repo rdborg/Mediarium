@@ -356,6 +356,23 @@ func TestImportListFromMDBList(t *testing.T) {
 	}
 }
 
+func TestImportListFromStevenLu(t *testing.T) {
+	server, base, admin := listsServer(t)
+	sl := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`[{"title":"Delta","tmdb_id":103,"imdb_id":"tt0000103"},{"title":"No ids"}]`))
+	}))
+	defer sl.Close()
+	server.TestSetStevenLuURL(sl.URL)
+	created := postJSON[map[string]any](t, admin, base+"/api/import-lists", map[string]any{
+		"source": "stevenlu", "media": "both", "intervalHours": 24, "searchNow": false,
+	}, http.StatusCreated)
+	waitBackground(t, server)
+	l := readList(t, admin, base, created["id"].(float64))
+	if l["media"] != "movie" || l["lastFound"] != float64(1) || l["lastAdded"] != float64(1) || !libraryTMDBIDs(t, admin, base, "/api/movies")[103] {
+		t.Fatalf("steven lu list: %v", l)
+	}
+}
+
 func TestImportListFromTrakt(t *testing.T) {
 	server, base, admin := listsServer(t)
 	var mu sync.Mutex

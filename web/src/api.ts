@@ -207,6 +207,48 @@ export interface ManualFolders {
   shortcuts?: { name: string; path: string }[]
 }
 
+// My Stats: a person's requests and what they added.
+export interface PersonRequest {
+  id: number
+  kind: 'movie' | 'tv' | 'music' | 'book'
+  title: string
+  year?: number
+  poster?: string
+  state: 'pending' | 'approved' | 'available' | 'declined'
+  action: string
+  fourK?: boolean
+  note?: string
+  requestedAt: string
+  decidedAt?: string
+  availableAt?: string
+}
+export interface PersonRequestCounts {
+  total: number
+  pending: number
+  approved: number
+  available: number
+  declined: number
+}
+export interface PersonAdded {
+  movies: number
+  shows: number
+  music: number
+  books: number
+}
+export interface PersonStats {
+  userId: number
+  name: string
+  username: string
+  requests: PersonRequestCounts
+  added: PersonAdded
+  recent: PersonRequest[]
+}
+export interface PeopleStats {
+  people: PersonStats[]
+  totals: PersonRequestCounts
+  added: PersonAdded
+}
+
 export interface LibraryStats {
   movies: number
   moviesHave: number
@@ -878,6 +920,11 @@ export interface IndexerConfig {
   // Daily limit: the number a person set (0 = none), the limit in use (set or
   // learned from the indexer, 0 = none known) and the requests made today.
   requestsPerDay?: number
+  // The most releases grabbed from it by Mediarium itself in a day (0 = no limit), and how many today.
+  grabsPerDay?: number
+  grabsToday?: number
+  // Kept out of everything Mediarium starts by itself; only searches a person starts ask it.
+  manualOnly?: boolean
   dailyLimit?: number
   limitLearned?: boolean
   requestsToday?: number
@@ -3888,7 +3935,7 @@ export const api = {
   testIndexerConfig: (data: { name: string; baseUrl: string; apiKey: string }) =>
     post<{ ok: boolean; message: string; detail?: string }>('/indexers/test', data),
   testIndexer: (id: number) => post<{ ok: boolean; message: string; detail?: string }>(`/indexers/${id}/test`),
-  updateIndexer: (id: number, data: { name?: string; baseUrl?: string; apiKey?: string; enabled?: boolean; requestsPerDay?: number; minSeeders?: number; extraCategories?: Record<string, number[]>; torrentRoute?: TorrentRoute }) => put<IndexerConfig>(`/indexers/${id}`, data),
+  updateIndexer: (id: number, data: { name?: string; baseUrl?: string; apiKey?: string; enabled?: boolean; requestsPerDay?: number; grabsPerDay?: number; manualOnly?: boolean; minSeeders?: number; extraCategories?: Record<string, number[]>; torrentRoute?: TorrentRoute }) => put<IndexerConfig>(`/indexers/${id}`, data),
   indexerCategories: (id: number) => get<{ categories: { id: number; name: string }[] }>(`/indexers/${id}/categories`),
   setIndexerEnabled: (id: number, enabled: boolean) => put<null>(`/indexers/${id}/enabled`, { enabled }),
 
@@ -4084,6 +4131,9 @@ export const api = {
   addExclusion: (e: { kind: 'movie' | 'tv'; tmdbId: number; title: string; year?: number }) => post<null>('/exclusions', e),
   removeExclusion: (kind: string, tmdbId: number) => del<null>(`/exclusions/${kind}/${tmdbId}`),
   libraryStats: () => get<LibraryStats>('/stats/library'),
+  myStats: () => get<PersonStats>('/stats/me'),
+  peopleStats: () => get<PeopleStats>('/stats/people'),
+  personStats: (id: number) => get<PersonStats>(`/stats/people/${id}`),
   resetStats: () => post<{ reset: boolean }>('/stats/reset'),
   renamePreview: () => get<RenameItem[]>('/rename'),
   rename: (items: { kind: string; id: number }[]) => post<{ renamed: number; failed: string[] }>('/rename', { items }),

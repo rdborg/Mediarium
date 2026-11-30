@@ -10,9 +10,12 @@ type lazyRel struct {
 	title string
 	rel   parser.Release
 	done  bool
+	size  int64 // the release's size in bytes, 0 when not known (size conditions then don't match)
 }
 
 func lazyFor(title string) *lazyRel { return &lazyRel{title: title} }
+
+func lazySized(title string, size int64) *lazyRel { return &lazyRel{title: title, size: size} }
 
 func knownRel(title string, rel parser.Release) *lazyRel {
 	return &lazyRel{title: title, rel: rel, done: true}

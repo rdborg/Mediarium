@@ -8719,5 +8719,9 @@
   "Only use when I search by hand": "仅在我手动搜索时使用",
   "Keeps this indexer out of everything Mediarium starts by itself: automatic searches, the check for new releases and IRC announces. It is only asked when you search yourself with Choose a release.": "让此索引器不参与 Mediarium 自己发起的任何操作：自动搜索、检查新发布和 IRC 公告。只有你自己通过“选择发布”搜索时才会询问它。",
   "Its indexer has reached its daily grab limit, or is only used when you search by hand.": "它的索引器已达到每日抓取上限，或仅用于手动搜索。",
-  "Keeping an indexer for hand searches only": "让索引器只用于手动搜索"
+  "Keeping an indexer for hand searches only": "让索引器只用于手动搜索",
+  "Add it anyway": "仍然添加",
+  "For a show whose seasons are numbered differently in the release name.": "适用于发布名中季数编号与数据库不同的剧集。",
+  "Save this file on your device": "将此文件保存到你的设备",
+  "A Download button on files": "文件上的下载按钮"
 }

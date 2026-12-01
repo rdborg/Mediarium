@@ -30,6 +30,9 @@ func errorCodeFor(message string) string {
 	if strings.Contains(message, errTorrentsDisabled.Error()) {
 		return codeTorrentsOff
 	}
+	if strings.HasPrefix(message, "The name says") {
+		return "name_mismatch" // the page offers "Add it anyway"
+	}
 	return ""
 }
 

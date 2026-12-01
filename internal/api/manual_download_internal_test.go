@@ -298,3 +298,18 @@ func TestWholeSeriesTitle(t *testing.T) {
 		t.Errorf("not whole changed the name: %q", got)
 	}
 }
+
+// A mismatch between the release name and the chosen season carries a code, so
+// the page can offer "Add it anyway" in any language.
+func TestNameMismatchHasAnErrorCode(t *testing.T) {
+	msg := tvTargetMismatch("Lupin.S04.1080p.WEB-DL", manualTarget{seriesID: 1, season: 3})
+	if msg == "" {
+		t.Fatal("expected a mismatch for season 4 against a chosen season 3")
+	}
+	if got := errorCodeFor(msg); got != "name_mismatch" {
+		t.Fatalf("code for %q: %q", msg, got)
+	}
+	if got := errorCodeFor("That address is too long."); got != "" {
+		t.Fatalf("other errors carry no code: %q", got)
+	}
+}

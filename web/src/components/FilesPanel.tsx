@@ -94,6 +94,11 @@ export default function FilesPanel({ kind, id, onAlbumChanged }: { kind: 'movie'
                 <Icon name="play" size={14} /> {t('Play')}
               </button>
             )}
+            {(f.kind === 'video' || f.kind === 'audio' || f.kind === 'image') && (
+              <a className="btn-sm btn-with-icon" href={`${streamOf(f.path)}&download=1`} download={f.path.split('/').pop()} title={t('Save this file on your device')}>
+                <Icon name="download" size={14} /> {t('Download')}
+              </a>
+            )}
             {(f.kind === 'image' || f.kind === 'subtitle' || f.kind === 'nfo') && (
               <button className="btn-sm btn-with-icon" onClick={() => setViewing(f)}>
                 <Icon name="eye" size={14} /> {t('View')}

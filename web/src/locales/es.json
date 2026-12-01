@@ -8719,5 +8719,9 @@
   "Only use when I search by hand": "Usar solo cuando busco a mano",
   "Keeps this indexer out of everything Mediarium starts by itself: automatic searches, the check for new releases and IRC announces. It is only asked when you search yourself with Choose a release.": "Deja este indexador fuera de todo lo que Mediarium inicia por sí solo: búsquedas automáticas, la comprobación de nuevos lanzamientos y los anuncios por IRC. Solo se le consulta cuando buscas tú mismo con Elegir un lanzamiento.",
   "Its indexer has reached its daily grab limit, or is only used when you search by hand.": "Su indexador ha alcanzado el límite diario de descargas o solo se usa al buscar a mano.",
-  "Keeping an indexer for hand searches only": "Dejar un indexador solo para búsquedas a mano"
+  "Keeping an indexer for hand searches only": "Dejar un indexador solo para búsquedas a mano",
+  "Add it anyway": "Añadir de todos modos",
+  "For a show whose seasons are numbered differently in the release name.": "Para una serie cuyas temporadas se numeran de otra forma en el nombre de la versión.",
+  "Save this file on your device": "Guardar este archivo en tu dispositivo",
+  "A Download button on files": "Un botón de descarga en los archivos"
 }

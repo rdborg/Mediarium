@@ -8942,5 +8942,9 @@
   "Only use when I search by hand": "Использовать только при моём ручном поиске",
   "Keeps this indexer out of everything Mediarium starts by itself: automatic searches, the check for new releases and IRC announces. It is only asked when you search yourself with Choose a release.": "Не используется ни в чём, что Mediarium запускает сам: автоматический поиск, проверка новых релизов и объявления IRC. К нему обращаются только когда вы сами ищете через «Выбрать релиз».",
   "Its indexer has reached its daily grab limit, or is only used when you search by hand.": "Его индексатор достиг дневного лимита загрузок или используется только при ручном поиске.",
-  "Keeping an indexer for hand searches only": "Индексатор только для ручного поиска"
+  "Keeping an indexer for hand searches only": "Индексатор только для ручного поиска",
+  "Add it anyway": "Всё равно добавить",
+  "For a show whose seasons are numbered differently in the release name.": "Для сериала, у которого сезоны в названии релиза пронумерованы иначе.",
+  "Save this file on your device": "Сохранить этот файл на устройстве",
+  "A Download button on files": "Кнопка скачивания у файлов"
 }

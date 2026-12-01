@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, type Book, type Episode, type MusicAlbum, type MusicArtist, type Movie, type Series } from '../api'
+import { api, ApiError, type Book, type Episode, type MusicAlbum, type MusicArtist, type Movie, type Series } from '../api'
 import Icon from './Icon'
 import { useToast } from './Toast'
 import { useFocusTrap } from '../useFocusTrap'
@@ -59,6 +59,7 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [mismatch, setMismatch] = useState(false)
 
   // Each list is loaded when its kind is first shown (all of them when none is fixed).
   useEffect(() => {
@@ -151,7 +152,7 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
     return ''
   }
 
-  async function submit() {
+  async function submit(anyway = false) {
     const why = problem()
     if (why) {
       setError(why)
@@ -162,8 +163,10 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
     if (source === 'file' && file) form.set('file', file)
     else form.set('url', cleanAddress(address))
     if (name.trim()) form.set('name', name.trim())
+    if (anyway) form.set('anyway', '1')
     setBusy(true)
     setError('')
+    setMismatch(false)
     try {
       const r = await api.manualDownload(form)
       toast.success(t('Added "{name}" to the download line.', { name: r.releaseTitle }))
@@ -171,6 +174,7 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
       onClose()
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
+      setMismatch(e instanceof ApiError && e.code === 'name_mismatch')
     } finally {
       setBusy(false)
     }
@@ -340,6 +344,14 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
             <input type="text" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} placeholder={t('Taken from the file or address')} disabled={busy} />
           </label>
           {error && <p className="error-text">{error}</p>}
+          {error && mismatch && (
+            <p>
+              <button type="button" onClick={() => void submit(true)} disabled={busy}>
+                {t('Add it anyway')}
+              </button>{' '}
+              <small>{t('For a show whose seasons are numbered differently in the release name.')}</small>
+            </p>
+          )}
         </div>
 
         <div className="modal-foot">

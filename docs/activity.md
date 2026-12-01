@@ -44,6 +44,7 @@ Mediarium checks the input before it accepts it, and tells you in plain words if
 - If the release name says another season or episode than the one you picked ("S01E02" when you picked episode 1, or a season pack when you picked one episode), nothing is added. A pack of several seasons ("S01-S03") never counts as one season or one of its episodes.
 - A release with programs or scripts in its file list (`.exe`, `.scr`, `.bat` and so on) is refused while [Reject releases that contain programs or scripts](downloads.md#checks-on-releases) is on.
 - NZBs need a Usenet provider (Settings > Downloading > Usenet), torrents need the torrent client, a download client or a debrid service to be switched on.
+- When the release name says another season or episode than the one you chose, Mediarium says so and does not add it. The message has an **Add it anyway** button for the cases where you know better (a show whose seasons are named parts, or numbered differently from the movie database). The files are then filed under the season you chose.
 - Like any download you start by hand, it is refused while another download for the same movie, episode, album or book format is still running.
 - A book can only be given a format it is kept in (**Want the ebook** or **Want the audiobook** is on), and a format whose media type is switched off is refused.
 

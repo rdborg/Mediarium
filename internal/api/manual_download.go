@@ -547,7 +547,10 @@ func (s *Server) handleManualDownload(w http.ResponseWriter, r *http.Request) {
 		writeError(w, status, err.Error())
 		return
 	}
-	if target.seriesID > 0 {
+	// "Add it anyway": the person knows better than the name, for a show whose
+	// seasons are numbered differently (parts, years) than the database counts.
+	anyway := strings.TrimSpace(r.FormValue("anyway")) == "1"
+	if target.seriesID > 0 && !anyway {
 		if msg := tvTargetMismatch(src.title, target); msg != "" {
 			s.removeUpload(src.ref)
 			writeError(w, http.StatusBadRequest, msg)

@@ -122,6 +122,14 @@ func TestTitleFilesAndStreaming(t *testing.T) {
 		resp.Header.Get("Content-Range") != "bytes 2-5/10" || resp.Header.Get("Accept-Ranges") != "bytes" {
 		t.Fatalf("range stream: %d %q %v", resp.StatusCode, body, resp.Header)
 	}
+	if d := resp.Header.Get("Content-Disposition"); !strings.HasPrefix(d, "inline") {
+		t.Fatalf("a file opened to play is sent inline: %q", d)
+	}
+	// The Download button asks for the same file to be saved instead.
+	resp = stream("download=1&movie=" + itoa(m.ID) + "&path=" + url.QueryEscape("The Matrix (1999).mp4"))
+	if d := resp.Header.Get("Content-Disposition"); !strings.HasPrefix(d, "attachment") || !strings.Contains(d, "The Matrix (1999).mp4") {
+		t.Fatalf("download=1 should send the file as an attachment: %q", d)
+	}
 	resp = stream("series=" + itoa(sr.ID) + "&path=" + url.QueryEscape("Season 01/Show - S01E02.webm"))
 	if resp.StatusCode != http.StatusPartialContent || resp.Header.Get("Content-Type") != "video/webm" {
 		t.Fatalf("series stream: %d %v", resp.StatusCode, resp.Header)

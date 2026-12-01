@@ -4,7 +4,7 @@ Mediarium is licensed under the GNU Affero General Public License v3.0 (see LICE
 
 ## Contents
 
-- [Go modules compiled into the program](#go-modules) (113)
+- [Go modules compiled into the program](#go-modules) (114)
 - [Packages bundled into the web app](#web-app-packages) (38)
 - [Fonts](#fonts) (3)
 - [Tools in the Docker images](#tools-in-the-docker-images)
@@ -103,7 +103,7 @@ Air times from TVmaze. Only a show's TheTVDB or IMDb id, or its name and year, i
 | github.com/pgaskin/kepubify/v4 | v4.0.4 | MIT |
 | github.com/philhofer/fwd | v1.2.0 | MIT |
 | github.com/pion/datachannel | v1.5.9 | MIT |
-| github.com/pion/dtls/v3 | v3.1.4 | MIT |
+| github.com/pion/dtls/v3 | v3.1.13 | MIT |
 | github.com/pion/ice/v4 | v4.0.2 | MIT |
 | github.com/pion/interceptor | v0.1.40 | MIT |
 | github.com/pion/logging | v0.2.4 | MIT |
@@ -117,6 +117,7 @@ Air times from TVmaze. Only a show's TheTVDB or IMDb id, or its name and year, i
 | github.com/pion/stun/v3 | v3.1.5 | MIT |
 | github.com/pion/transport/v3 | v3.0.7 | MIT |
 | github.com/pion/transport/v4 | v4.0.2 | MIT |
+| github.com/pion/transport/v5 | v5.0.0 | MIT |
 | github.com/pion/turn/v4 | v4.0.0 | MIT |
 | github.com/pion/webrtc/v4 | v4.0.0 | MIT |
 | github.com/pkg/errors | v0.9.1 | BSD-2-Clause |
@@ -6674,7 +6675,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ```
 
 
-### github.com/pion/dtls/v3 v3.1.4
+### github.com/pion/dtls/v3 v3.1.13
 
 ```text
 MIT License
@@ -6894,6 +6895,21 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ### github.com/pion/transport/v4 v4.0.2
+
+```text
+MIT License
+
+Copyright (c) 2026 The Pion community <https://pion.ly>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+
+### github.com/pion/transport/v5 v5.0.0
 
 ```text
 MIT License

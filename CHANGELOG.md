@@ -8,6 +8,17 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+## [4.1.4] - 2026-12-01
+
+### Added
+- **A Download button on files (#237, thanks to mirisbowring on GitHub).** In the **Files** list of a movie, show or album, a video, song or picture now has a **Download** button next to **Play** that saves the file on your device. See [Add a download by hand](docs/activity.md#add-a-download-by-hand) for the other direction.
+
+### Changed
+- **Add a download by hand: add it anyway (in-app report).** When the release name says another season than the one you chose (a show whose seasons are called parts, like Lupin on Netflix, or numbered differently from the movie database), the message now has an **Add it anyway** button. Before, the download could not be added at all.
+
+### Security
+- Updated the DTLS library (pion/dtls 3.1.13), which brings several handshake and record-checking fixes.
+
 ## [4.1.3] - 2026-11-30
 
 ### Added

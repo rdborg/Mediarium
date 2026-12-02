@@ -18,6 +18,7 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ### Security
 - Updated the DTLS library (pion/dtls 3.1.13), which brings several handshake and record-checking fixes.
+- Updated React Router to 7.18.7, which fixes two advisories (denial of service and prototype pollution) in code the app does not use.
 
 ## [4.1.3] - 2026-11-30
 

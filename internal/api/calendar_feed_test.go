@@ -5,13 +5,16 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/rdborg/mediarium/internal/library"
 )
 
 func TestCalendarFeedWorksWithoutSignInAndCanBeTurnedOff(t *testing.T) {
 	server, base, client := loginNewServer(t)
-	if _, err := server.MovieRepo.Add(library.Movie{TMDBID: 603, Title: "The Matrix, Reloaded; Again", Year: 2003, Monitored: true, ReleaseDate: "2026-11-05"}); err != nil {
+	// A date a few days ahead, so the test does not stop working when the calendar window moves past a fixed one.
+	release := time.Now().UTC().AddDate(0, 0, 5)
+	if _, err := server.MovieRepo.Add(library.Movie{TMDBID: 603, Title: "The Matrix, Reloaded; Again", Year: 2003, Monitored: true, ReleaseDate: release.Format("2006-01-02")}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -35,7 +38,7 @@ func TestCalendarFeedWorksWithoutSignInAndCanBeTurnedOff(t *testing.T) {
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	ics := string(body)
-	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(ics, "BEGIN:VCALENDAR\r\n") || !strings.Contains(ics, "DTSTART;VALUE=DATE:20261105") || !strings.Contains(ics, `The Matrix\, Reloaded\; Again`) {
+	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(ics, "BEGIN:VCALENDAR\r\n") || !strings.Contains(ics, "DTSTART;VALUE=DATE:"+release.Format("20060102")) || !strings.Contains(ics, `The Matrix\, Reloaded\; Again`) {
 		t.Fatalf("status %d, feed:\n%s", resp.StatusCode, ics)
 	}
 

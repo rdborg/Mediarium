@@ -214,6 +214,39 @@ func (s *Server) queueEpisodes(it queue.Item) []library.Episode {
 	return out
 }
 
+// filterArrQueue keeps the records the request asks for, as the arr apps do:
+// Radarr by movieIds (or movieId), Sonarr by seriesIds/seriesId and
+// episodeIds, Lidarr by artistId(s) and albumIds. Ids given in several
+// places must all match; without any, every record stays.
+func filterArrQueue(app arrApp, r *http.Request, recs []arrQueueRecord) []arrQueueRecord {
+	var movies, series, episodes, artists, albums map[int64]bool
+	switch app {
+	case arrRadarr:
+		movies = arrIDSet(r, "movieId", "movieIds")
+	case arrSonarr:
+		series = arrIDSet(r, "seriesId", "seriesIds")
+		episodes = arrIDSet(r, "episodeId", "episodeIds")
+	case arrLidarr:
+		artists = arrIDSet(r, "artistId", "artistIds")
+		albums = arrIDSet(r, "albumId", "albumIds")
+	}
+	if len(movies)+len(series)+len(episodes)+len(artists)+len(albums) == 0 {
+		return recs
+	}
+	out := []arrQueueRecord{}
+	for _, rec := range recs {
+		if (len(movies) > 0 && !movies[rec.MovieID]) ||
+			(len(series) > 0 && !series[rec.SeriesID]) ||
+			(len(episodes) > 0 && !episodes[rec.EpisodeID]) ||
+			(len(artists) > 0 && !artists[rec.ArtistID]) ||
+			(len(albums) > 0 && !albums[rec.AlbumID]) {
+			continue
+		}
+		out = append(out, rec)
+	}
+	return out
+}
+
 func (s *Server) arrQueue(app arrApp) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		recs, err := s.arrQueueRecords(app, r)
@@ -221,6 +254,7 @@ func (s *Server) arrQueue(app arrApp) http.HandlerFunc {
 			writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
+		recs = filterArrQueue(app, r, recs)
 		page, size := paging(r, 50)
 		from, to := pageOf(len(recs), page, size)
 		writeJSON(w, http.StatusOK, arrPage{Page: page, PageSize: size, SortKey: "timeleft", SortDirection: "ascending",
@@ -235,7 +269,7 @@ func (s *Server) arrQueueDetails(app arrApp) http.HandlerFunc {
 			writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		writeJSON(w, http.StatusOK, recs)
+		writeJSON(w, http.StatusOK, filterArrQueue(app, r, recs))
 	}
 }
 

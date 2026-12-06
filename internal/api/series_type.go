@@ -3,7 +3,6 @@ package api
 import (
 	"database/sql"
 	"errors"
-	"fmt"
 	"net/http"
 	"sort"
 	"strconv"
@@ -359,13 +358,13 @@ func (s *Server) extraTVQueriesFor(series library.Series, season, episode int) [
 	}
 	if series.SeriesType == library.SeriesAnime {
 		if n := library.AbsoluteNumber(episodes, season, episode); n > 0 {
-			return []string{fmt.Sprintf("%s %02d", series.Title, n)}
+			return absoluteNameQueries(s.seriesNames(series), n)
 		}
 		return nil
 	}
 	for _, e := range episodes {
 		if e.Season == season && e.Episode == episode && len(e.AirDate) == 10 {
-			return []string{series.Title + " " + strings.ReplaceAll(e.AirDate, "-", " ")}
+			return dailyNameQueries(s.seriesNames(series), e.AirDate)
 		}
 	}
 	return nil

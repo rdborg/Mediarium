@@ -24,6 +24,13 @@ func TestParseEdgeCases(t *testing.T) {
 		{"season pack glued", "Show.Name.Season3.1080p", parser.Release{Title: "Show Name", Season: 3, Resolution: "1080p"}},
 		{"special episodes are season zero", "Show.Name.S00E01.720p.HDTV.x264-GRP", parser.Release{Title: "Show Name", Season: 0, Episode: 1, Episodes: []int{1}, Resolution: "720p", Source: "HDTV", Codec: "x264", Group: "GRP"}},
 
+		// Russian trackers write the season as a word
+		{"russian season with a space", "Название сериала / Show Name Сезон 3 WEB-DL 1080p", parser.Release{Title: "Название сериала / Show Name", Season: 3, Resolution: "1080p", Source: "WEB-DL"}},
+		{"russian season with a colon", "Show Name (Сезон: 3, Серии: 1-8 из 8) WEB-DL 1080p", parser.Release{Title: "Show Name", Season: 3, Resolution: "1080p", Source: "WEB-DL"}},
+		{"russian season lower case", "Show.Name.сезон.2.1080p", parser.Release{Title: "Show Name", Season: 2, Resolution: "1080p"}},
+		{"russian season after the number", "Show Name 4 сезон 1080p", parser.Release{Title: "Show Name", Season: 4, Resolution: "1080p"}},
+		{"russian season range", "Show Name Сезон 1-3 1080p", parser.Release{Title: "Show Name", Season: 1, SeasonTo: 3, Resolution: "1080p"}},
+
 		// Multi-episode ranges must not swallow a resolution
 		{"range followed by a resolution", "Show.Name.S01E01-720p.WEB-DL", parser.Release{Title: "Show Name", Season: 1, Episode: 1, Episodes: []int{1}, Resolution: "720p", Source: "WEB-DL"}},
 		{"episode range has no group", "Show.Name.S01E01-E03", parser.Release{Title: "Show Name", Season: 1, Episode: 1, Episodes: []int{1, 2, 3}}},

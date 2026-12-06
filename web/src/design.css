@@ -2170,6 +2170,9 @@ legend .srv-dot { margin-left: 6px; }
 .field-problem { color: var(--danger); font-weight: 600; }
 .method-fields label.has-problem input, .method-fields label.has-problem select { border-color: var(--danger); }
 .req-star { color: var(--danger); }
+.header-editor { display: grid; gap: 8px; grid-column: 1 / -1; min-width: 0; }
+.header-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; align-items: center; }
+@media (max-width: 560px) { .header-row { grid-template-columns: minmax(0, 1fr) auto; } .header-row input:nth-child(2) { grid-column: 1; } }
 .method-empty { display: flex; align-items: center; gap: 14px; padding: 6px 2px; color: var(--text-dim); }
 .method-empty svg { color: var(--c-wanted); flex: none; }
 .method-empty p { margin: 2px 0 0; }

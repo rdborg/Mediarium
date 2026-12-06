@@ -103,7 +103,7 @@ Air times from TVmaze. Only a show's TheTVDB or IMDb id, or its name and year, i
 | github.com/pgaskin/kepubify/v4 | v4.0.4 | MIT |
 | github.com/philhofer/fwd | v1.2.0 | MIT |
 | github.com/pion/datachannel | v1.5.9 | MIT |
-| github.com/pion/dtls/v3 | v3.1.13 | MIT |
+| github.com/pion/dtls/v3 | v3.1.14 | MIT |
 | github.com/pion/ice/v4 | v4.0.2 | MIT |
 | github.com/pion/interceptor | v0.1.40 | MIT |
 | github.com/pion/logging | v0.2.4 | MIT |
@@ -6675,7 +6675,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ```
 
 
-### github.com/pion/dtls/v3 v3.1.13
+### github.com/pion/dtls/v3 v3.1.14
 
 ```text
 MIT License

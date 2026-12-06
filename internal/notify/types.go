@@ -126,7 +126,7 @@ type Option struct {
 type Field struct {
 	Name        string   `json:"name"`
 	Label       string   `json:"label"`
-	Kind        string   `json:"kind"` // text | password | number | select | push (filled in by the browser)
+	Kind        string   `json:"kind"` // text | password | number | select | push (filled in by the browser) | headers (a list of name and value pairs, kept encrypted)
 	Required    bool     `json:"required"`
 	Placeholder string   `json:"placeholder,omitempty"`
 	Default     string   `json:"default,omitempty"`
@@ -135,7 +135,7 @@ type Field struct {
 }
 
 // Secret fields are stored encrypted and never returned by the API.
-func (f Field) Secret() bool { return f.Kind == "password" || f.Kind == "push" }
+func (f Field) Secret() bool { return f.Kind == "password" || f.Kind == "push" || f.Kind == "headers" }
 
 // TypeInfo describes one kind of notification target.
 type TypeInfo struct {
@@ -240,6 +240,8 @@ func Types() []TypeInfo {
 		{Type: string(TargetWebhook), Label: "Webhook", Fields: []Field{
 			{Name: "url", Label: "URL", Kind: "password", Required: true, Placeholder: "https://example.com/hook",
 				Help: "Receives an HTTP POST with a JSON body."},
+			{Name: "headers", Label: "Custom headers", Kind: "headers",
+				Help: "Optional. Extra HTTP headers sent with every message, for example Authorization. The values are stored encrypted and never shown again."},
 			{Name: "template", Label: "Custom JSON body", Kind: "text", Placeholder: `{"text": "{{title}}: {{message}}"}`,
 				Help: "Optional. Write your own JSON using {{event}}, {{title}}, {{message}}, {{at}}, {{customFormatScore}}, {{customFormats}}, {{releaseGroup}}, {{indexer}}, {{size}} and {{sizeText}}."},
 		}},
@@ -286,12 +288,12 @@ func Validate(typeName string, cfg map[string]string) error {
 		if f.Required && get(f.Name) == "" {
 			return fmt.Errorf("%s can't be left empty.", f.Label)
 		}
-		if len(get(f.Name)) > maxFieldLen {
+		if len(get(f.Name)) > maxFieldLen && f.Kind != "headers" {
 			return fmt.Errorf("%s is too long. Check that you pasted the right thing.", f.Label)
 		}
 		// A secret that is an address is checked as an address further down,
 		// and a push subscription by ParsePushSubscription.
-		if f.Secret() && f.Name != "url" && f.Name != "urls" && f.Kind != "push" {
+		if f.Secret() && f.Name != "url" && f.Name != "urls" && f.Kind != "push" && f.Kind != "headers" {
 			if msg := inputcheck.APIKey(get(f.Name)); msg != "" {
 				return fmt.Errorf("%s: %s", f.Label, msg)
 			}
@@ -394,6 +396,13 @@ func Validate(typeName string, cfg map[string]string) error {
 		}
 	case TargetWebhook:
 		if err := checkHTTPURL("https://example.com/hook", get("url")); err != nil {
+			return err
+		}
+		headers, err := ParseHeaders(get("headers"))
+		if err != nil {
+			return err
+		}
+		if err := ValidateHeaders(headers); err != nil {
 			return err
 		}
 		if t := get("template"); t != "" {

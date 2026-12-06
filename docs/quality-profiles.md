@@ -176,7 +176,9 @@ A season is left alone when one of its episodes is downloading already (that may
 
 A season that has nothing in it yet (every episode has aired and none is downloaded) follows the same choice: with packs preferred, the hunt looks for one pack of the whole season first. With **Episode by episode**, whether it is the default or the show's own choice, that season is fetched one episode at a time, and no pack is taken by an automatic search.
 
-A show can choose for itself under **Season packs** on its page: **Default** follows the switch above, **Prefer packs once a season has ended** or **Episode by episode** decides for that show. Searches you start by hand, and the RSS check, never wait for or look for a pack this way.
+A show can choose for itself under **Season packs** on its page: **Default** follows the switch above, **Prefer packs once a season has ended**, **Episode by episode** or **Wait for the whole season, then take the pack** decides for that show. Searches you start by hand, and the RSS check, never wait for or look for a pack this way.
+
+With **Wait for the whole season, then take the pack**, Mediarium doesn't grab the episodes of a season one by one as they air. It holds them back, says so in the show's history, and once the last episode has aired it looks for the season pack. If no pack turns up, the episodes are fetched one by one as usual. A search you start by hand still looks right away. A season with a single episode, specials, and a season whose first episode aired more than 200 days ago (some seasons never get a date for the last episode) are never held.
 
 ## Wait for a better protocol
 

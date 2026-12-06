@@ -15,6 +15,7 @@ import PushDevice from '../../components/PushDevice'
 import { plural, t, tx, st } from '../../i18n'
 import TipLabel from '../../components/TipLabel'
 import { useAutosaveSetting } from '../../useAutosave'
+import { MAX_HEADERS, headerProblem, headersJson, rowsFromSaved, type HeaderProblem, type HeaderRow } from './webhookHeaders'
 
 const EVENTS: { key: string; label: string; hint: string }[] = [
   { key: 'added', label: t('Download started'), hint: t('A release was found and sent to the downloader') },
@@ -75,6 +76,8 @@ const DEFAULT_EVENTS = ['imported', 'failed', 'health', 'update']
 interface FormState {
   name: string
   values: Record<string, string>
+  // The custom headers of a webhook (the other methods have none).
+  headers: HeaderRow[]
   events: Set<string>
 }
 
@@ -96,6 +99,7 @@ function freshForm(def: NotifyType): FormState {
   return {
     name: '',
     values: Object.fromEntries((def.fields ?? []).filter((f) => f.default).map((f) => [f.name, f.default as string])),
+    headers: [],
     events: new Set(DEFAULT_EVENTS),
   }
 }
@@ -127,6 +131,28 @@ const NEEDED: Record<string, string> = {
   'apprise.server': t('Add the address of your Apprise API server, for example http://apprise:8000.'),
   'webhook.url': t('Add the address to send the messages to, for example https://example.com/hook.'),
   'push.subscription': t('Press Allow notifications on this device first.'),
+}
+
+// The sentence for the first problem in the header rows.
+function headerMessage(p: HeaderProblem): string {
+  switch (p.code) {
+    case 'tooMany':
+      return t('Add at most {max} headers.', { max: MAX_HEADERS })
+    case 'noName':
+      return t('A header has no name. Fill it in or remove the header.')
+    case 'badName':
+      return t('"{name}" is not a valid header name. Use letters, numbers and dashes, like Authorization or X-Api-Key.', { name: p.name })
+    case 'refused':
+      return t('Mediarium sets the {name} header itself, so it cannot be added here.', { name: p.name })
+    case 'twice':
+      return t('The header {name} is in the list twice.', { name: p.name })
+    case 'noValue':
+      return t('The header {name} has no value. Type the value or remove the header.', { name: p.name })
+    case 'lineBreak':
+      return t('The value of {name} cannot have line breaks.', { name: p.name })
+    default:
+      return t('The value of {name} is too long.', { name: p.name })
+  }
 }
 
 // One email address, either bare or written as: Name <name@example.com>.
@@ -193,13 +219,52 @@ function formProblems(def: NotifyType, s: FormState, stored?: Record<string, boo
     if (hasUser && !hasPass && !out.password) out.password = t('Add the password for this username, or clear the username if your server needs no login.')
     if (hasPass && !hasUser && !out.username) out.username = t('Add the username that goes with this password, or clear the password if your server needs no login.')
   }
+  if (def.fields.some((f) => f.kind === 'headers')) {
+    const p = headerProblem(s.headers)
+    out.headers = p ? headerMessage(p) : null
+  }
   out.events = s.events.size === 0 ? t('Choose at least one thing to be told about.') : null
   return out
 }
 
 function bodyOf(def: NotifyType, s: FormState) {
   const selects = Object.fromEntries((def.fields ?? []).filter((f) => f.kind === 'select' && f.options?.length).map((f) => [f.name, f.options![0].value]))
-  return { name: s.name.trim() || def.label, type: def.type, config: { ...selects, ...s.values }, events: [...s.events] }
+  const headers = (def.fields ?? []).some((f) => f.kind === 'headers') ? { headers: headersJson(s.headers) } : {}
+  return { name: s.name.trim() || def.label, type: def.type, config: { ...selects, ...s.values, ...headers }, events: [...s.events] }
+}
+
+// The custom headers of a webhook: a name and a hidden value per row. A saved
+// row shows its name only; leave its value empty to keep the saved one.
+function HeadersEditor({ field, rows, onChange, v }: { field: NotifyField; rows: HeaderRow[]; onChange: (rows: HeaderRow[]) => void; v: Validation }) {
+  const setRow = (i: number, patch: Partial<HeaderRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
+  return (
+    <div className="header-editor">
+      <span>{field.label}</span>
+      {rows.map((r, i) => (
+        <div className="header-row" key={i}>
+          <input aria-label={t('Header name')} placeholder={t('Header name')} value={r.name} readOnly={r.saved} autoComplete="off" onChange={(e) => setRow(i, { name: e.target.value })} />
+          <input
+            type="password"
+            aria-label={t('Header value')}
+            placeholder={r.saved ? t('Saved. Leave empty to keep it.') : t('Value')}
+            value={r.value}
+            autoComplete="off"
+            onChange={(e) => setRow(i, { value: e.target.value })}
+          />
+          <button type="button" className="btn-sm btn-with-icon" aria-label={t('Remove header')} title={t('Remove header')} onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+            <Icon name="trash" size={13} />
+          </button>
+        </div>
+      ))}
+      <div>
+        <button type="button" className="btn-sm btn-with-icon" disabled={rows.length >= MAX_HEADERS} onClick={() => onChange([...rows, { name: '', value: '', saved: false }])}>
+          <Icon name="plus" size={13} /> {t('Add header')}
+        </button>
+      </div>
+      <FieldError v={v} name="headers" />
+      {field.help && <small className="field-help">{field.help}</small>}
+    </div>
+  )
 }
 
 // The connection form for one method: the fields, live checks, and what to tell you about.
@@ -228,6 +293,7 @@ function MethodForm({
           <small className="field-help">{t('Only for you, to tell your notifications apart.')}</small>
         </label>
         {def.fields.map((f) => {
+          if (f.kind === 'headers') return <HeadersEditor key={f.name} field={f} rows={state.headers} onChange={(headers) => onChange({ ...state, headers })} v={v} />
           const isStored = !!stored?.[f.name]
           const text = state.values[f.name] ?? f.default ?? ''
           return (
@@ -329,11 +395,11 @@ function TargetRow({
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState('')
   const [note, setNote] = useState<TestNote | null>(null)
-  const [form, setForm] = useState<FormState>({ name: target.name, values: { ...(target.config ?? {}) }, events: new Set(target.events ?? []) })
+  const [form, setForm] = useState<FormState>({ name: target.name, values: { ...(target.config ?? {}) }, headers: rowsFromSaved(target.headers), events: new Set(target.events ?? []) })
   const label = def?.label ?? target.type
 
   function openEditor() {
-    setForm({ name: target.name, values: { ...(target.config ?? {}) }, events: new Set(target.events ?? []) })
+    setForm({ name: target.name, values: { ...(target.config ?? {}) }, headers: rowsFromSaved(target.headers), events: new Set(target.events ?? []) })
     setNote(null)
     setEditing(true)
   }

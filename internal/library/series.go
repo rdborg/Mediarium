@@ -620,11 +620,14 @@ const (
 	SeasonPackDefault = ""
 	SeasonPackOn      = "on"
 	SeasonPackOff     = "off"
+	// SeasonPackWait holds a show's episodes until the whole season has aired,
+	// then takes the season pack (#240).
+	SeasonPackWait = "wait"
 )
 
-// ValidSeasonPack reports whether v is one of the three choices.
+// ValidSeasonPack reports whether v is one of the four choices.
 func ValidSeasonPack(v string) bool {
-	return v == SeasonPackDefault || v == SeasonPackOn || v == SeasonPackOff
+	return v == SeasonPackDefault || v == SeasonPackOn || v == SeasonPackOff || v == SeasonPackWait
 }
 
 // SetSeriesSeasonPack sets the show's own choice about season packs ("" = follow

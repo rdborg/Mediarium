@@ -51,12 +51,35 @@ func (s *Server) seasonPackDefault() bool { return s.settingOn(settings.KeySeaso
 // or the setting in Settings when it has none.
 func (s *Server) wantsSeasonPacks(sr library.Series) bool {
 	switch sr.SeasonPack {
-	case library.SeasonPackOn:
+	case library.SeasonPackOn, library.SeasonPackWait:
 		return true
 	case library.SeasonPackOff:
 		return false
 	}
 	return s.seasonPackDefault()
+}
+
+// waitSeasonMaxDays is the longest a show set to "wait for the whole season"
+// holds a season back, counted from its first episode: a season that never gets
+// a date for its last episode must not keep the rest from you for ever.
+const waitSeasonMaxDays = 200
+
+// holdForWholeSeason is whether a show that waits for the whole season keeps
+// the episodes of this season back: the season is still airing (or has just
+// ended and its pack is being looked for, which the pack search handles). A
+// season of one episode, or one that began long ago, is never held.
+func holdForWholeSeason(sr library.Series, season int, eps []library.Episode, now time.Time) bool {
+	if sr.SeasonPack != library.SeasonPackWait || season <= 0 || len(eps) < 2 {
+		return false
+	}
+	if seasonEnded(eps, sr.TMDBStatus, now) {
+		return false
+	}
+	first := firstAirDate(eps)
+	if first != "" && first < now.UTC().AddDate(0, 0, -waitSeasonMaxDays).Format("2006-01-02") {
+		return false
+	}
+	return true
 }
 
 // seasonEnded reports whether every episode of a season has aired, with the

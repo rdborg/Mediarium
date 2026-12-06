@@ -1608,7 +1608,7 @@ export interface AddSeriesOptions {
 }
 
 /** A show's own choice about taking a season pack once a season has ended: "" follows the setting. */
-export type SeasonPackChoice = '' | 'on' | 'off'
+export type SeasonPackChoice = '' | 'on' | 'off' | 'wait'
 
 export interface Series {
   id: number
@@ -2505,6 +2505,8 @@ export interface NotificationTarget {
   events?: string[]
   config?: Record<string, string>
   hasSecrets?: Record<string, boolean>
+  // headers lists the names of a webhook's custom headers; the values never come back.
+  headers?: { name: string; set: boolean }[]
   // secretError says the saved passwords can't be read; nothing is sent until they are entered again.
   secretError?: string
 }
@@ -2512,7 +2514,7 @@ export interface NotificationTarget {
 export interface NotifyField {
   name: string
   label: string
-  kind: 'text' | 'password' | 'number' | 'select' | 'push'
+  kind: 'text' | 'password' | 'number' | 'select' | 'push' | 'headers'
   required?: boolean
   placeholder?: string
   default?: string

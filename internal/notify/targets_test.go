@@ -213,7 +213,7 @@ func TestCatalogIsSelfConsistent(t *testing.T) {
 		}
 		for _, f := range typ.Fields {
 			switch f.Kind {
-			case "text", "password", "number", "select", "push":
+			case "text", "password", "number", "select", "push", "headers":
 			default:
 				t.Errorf("%s.%s has unknown kind %q", typ.Type, f.Name, f.Kind)
 			}

@@ -198,6 +198,7 @@ function Picker({ kind, itemId, onMoved, children }: { kind: 'movie' | 'series';
             <option value="">{t('Default ({name})', { name: defaultPacks ? t('prefer packs') : t('episode by episode') })}</option>
             <option value="on">{t('Prefer packs once a season has ended')}</option>
             <option value="off">{t('Episode by episode')}</option>
+            <option value="wait">{t('Wait for the whole season, then take the pack')}</option>
           </select>
         </label>
       )}

@@ -52,7 +52,7 @@ const (
 
 	fetchTimeout   = 15 * time.Second
 	notFoundFor    = 10 * time.Minute // "the host has no such picture"
-	failedFor      = time.Minute      // "the host could not be reached"
+	failedFor      = 15 * time.Second // "the host could not be reached" (short, so a second try soon after can work)
 	pruneEvery     = 25               // cache files written between clean-ups
 	touchAfter     = time.Hour        // how old a file is before a visit refreshes it
 	maxPendingAVIF = 64
@@ -199,7 +199,9 @@ func (p *Proxy) Handle(w http.ResponseWriter, r *http.Request, kind, size, file 
 		failResponse(w, f.notFound)
 		return
 	}
-	wantAVIF := !p.NoAVIF && Negotiate(r.Header.Get("Accept")) == FormatAVIF
+	// ?f=jpg is the page's second try after a picture failed to show (a phone that cannot read the
+	// AVIF, or a moment the host did not answer): always the plain JPEG.
+	wantAVIF := !p.NoAVIF && r.URL.Query().Get("f") != "jpg" && Negotiate(r.Header.Get("Accept")) == FormatAVIF
 	if wantAVIF {
 		if path, st, ok := p.cached(k + ".avif"); ok {
 			p.serve(w, r, path, st, "image/avif", k, true)

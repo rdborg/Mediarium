@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"sort"
 	"time"
@@ -166,6 +167,14 @@ func (s *Server) tvWants(profiles profileSet, scope tvScope) (wants []tvWant, up
 					withNames()
 					upgrades = append(upgrades, tvUpgrade{profile: profile, series: sr, episode: ep})
 				}
+			}
+			// A show set to wait for the whole season keeps its episodes back until the season has
+			// aired; then the pack is looked for, and the episodes are the fallback (#240). A search
+			// started by hand is never held.
+			if len(missing) > 0 && !scope.force && holdForWholeSeason(sr, season, all, time.Now()) {
+				missing = nil
+				wantsSomething = true // the wait is on purpose: no "next episode has not aired" note
+				s.noteHold(0, sr.ID, fmt.Sprintf("Waiting for the whole of season %d to air, then looking for the season pack. Search now looks anyway.", season))
 			}
 			var plan *packPlan
 			// A pack brings in every episode of the season, so a season with episodes
@@ -484,6 +493,9 @@ func (s *Server) targetedTVSearcher(ctx context.Context, instances []indexers.In
 				break
 			}
 			outcomes = append(outcomes, indexers.SearchAll(ctx, instances, q, tvCategory)...)
+		}
+		if ctx.Err() == nil && (force || !tvTargetFound(indexers.MergeResults(outcomes), series, season, episode, mapper)) {
+			outcomes = append(outcomes, searchSeasonWord(ctx, instances, series, season, episode)...)
 		}
 		for _, q := range altTVQueries(series, season, episode) {
 			if ctx.Err() != nil || (!force && tvTargetFound(indexers.MergeResults(outcomes), series, season, episode, mapper)) {

@@ -255,6 +255,9 @@ type WebhookSender struct {
 	// {{at}} and the release placeholders (see renderTemplate); empty sends the
 	// fixed {event,title,message,at} with the release details added when known.
 	Template string
+	// Headers are extra HTTP headers sent with every message. Their values are
+	// secrets: nothing here logs or returns them.
+	Headers map[string]string
 }
 
 func NewWebhookSender(url string) *WebhookSender {
@@ -268,7 +271,7 @@ func (s *WebhookSender) Send(ctx context.Context, event Event) error {
 			stepsFrom(ctx).Add(false, "Your custom JSON body is not valid once the placeholders are filled in")
 			return fmt.Errorf("render webhook body: %w", err)
 		}
-		return doJSONPost(ctx, s.Client, s.URL, []byte(body))
+		return doJSONPostHeaders(ctx, s.Client, s.URL, []byte(body), s.Headers)
 	}
 	at := event.Timestamp.Format(time.RFC3339)
 	payload := map[string]any{
@@ -305,7 +308,7 @@ func (s *WebhookSender) Send(ctx context.Context, event Event) error {
 	if event.SizeBytes > 0 {
 		payload["size"] = event.SizeBytes
 	}
-	return doJSONPost(ctx, s.Client, s.URL, payload)
+	return doJSONPostHeaders(ctx, s.Client, s.URL, payload, s.Headers)
 }
 
 // DiscordSender posts to a Discord incoming webhook URL.

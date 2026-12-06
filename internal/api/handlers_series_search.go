@@ -251,6 +251,8 @@ func (s *Server) handleSeriesSearch(w http.ResponseWriter, r *http.Request) {
 		for _, q := range s.extraTVQueries(series, season, episode) {
 			outcomes = append(outcomes, indexers.SearchAll(indexers.AsManual(sctx), asked, q, tvCategory)...)
 		}
+		outcomes = append(outcomes, searchSeasonWord(indexers.AsManual(sctx), asked, series, season, episode)...)
+		outcomes = append(outcomes, searchSeasonWord(indexers.AsManual(sctx), asked, series, season, episode)...)
 	}
 	merged := indexers.MergeResults(outcomes)
 	mapper := s.releaseMapper(series)

@@ -312,6 +312,24 @@ func TestAVIFOffSendsJPEG(t *testing.T) {
 	}
 }
 
+// The page's second try after a picture failed to show asks for ?f=jpg: a browser that says it reads AVIF
+// still gets the plain JPEG, and no AVIF is made for it.
+func TestPlainJPEGOnRequest(t *testing.T) {
+	u := newUpstream(t, testJPEG(t, 800, 1200))
+	p := newProxy(t, u)
+	r := httptest.NewRequest("GET", "/api/img/tmdb/w342/abcdef.jpg?f=jpg", nil)
+	r.Header.Set("Accept", "image/avif,image/webp,*/*")
+	w := httptest.NewRecorder()
+	p.Handle(w, r, "tmdb", "w342", "abcdef.jpg")
+	p.Wait()
+	if w.Code != 200 || w.Header().Get("Content-Type") != "image/jpeg" || w.Header().Get("Cache-Control") != "public, max-age=604800, immutable" {
+		t.Errorf("got %d %s, %s", w.Code, w.Header().Get("Content-Type"), w.Header().Get("Cache-Control"))
+	}
+	if _, err := os.Stat(filepath.Join(p.Dir, key("tmdb", "w342", "abcdef.jpg")+".avif")); err == nil {
+		t.Error("an AVIF was made for a plain JPEG request")
+	}
+}
+
 func TestPNGKeepsItsTransparency(t *testing.T) {
 	img := image.NewNRGBA(image.Rect(0, 0, 600, 200))
 	img.Set(10, 10, color.NRGBA{255, 0, 0, 255})

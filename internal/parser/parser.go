@@ -214,6 +214,8 @@ var (
 		// several seasons: S01-S03, S01-03, Season 1-3. A name that already
 		// gave an episode keeps that episode's season.
 		{seasonWordRe, assignSeasonPack},
+		// Russian trackers: "Сезон 3", "Сезон: 3", "Сезон 1-3" and "3 сезон".
+		{russianSeasonRe, assignRussianSeason},
 		// "Complete.Series", "The.Complete.Collection", "All.Seasons": a whole show.
 		{completeRe, func(r *Release, _ []string) { r.Complete = true }},
 		{seasonPackRe, assignSeasonPack},
@@ -244,6 +246,9 @@ var (
 	crossEpisodeRe      = regexp.MustCompile(`(?i)\b(\d{1,2})x(\d{2,3})(?:-(?:(\d{1,2})x)?(\d{2,3}))?\b`)
 	seasonWordRe        = regexp.MustCompile(`(?i)\b(?:Seasons?|Staffel|Saison|Seizoen|Temporada|Stagione)[. ]?(\d{1,2})(?:(?:-|\.to\.|\.thru\.)(\d{1,2}))?\b`)
 	completeRe          = regexp.MustCompile(`(?i)\b(?:the\.)?(?:complete\.(?:tv\.)?(?:series|collection|show|box\.?set|seasons)|all\.seasons|complete(?:\.seasons?)?\.s?\d{1,2}-s?\d{1,2})\b`)
+	// russianSeasonRe is a season in Russian ("Сезон 3", "Сезон: 3", "3 сезон").
+	// The word-boundary escape only knows ASCII letters, so the start is spelled out.
+	russianSeasonRe = regexp.MustCompile(`(?i)(?:^|[^\p{L}\p{N}])(?:Сезоны?[:.]*(\d{1,2})(?:-(\d{1,2}))?|(\d{1,2})(?:-?й)?\.?сезон)(?:[^\p{L}\p{N}]|$)`)
 	// seasonEpisodeWordRe is "Season 5 Episode 14", also as "Staffel 5 Folge 14".
 	seasonEpisodeWordRe = regexp.MustCompile(`(?i)\b(?:Seasons?|Staffel|Saison|Seizoen|Temporada|Stagione)[. ]?(\d{1,2})[. _-]+(?:Episodes?|Episodio|Folge|Aflevering|Ep)[. ]?(\d{1,3})\b`)
 	pixelSizeRe         = regexp.MustCompile(`(?i)\b(?:3840|1920|1280|1024|854|720|640)x(2160|1080|720|576|480)\b`)
@@ -384,9 +389,17 @@ func assignSeasonPack(r *Release, m []string) {
 	}
 }
 
+// assignRussianSeason reads "Сезон 3", "Сезон 1-3" (m[1], m[2]) or "3 сезон" (m[3]).
+func assignRussianSeason(r *Release, m []string) {
+	if m[1] == "" {
+		m = []string{m[0], m[3]}
+	}
+	assignSeasonPack(r, m)
+}
+
 // isSeasonMarker reports whether a token regex is a season or episode marker.
 func isSeasonMarker(re *regexp.Regexp) bool {
-	return re == seasonEpisodeRe || re == seasonEpisodeWordRe || re == crossEpisodeRe || re == seasonWordRe || re == seasonPackRe
+	return re == seasonEpisodeRe || re == seasonEpisodeWordRe || re == crossEpisodeRe || re == seasonWordRe || re == russianSeasonRe || re == seasonPackRe
 }
 
 // parseEpisodeRun expands a captured episode-tag run (e.g. "E01E02E03",

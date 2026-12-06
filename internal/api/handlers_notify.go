@@ -119,6 +119,16 @@ type notifyTargetPayload struct {
 	// secret.key that doesn't belong to this database); nothing is sent through
 	// the target until they are entered again.
 	SecretError string `json:"secretError,omitempty"`
+	// Headers lists the names of a webhook's custom headers, each with set:true.
+	// The values are secrets and never leave the server.
+	Headers []notifyHeaderInfo `json:"headers,omitempty"`
+}
+
+// notifyHeaderInfo is one saved custom header as the UI sees it: the name and a
+// marker that a value is stored.
+type notifyHeaderInfo struct {
+	Name string `json:"name"`
+	Set  bool   `json:"set"`
 }
 
 // notifySecretError is what a target whose saved secrets can't be read is told.
@@ -139,6 +149,13 @@ func toNotifyPayload(t notify.Target) notifyTargetPayload {
 			v := t.Config[f.Name]
 			if f.Secret() {
 				p.HasSecrets[f.Name] = v != ""
+				if f.Kind == "headers" {
+					names := notify.HeaderNames(v)
+					p.HasSecrets[f.Name] = len(names) > 0
+					for _, n := range names {
+						p.Headers = append(p.Headers, notifyHeaderInfo{Name: n, Set: true})
+					}
+				}
 			} else if v != "" {
 				p.Config[f.Name] = v
 			}
@@ -312,6 +329,15 @@ func savedSecretMoved(typ string, cfg map[string]string, saved notify.Target) st
 			moved = true
 		}
 	}
+	// The address of a webhook is itself a secret, typed again to change it, so a
+	// header value kept from the saved one must not follow it to a new address.
+	if u := strings.TrimSpace(cfg["url"]); u != "" && u != saved.Config["url"] {
+		for _, f := range info.Fields {
+			if f.Kind == "headers" && notify.HeadersKeptFrom(cfg[f.Name], saved.Config[f.Name]) {
+				return retypeSecretMessage("header values")
+			}
+		}
+	}
 	if !moved {
 		return ""
 	}
@@ -363,7 +389,10 @@ func (s *Server) withStoredSecrets(typ string, cfg map[string]string, saved noti
 	}
 	if info, ok := notify.TypeByName(typ); ok {
 		for _, f := range info.Fields {
-			if f.Secret() && out[f.Name] == "" {
+			if f.Kind == "headers" && out[f.Name] != "" {
+				// A blank value on a header that is already saved keeps its value.
+				out[f.Name] = notify.MergeHeaders(out[f.Name], saved.Config[f.Name])
+			} else if f.Secret() && out[f.Name] == "" {
 				out[f.Name] = saved.Config[f.Name]
 			}
 		}
@@ -451,7 +480,9 @@ func (s *Server) handleTestNotifyTarget(w http.ResponseWriter, r *http.Request) 
 	var secrets []string
 	if info, ok := notify.TypeByName(typ); ok {
 		for _, f := range info.Fields {
-			if f.Secret() && cfg[f.Name] != "" {
+			if f.Kind == "headers" {
+				secrets = append(secrets, notify.HeaderValues(cfg[f.Name])...)
+			} else if f.Secret() && cfg[f.Name] != "" {
 				secrets = append(secrets, cfg[f.Name])
 			}
 		}

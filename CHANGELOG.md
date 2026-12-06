@@ -8,16 +8,27 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
-## [4.1.4] - 2026-12-01
+## [4.1.4] - 2026-12-06
 
 ### Added
 - **A Download button on files (#237, thanks to mirisbowring on GitHub).** In the **Files** list of a movie, show or album, a video, song or picture now has a **Download** button next to **Play** that saves the file on your device. See [Add a download by hand](docs/activity.md#add-a-download-by-hand) for the other direction.
 
+- **Wait for the whole season, then take the pack (#240, thanks to SanketBaraiya on GitHub).** On a show's page, **Season packs** has a new choice, **Wait for the whole season, then take the pack**. Mediarium doesn't grab that show's episodes one by one while the season airs. It says so in the show's history, and when the last episode has aired it looks for the season pack. If none turns up, the episodes are fetched one by one as before. A search you start by hand still looks right away. See [Quality profiles](docs/quality-profiles.md).
+
+- **Custom headers on webhook notifications (#243, thanks to andyburri on GitHub).** The **Webhook** notification method has a **Headers** list, so a service that wants `Authorization: Bearer ...` or an `X-Api-Key` can be reached. The values are stored encrypted, never shown again and kept out of the test log. See [Notifications](docs/notifications.md).
+
 ### Changed
 - **Add a download by hand: add it anyway (in-app report).** When the release name says another season than the one you chose (a show whose seasons are called parts, like Lupin on Netflix, or numbered differently from the movie database), the message now has an **Add it anyway** button. Before, the download could not be added at all.
 
+### Fixed
+- **Posters that did not show on an iPhone.** When a poster fails to load, the page now tries once more with a plain JPEG from this server before it gives up, and the server forgets a failed picture after 15 seconds instead of a minute.
+- **A daily show's extra search names are now searched by air date (#241, thanks to richdog66 on GitHub).** An extra search name used S01E01 even for a show set to Daily (by air date). Every name the show goes by now gets the by-air-date search too.
+- **Season packs on Russian and Ukrainian trackers (#246, thanks to nar10z on GitHub).** Season searches also ask those indexers for "Title Сезон 3", and releases named «Сезон 3», «Сезон: 3» or «3 сезон» are recognised as season packs instead of being turned away as the wrong title.
+- **The queue lists of the Radarr/Sonarr/Lidarr-compatible API ignored the id filters (#244, thanks to brezinajn on GitHub).** `movieIds`, `seriesIds`, `episodeIds`, `artistIds` and `albumIds` (and the single `movieId`/`seriesId` on `queue/details`) now narrow the list, so apps such as Silo no longer show progress for things that are not downloading.
+- **TreZzoR and similar indexers: the Test said nothing useful (#247, thanks to scarzxx on GitHub).** The Test only looked at movie and TV categories and now tries without a category filter before it gives up. When it still finds nothing it says what it searched and suggests a real search.
+
 ### Security
-- Updated the DTLS library (pion/dtls 3.1.13), which brings several handshake and record-checking fixes.
+- Updated the DTLS library to pion/dtls 3.1.14, which fixes a client-authentication bypass (two GitHub advisories, one rated critical), on top of the handshake and record-checking fixes of 3.1.13.
 - Updated React Router to 7.18.7, which fixes two advisories (denial of service and prototype pollution) in code the app does not use.
 
 ## [4.1.3] - 2026-11-30

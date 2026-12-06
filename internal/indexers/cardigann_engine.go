@@ -132,6 +132,15 @@ func (m *CardigannManager) Test(ctx context.Context, inst Instance) (TestResult,
 			return TestResult{}, err
 		}
 	}
+	if len(results) == 0 {
+		// The newest releases may all sit in categories other than movies and
+		// TV (games, music...): that still proves the site and the definition
+		// work, so look at any category before giving up.
+		results, err = sess.search(ctx, "", nil)
+		if err != nil {
+			return TestResult{}, err
+		}
+	}
 	via := sess.viaFlareSolverr.Load()
 	return TestResult{Releases: len(results), ViaFlareSolverr: via}, nil
 }

@@ -60,6 +60,10 @@ If Apprise cannot reach one of its services it answers with an error (424) and t
 
 All three go through Mediarium's usual address check, like the other methods. They also have the **Send a test** log and the choice of events.
 
+### Webhook headers
+
+If the service behind your webhook wants a token, add it as a header. Under **Custom headers** press **Add header** and fill in a name and a value, for example `Authorization` and `Bearer your-token`. You can add up to 10, and every message and every test sends them. The values are stored encrypted like the webhook address and are never shown again: when you edit the webhook you only see the names, and an empty value keeps the saved one. If you change the webhook address you have to type the values again. Mediarium sets `Host`, `Content-Length`, `Content-Type` and `Connection` itself, so those can't be used.
+
 ## Adding one
 
 1. Choose the method on the left.

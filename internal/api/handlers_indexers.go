@@ -599,7 +599,7 @@ func (s *Server) testIndexerInstance(ctx context.Context, inst indexers.Instance
 		return connTestResult{Message: plainerror.Message(err)}
 	}
 	if res.Releases == 0 {
-		return connTestResult{Message: "Signed in and searched, but the site returned no releases. Try updating the site list."}
+		return connTestResult{Message: "Signed in, but a search for the latest releases and for \"test\" found nothing. That is normal on a site with no recent uploads or a very strict search, so try a real search from the Search page. If that finds nothing too, update the site list."}
 	}
 	msg := fmt.Sprintf("Connected. The site returned %s.", plural(res.Releases, "recent release"))
 	if res.ViaFlareSolverr && s.vpnForIndexers() {

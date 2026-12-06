@@ -333,6 +333,14 @@ func NewSender(t Target) (Sender, error) {
 	case TargetWebhook:
 		s := NewWebhookSender(cfg["url"])
 		s.Template = cfg["template"]
+		headers, err := ParseHeaders(cfg["headers"])
+		if err == nil {
+			err = ValidateHeaders(headers)
+		}
+		if err != nil {
+			return nil, fmt.Errorf("webhook headers: %w", err)
+		}
+		s.Headers = headerMap(headers)
 		return s, nil
 	case TargetDiscord:
 		return NewDiscordSender(cfg["url"]), nil

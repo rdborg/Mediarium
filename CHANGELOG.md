@@ -8,6 +8,9 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Added
+- **Seerr-compatible `/api/v1` endpoints for external clients (such as Wholphin).** Clients that speak the Seerr/Overseerr API can connect directly to Mediarium using a Mediarium API key or username/password login, browse Discover feeds, see library availability, and request movies or specific TV seasons. See [Connecting apps](docs/other-apps.md#seerr-and-overseerr-clients-such-as-wholphin).
+
 ## [4.1.4] - 2026-12-06
 
 ### Added

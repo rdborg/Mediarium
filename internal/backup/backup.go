@@ -1,10 +1,13 @@
 // Package backup creates, validates and restores Mediarium backups.
 //
-// A backup is a zip holding exactly three files:
+// A backup is a zip holding three files:
 //
 //	manifest.json  {app, version, createdAt, migrations}
 //	app.db         a consistent SQLite snapshot (VACUUM INTO)
 //	secret.key     the encryption key that decrypts the credentials in app.db
+//
+// plus, optionally, the files of ExtraFolders under extras/<folder>/... (a
+// backup without them restores as before and leaves those folders alone).
 //
 // Restoring is two-phase because the database is open while the app runs:
 // Stage validates an uploaded zip and parks its files in
@@ -185,6 +188,7 @@ func Create(ctx context.Context, db *sql.DB, configDir, version string, now time
 	if err := addBytes(zw, KeyFile, keyData, now); err != nil {
 		return err
 	}
+	addExtras(zw, configDir, now)
 	if err := zw.Close(); err != nil {
 		return fmt.Errorf("finish backup: %w", err)
 	}
@@ -306,9 +310,9 @@ func copyPrivate(src, dst string) error {
 }
 
 // extractAndValidate unpacks the zip into dir (which must exist) and runs
-// every check. Only the three known entry names are accepted, so there is no
-// path handling to get wrong: an entry whose name is anything else, however
-// it is spelled, rejects the whole backup.
+// every check. The three known entry names are accepted, plus extras/<folder>/...
+// entries, each checked name by name (see validExtraName); an entry whose
+// name is anything else, however it is spelled, rejects the whole backup.
 func extractAndValidate(zipPath, dir string) (Manifest, error) {
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
@@ -318,7 +322,14 @@ func extractAndValidate(zipPath, dir string) (Manifest, error) {
 
 	limits := map[string]int64{DBFile: maxDBBytes, KeyFile: maxKeyBytes, ManifestFile: maxManifestBytes}
 	seen := map[string]bool{}
+	var extras extrasLimiter
 	for _, f := range zr.File {
+		if strings.HasPrefix(f.Name, ExtrasPrefix+"/") {
+			if err := extras.extractExtra(f, dir); err != nil {
+				return Manifest{}, err
+			}
+			continue
+		}
 		limit, known := limits[f.Name]
 		switch {
 		case !known:
@@ -542,15 +553,22 @@ func ApplyPending(configDir string, now time.Time) (Result, error) {
 		}
 		placed = append(placed, name)
 	}
+	// The extra folders (custom indexer definitions, uploaded covers) come
+	// after the database: a problem with them never undoes the restore.
+	extraProblems := applyExtras(configDir, pending, before)
+	note := ""
+	if len(extraProblems) > 0 {
+		note = " Some extra folders were not restored (" + strings.Join(extraProblems, "; ") + ")."
+	}
 	if err := os.RemoveAll(pending); err != nil {
 		// The restore itself succeeded; a leftover manifest is harmless but
 		// would be re-processed next boot, so report it.
-		return Result{Applied: true, BeforeDir: before, Message: fmt.Sprintf("Restored from backup. Your previous data is in %s. (Couldn't remove %s: %v)", before, pending, err)}, nil
+		return Result{Applied: true, BeforeDir: before, Message: fmt.Sprintf("Restored from backup. Your previous data is in %s. (Couldn't remove %s: %v)%s", before, pending, err, note)}, nil
 	}
 	return Result{
 		Applied:   true,
 		BeforeDir: before,
-		Message:   fmt.Sprintf("Restored your database and encryption key. Your previous data is in %s. Delete it once you're happy.", before),
+		Message:   fmt.Sprintf("Restored your database and encryption key. Your previous data is in %s. Delete it once you're happy.%s", before, note),
 	}, nil
 }
 

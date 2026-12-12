@@ -163,7 +163,7 @@ func (s *Server) toBookSeriesPayload(series *books.Series, workKey, title string
 // ({"series": null} when none is known).
 func (s *Server) handleBookSeries(w http.ResponseWriter, r *http.Request) {
 	key := strings.TrimSpace(r.PathValue("key"))
-	if key == "" || len(key) > 32 || strings.ContainsAny(key, "/?#: ") {
+	if key == "" || len(key) > 32 || strings.ContainsAny(key, "/\\?#: ") || strings.Contains(key, "..") {
 		writeError(w, http.StatusBadRequest, "That isn't an Open Library book.")
 		return
 	}

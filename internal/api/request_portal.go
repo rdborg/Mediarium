@@ -248,7 +248,7 @@ func (s *Server) addFourKCopy(req requests.Request) (note string, err error) {
 			return "", err
 		}
 		_ = s.QueueRepo.LogActivity(m.ID, "added", fmt.Sprintf("%s: a second copy in %s was added", m.Title, profiles.resolve(c.ProfileID).Name))
-		go s.searchMovieInBackground(c.ID)
+		s.background(func() { s.searchMovieInBackground(c.ID) })
 	case "tv":
 		sr, ok, _ := s.MovieRepo.GetSeriesByTMDBID(tmdbID)
 		if !ok {
@@ -265,7 +265,7 @@ func (s *Server) addFourKCopy(req requests.Request) (note string, err error) {
 			return "", err
 		}
 		_ = s.QueueRepo.LogSeriesActivity(sr.ID, "added", fmt.Sprintf("%s: a second copy in %s was added", sr.Title, profiles.resolve(c.ProfileID).Name))
-		go s.searchSeriesCopyInBackground(c.ID)
+		s.background(func() { s.searchSeriesCopyInBackground(c.ID) })
 	default:
 		return "", errors.New("Only movies and shows have a 4K copy.")
 	}

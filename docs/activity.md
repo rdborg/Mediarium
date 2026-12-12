@@ -2,7 +2,13 @@
 
 ## When a download fails
 
-A failed download stays in the Queue tab with the reason. **Why did this happen, and what can I do?** under it explains the reason in plain words and lists what to try. For a release that is no longer complete on your Usenet provider (the most common failure), that is: **Blocklist & search again** to try the next release (automatic searching does this by itself), a quality profile that accepts more qualities so there are more releases to pick from, and a second Usenet provider from a different company. Once the movie or episode has been downloaded another way, its earlier failed tries are removed from the list by themselves.
+A failed download stays in the Queue tab with the reason. **Why did this happen, and what can I do?** under it explains the reason in plain words and lists what to try. The most common failure is a release that is no longer complete on your Usenet provider. For that, you can:
+
+- Press **Blocklist & search again** to try the next release. Automatic searching does this by itself.
+- Use a quality profile that accepts more qualities, so there are more releases to pick from.
+- Add a second Usenet provider from a different company.
+
+Once the movie or episode has been downloaded another way, its earlier failed tries are removed from the list by themselves.
 
 ## Requests and Reports
 
@@ -13,11 +19,23 @@ Two more tabs belong to the request portal; see [accounts.md](./accounts.md#requ
 
 ## Import a file by hand
 
-**Activity > Import a file by hand** (administrators) lists the video files in a folder, biggest first, with what each file's name suggests ("looks like Heat (1995)", the quality). For each one, choose **Movie** or **Episode**, pick the title from your library (the best guess is already chosen when the name matches), and for an episode the season and episode number, then press **Import**. Mediarium names the file and puts it in your library as it does for a download, marks the title as downloaded and tells your media server. The title must already be in your library. A file already at the destination is never overwritten. When the title already had a file under another name (an older quality), that file is removed once the new one is in, the way an upgrade works (a file another episode still uses stays).
+**Activity > Import a file by hand** (administrators) lists the video files in a folder, biggest first. Next to each file it shows what the name suggests, such as "looks like Heat (1995)" and the quality. For each file:
+
+1. Choose **Movie** or **Episode**.
+2. Pick the title from your library. The best guess is already chosen when the name matches.
+3. For an episode, pick the season and episode number.
+4. Press **Import**.
+
+Mediarium names the file and puts it in your library the way it does for a download. It marks the title as downloaded and tells your media server. The title must already be in your library. A file already at the destination is never overwritten. If the title already had a file under another name (an older quality), that file is removed once the new one is in, as in an upgrade. A file that another episode still uses stays.
 
 - **Folder to look in.** It starts as the downloads folder. Type any folder (the path as Mediarium sees it inside its container) and press **Look here**, or press **Choose a folder** to walk to it: the folders you pick from start at the downloads and library folders, and **Up** goes one level higher. It can be any folder the container can read, so a drive that holds videos you collected elsewhere needs to be mapped into the container first. If Mediarium can't read the folder, or it doesn't exist, the page says so. The system's own folders (`/proc`, `/sys`, `/dev`, `/etc` and the like) and the top of the filesystem are refused, and so is a file outside the chosen folder, also through a link. The last folder you looked in is remembered in this browser; **Downloads folder** goes back to the default.
 - **What is listed.** Subfolders are searched too. Files smaller than 20 MB, hidden folders, sample clips (a file called sample, or one in a `Sample` folder) and files a download program is still writing (`.part`, `.!qB`, `.crdownload`, `.tmp`) are left out. Files inside a folder called `incomplete` (qBittorrent's folder for unfinished downloads), and SABnzbd's `_UNPACK_` folders, are hidden as well, and the page says so. Turn on **Show incomplete downloads** to list them anyway; each is marked as possibly not finished. A very large folder is only searched in part (the page says "more files here than the list shows").
-- **How it comes in.** **Hardlink** (the default) is what every import does: no extra space, the original stays, and on another drive it is copied. **Copy** always makes a separate copy, so the original stays and the library file does not depend on it. **Move** is the same as a hardlink, and then the original is removed once the file is in your library (it is never removed if it is the file in the library itself, and if it can't be removed the page says so). Your choice and the incomplete switch are remembered in this browser.
+- **How it comes in.** A hardlink is a second name for the same file on the disk, so it uses no extra space.
+  - **Hardlink** (the default) is what every import does. The original stays. On another drive it is copied instead.
+  - **Copy** always makes a separate copy. The original stays, and the library file does not depend on it.
+  - **Move** makes a hardlink and then removes the original once the file is in your library. It never removes the file in the library itself. If the original can't be removed, the page says so.
+
+  Your choice and the incomplete switch are remembered in this browser.
 - The copy left in the downloads folder by a hardlink or copy is removed by the daily clean-up; a file in any other folder is never touched except by a move.
 
 Scripts: `GET /api/manual-import?folder=/some/folder&incomplete=1` (both optional; the answer has `folder`, `downloadsFolder`, `files`, `more` and `hiddenIncomplete`), `GET /api/manual-import/folders?path=/some/folder` (the folders inside it, for a folder chooser) and `POST /api/manual-import` with `{"folder": "/some/folder", "path": "...", "mode": "link", "movieId": 12}` or `{"path": "...", "seriesId": 4, "season": 2, "episode": 5}`. `path` is relative to `folder` (the downloads folder when it is left out), `mode` is `link` (the default), `copy` or `move`, and `incomplete: true` allows a file from an incomplete folder. The answer has `path` and `sourceKept` (true when a move couldn't remove the original).
@@ -26,11 +44,20 @@ Scripts: `GET /api/manual-import?folder=/some/folder&incomplete=1` (both optiona
 
 **Activity > Add a download by hand** (administrators) puts an NZB or a torrent you already have into the download line for a title in your library. Use it for a release you got somewhere else, or one an indexer couldn't find. It works for movies, shows, albums, ebooks and audiobooks. On an album card of an artist's page and on the ebook or audiobook panel of a book's page the same button (**Add a download by hand**) is there too, with the album or the book and its format already chosen.
 
-1. Choose **Movie**, **Episode or season**, **Album** or **Book** (the last two show while Music, Ebooks or Audiobooks is switched on), search your library and pick the title. For a show, pick the season and then one episode, or **The whole season**. For a pack with every season in it (a whole-series pack), pick **Every season (the whole series)** at the top of the season list: the episode choice then goes away and Mediarium reads every season from the pack. A name that says one season or one episode is refused for that choice, and a name that doesn't say "complete" gets it added so the whole series is looked for. For an album, pick the artist and then the album. For a book, pick the book and then **Ebook** or **Audiobook**; only the formats the book is kept in are offered. The title has to be in your library already; add it first if it isn't.
+1. Choose **Movie**, **Episode or season**, **Album** or **Book**, search your library and pick the title. **Album** and **Book** show only while Music, Ebooks or Audiobooks is switched on. The title has to be in your library already, so add it first if it isn't.
+   - For a show, pick the season and then one episode, or **The whole season**.
+   - For a pack with every season in it (a whole-series pack), pick **Every season (the whole series)** at the top of the season list. The episode choice then goes away and Mediarium reads every season from the pack. A name that says one season or one episode is refused for this choice. A name that doesn't say "complete" gets that word added, so the whole series is looked for.
+   - For an album, pick the artist and then the album.
+   - For a book, pick the book and then **Ebook** or **Audiobook**. Only the formats the book is kept in are offered.
 2. Give Mediarium the release in one of these ways:
    - **A file:** an `.nzb` or a `.torrent` file (up to 32 MB for an NZB, 16 MB for a torrent).
    - **An address or magnet link:** the web address of an NZB or `.torrent` file (`http://` or `https://`), or a `magnet:` link. Mediarium fetches an address once, right away, and keeps the file, so the address (which can hold a key) isn't stored.
-3. Optionally type a **release name**. Without one, Mediarium reads it from what you gave it: for an NZB the file names inside it (the name the poster put in its head, else the biggest file, so `m2.nzb` still becomes `Heat.1995.1080p.BluRay.x264-GRP`), for a torrent its own name or its biggest file, and otherwise the file name or the address. When the file name and what is inside it both look like names, the one that says more (quality, source, year, season and episode) is used. The name matters: Mediarium reads the quality and the season and episode from it, so a download with no useful name shows an Unknown quality.
+3. Optionally type a **release name**. Without one, Mediarium reads it from what you gave it:
+   - For an NZB, it uses the name the poster put in the NZB's header, or else the biggest file inside. So `m2.nzb` still becomes `Heat.1995.1080p.BluRay.x264-GRP`.
+   - For a torrent, it uses the torrent's own name or its biggest file.
+   - Otherwise it uses the file name or the address.
+
+   When the file name and what is inside it both look like names, the one that says more (quality, source, year, season and episode) is used. The name matters. Mediarium reads the quality and the season and episode from it, so a download with no useful name shows an Unknown quality.
 4. Press **Add download**.
 
 The download then goes into the [download line](#the-download-line) like one you picked from a search, with the same checks, repair, unpacking and import. It goes before what the automatic searches added. An album is matched to its tracks and imported the way [a music download is](music.md), and a book into its ebook or audiobook folder the way [a book download is](books.md), and the album or the book format is marked as downloaded when that has worked. A release that can't be matched to the album or the book fails like any other (and is blocklisted for it).
@@ -38,12 +65,12 @@ The download then goes into the [download line](#the-download-line) like one you
 Mediarium checks the input before it accepts it, and tells you in plain words if something is wrong:
 
 - An NZB has to be a readable NZB with at least one file, and a torrent a readable `.torrent` with at least one file. A web page, a zip file or a file that was cut off is refused.
-- A magnet link has to contain the torrent's hash. Spaces in it (sites often copy the name part, `&dn=`, with plain spaces) are written as `%20` for you.
+- A magnet link has to contain the torrent's hash (its unique ID). Spaces in it are changed to `%20` for you. Sites often copy the name part, `&dn=`, with plain spaces.
 - The content decides what a file is, not its name.
 - Addresses only go to `http://` or `https://` places, and never to the addresses cloud servers keep their credentials on (the same rule as for indexer addresses).
 - If the release name says another season or episode than the one you picked ("S01E02" when you picked episode 1, or a season pack when you picked one episode), nothing is added. A pack of several seasons ("S01-S03") never counts as one season or one of its episodes.
 - A release with programs or scripts in its file list (`.exe`, `.scr`, `.bat` and so on) is refused while [Reject releases that contain programs or scripts](downloads.md#checks-on-releases) is on.
-- NZBs need a Usenet provider (Settings > Downloading > Usenet), torrents need the torrent client, a download client or a debrid service to be switched on.
+- NZBs need a Usenet provider (**Settings > Downloading > Usenet**). Torrents need the built-in torrent client, a download client or a debrid service (a paid service that downloads torrents for you) to be switched on.
 - When the release name says another season or episode than the one you chose, Mediarium says so and does not add it. The message has an **Add it anyway** button for the cases where you know better (a show whose seasons are named parts, or numbered differently from the movie database). The files are then filed under the season you chose.
 - Like any download you start by hand, it is refused while another download for the same movie, episode, album or book format is still running.
 - A book can only be given a format it is kept in (**Want the ebook** or **Want the audiobook** is on), and a format whose media type is switched off is refused.
@@ -110,7 +137,7 @@ What is recorded (`kind`):
 | `retried` | **Retry** on a failed download, and whether it reused the files already downloaded | `Retrying from the files already downloaded: <release>` |
 | `waiting` | an album's files are downloaded but MusicBrainz would not give its track list, so the import waits (see [Music](music.md)) | `Artist – Album: MusicBrainz is busy. The downloaded files are kept and Mediarium will try the import again later.` (warn) |
 | `removed` | a download was removed from the download list | |
-| `kept` | a download finished but the file already in your library was kept, because **If a file already exists** said so (or you pressed **Skip**), including when the new release would have had a different file name than the one you have. It is a decision, not a failure: the row says "Kept the file you already have." and no "failed" notification is sent A second line in the title's own log says what became of the downloaded files: *The downloaded files of <release> were deleted.*, *The release <release> is still seeding, so its downloaded files stay until seeding is done.* or *The release <release> stays in your download client, which keeps its files.* The download's row in Activity shows the kept file and the same information under **Details** (**Kept file**, **Downloaded files**); `GET /api/queue` has `keptFile` and `keptData` (`deleted`, `seeding` or `client`) on such an item, and members only get the file's name. | `The Film: a file is already at /movies/The Film (2001)/The Film (2001).mkv, so Mediarium kept it and did not import <release>.` |
+| `kept` | a download finished but the file already in your library was kept, because **If a file already exists** said so (or you pressed **Skip**), including when the new release would have had a different file name than the one you have. It is a decision, not a failure: the row says "Kept the file you already have." and no "failed" notification is sent. A second line in the title's own log says what became of the downloaded files: *The downloaded files of <release> were deleted.*, *The release <release> is still seeding, so its downloaded files stay until seeding is done.* or *The release <release> stays in your download client, which keeps its files.* The download's row in Activity shows the kept file and the same information under **Details** (**Kept file**, **Downloaded files**); `GET /api/queue` has `keptFile` and `keptData` (`deleted`, `seeding` or `client`) on such an item, and members only get the file's name. | `The Film: a file is already at /movies/The Film (2001)/The Film (2001).mkv, so Mediarium kept it and did not import <release>.` |
 
 A search can skip a release for these reasons: `blocklisted`, a downloader the title doesn't use (`from torrent sites (this title uses Usenet only)`), `other films` (a different movie), `other years`, `for another show`, `not this episode`, `not a season pack`, a quality no profile in the title's chain accepts (its tier, such as `CAM/TeleSync`, or `unknown quality`), `excluded by the profile's release terms`, `in another language`, `older than your Usenet retention of <n> days`, and for upgrade searches `not an upgrade over <tier>`. Indexers that didn't answer are named too.
 
@@ -122,9 +149,9 @@ A search with the same outcome as a recent one (the scheduled search finding the
 
 ## Live updates and several tabs
 
-The Queue tab asks the server for news every few seconds, and the server also tells the open pages when something happens (a grab, an import, a failure) so the list changes at once. That uses one open connection, and a browser only allows six at a time to one address. So all the tabs of one browser share a single connection: one tab holds it and passes what it hears to the others, and when that tab closes another one takes over. Open as many tabs as you like. A tab that has been in the background for five minutes lets go of the connection, and reloads what it shows when you come back to it.
+The Queue tab asks the server for news every few seconds. The server also tells the open pages when something happens (a grab, an import, a failure), so the list changes at once. That uses one open connection, and a browser only allows six at a time to one address. So all the tabs of one browser share a single connection. One tab holds it and passes what it hears to the others. When that tab closes, another one takes over. Open as many tabs as you like. A tab that has been in the background for five minutes lets go of the connection, and reloads what it shows when you come back to it.
 
-If you use a reverse proxy, it must pass `/api/events` through without holding it back. Mediarium tells nginx not to buffer it (`X-Accel-Buffering: no`); other proxies need the same, and a read timeout above 30 seconds. A comment goes down the connection every 20 seconds, so a proxy that closes quiet connections after a minute does not close this one. One account can have 8 of these connections open at once and one address 24; after that the server answers `429 Too Many Requests` with a `Retry-After` header, and the page tries again later. If the connection is not available, nothing breaks: the pages keep asking every few seconds as before.
+If you use a reverse proxy, it must pass `/api/events` through without holding it back. Mediarium tells nginx not to buffer it (`X-Accel-Buffering: no`). Other proxies need the same setting, and a read timeout above 30 seconds. A comment goes down the connection every 20 seconds, so a proxy that closes quiet connections after a minute does not close this one. One account can have 8 of these connections open at once, and one IP address can have 24. After that the server answers `429 Too Many Requests` with a `Retry-After` header, and the page tries again later. If the connection is not available, nothing breaks. The pages keep asking every few seconds, as before.
 
 ## The Queue tab, top to bottom
 
@@ -132,12 +159,12 @@ The Queue tab reads in the same order unless you choose another (see [Sorting th
 
 1. **In progress.** Downloading and importing first (the one that started first on top), then the downloads **waiting in line** in the order they'll start, then paused ones. **Pause all** and **Resume all** sit at the top of this list.
 2. **Failed.** The newest failure first. Each one has **Retry**, **Blocklist & search again** (administrators only) and a remove button.
-3. **Needs your decision.** A file already exists and you chose to be asked (**Ask me each time** in Settings > Library and files > File names and importing). This only happens for movies: for a show or a season pack Mediarium keeps the file you have, as **Skip** does, and the Settings page says so. Administrators pick **Overwrite** or **Skip**, and members see "Waiting for an admin". **Skip** keeps the file that is there (the row moves to History as "Kept the file you already have."): a title that still has its file stays downloaded, so it isn't searched for again. Overwrite is refused when the file belongs to another movie or episode. Then **Stopped**.
+3. **Needs your decision.** A file already exists and you chose to be asked (**Ask me each time** in **Settings > Library and files > File names and importing**). This only happens for movies. For a show or a season pack, Mediarium keeps the file you have, as **Skip** does, and the Settings page says so. Administrators pick **Overwrite** or **Skip**. Members see "Waiting for an admin". **Skip** keeps the file that is there, and the row moves to History as "Kept the file you already have." A title that still has its file stays downloaded, so it isn't searched for again. **Overwrite** is refused when the file belongs to another movie or episode. After this list comes **Stopped**.
 4. **Waiting for a release.** Monitored titles with nothing downloaded yet, with what the last search found. Each is a tile with its poster and year; a show is one tile however many of its episodes are missing ("6 episodes waiting"). The search note is cut short on the tile and reads in full when you point at it. A title that's already downloaded never shows up here. It lists the first 20, and a button opens the rest in Upcoming > Wanted. Activity reads only the first titles of that list, not all of it, so it stays quick however many episodes are missing.
 
 Under each movie or show download's name there are small tags for what the release name says it is: the picture size (1080p, 2160p), the source (WEB-DL, BluRay), the video codec (x264, x265) and the audio language. They are read from the name, so a release that doesn't say (no language, for example) simply has no tag for it. `GET /api/queue` has them as `resolution`, `source`, `codec` and `language`.
 
-While a download runs, its row shows the speed and the time left, worked out from how far it got between two refreshes of the page (so it takes a few seconds to appear, and only while the page is open). **Details** under a row opens the release name, the indexer it came from, the source, the size, when it was added and finished, where it goes, and what happened to it, from the title's own history. `GET /api/queue` carries `indexerName` for the indexer. Long release and file names that have no spaces wrap inside the row on a phone instead of running off the card.
+While a download runs, its row shows the speed and the time left, worked out from how far it got between two refreshes of the page (so it takes a few seconds to appear, and only while the page is open). **Details** under a row opens the release name, the indexer it came from, the source, the size, when it was added and finished, where it goes, and what happened to it, from the title's own history. `GET /api/queue` carries `indexerName` for the indexer. On a phone, long release and file names with no spaces break inside the row instead of running off the card.
 
 The queue refreshes every 3 seconds while a download is waiting, downloading or importing, and every 10 seconds when nothing is. Finished downloads are on the **History** tab, with **Clear finished** to empty that list. `GET /api/queue` returns the items in this order.
 
@@ -193,7 +220,7 @@ Each release is in its kind's colour and frame (a ticket for movies, a TV screen
 
 ## The download line
 
-Downloads run in a line, and only **one** runs at a time (Usenet and torrents together). Allow up to five under **Settings > Downloading > Download rules > Downloads at the same time**. See [Downloads](downloads.md#downloads-at-the-same-time-the-download-line).
+Downloads run in a line. By default only **one** runs at a time (Usenet and torrents together). You can allow up to 500 under **Settings > Downloading > Download rules > Downloads at the same time**. See [Downloads](downloads.md#downloads-at-the-same-time-the-download-line).
 
 ![Downloads in progress: two downloading with Pause and Stop, one importing, two waiting in line marked Next in line and 2nd in line](images/activity-queue.png)
 
@@ -237,14 +264,14 @@ A download that was running when Mediarium stopped (an update, a crash, the NAS 
 
 They stay stopped, and you press **Resume** yourself (or **Stop**, or the remove button), when:
 
-- **Resume interrupted downloads after a restart** is off (Settings > Downloading > Download rules);
+- **Resume interrupted downloads after a restart** is off (**Settings > Downloading > Download rules**);
 - Mediarium started in safe mode;
 - the download uses an outside download client or a debrid service, was unpacking or importing, or you had paused it;
 - it is a torrent and your VPN isn't up after 10 minutes (with the kill switch, or a VPN switched on). It waits for the VPN, it never goes out without it.
 
 With **Pause downloads while someone is watching** on, and someone watching, they are held with the other paused downloads and come back when nobody is.
 
-At every start Mediarium also fixes titles that got stuck. A movie, episode or album marked "downloading" with no download behind it goes back to downloaded (if its file is there) or missing. A movie or episode marked missing whose file is on disk is marked downloaded. A waiting download for a title that's downloaded and set to **Leave what I have alone** is removed.
+At every start Mediarium also fixes titles that got stuck. A movie, episode or album marked "downloading" with no download behind it goes back to downloaded (if its file is there) or to missing. A movie or episode marked missing whose file is on disk is marked downloaded. A waiting download for a title that's downloaded and set to **Leave what I have alone** is removed.
 
 ### Turning off better versions
 

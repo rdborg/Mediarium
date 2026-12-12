@@ -1,12 +1,12 @@
 # Indexers & Search
 
-Indexers are the sites Mediarium asks when it looks for releases. You'll find them under **Settings > Finding releases > Indexers & Search**. There are three kinds, and you can mix them. Every search goes to all enabled indexers at once, and the results come back as one list.
+Indexers are the sites Mediarium asks when it looks for releases (a release is one downloadable copy of a movie, episode, album or book). You find them under **Settings > Finding releases > Indexers & Search**. There are three kinds, and you can mix them. Every search goes to all enabled indexers at once, and the results come back as one list.
 
 | Kind | What it is | You need |
 |---|---|---|
-| **Newznab** (Usenet) | The API almost every Usenet indexer offers. Results are NZB files, downloaded by the built-in Usenet client. | The indexer's address and your API key, plus a Usenet provider account (Settings > Downloading > Usenet). |
+| **Newznab** (Usenet) | The API (a way for programs to talk to a site) that almost every Usenet indexer offers. Results are NZB files (small files that tell the Usenet client what to fetch), downloaded by the built-in Usenet client. | The indexer's address and your API key, plus a Usenet provider account (Settings > Downloading > Usenet). |
 | **Torznab** (torrents) | The same API for torrent sites, offered by some trackers and by Prowlarr or Jackett if you already run them. | The Torznab address and API key. |
-| **Sites from the definition list** (torrents) | Torrent sites without an API, driven by a community-maintained definition that describes how to search the site and read its pages. Prowlarr and Jackett use the same approach ("Cardigann"). It's built into Mediarium, so you don't need an extra container. | Nothing for public sites. Your login or browser cookie for private ones. |
+| **Sites from the definition list** (torrents) | Torrent sites without an API. A community-maintained definition file describes how to search the site and read its pages. Prowlarr and Jackett use the same approach ("Cardigann"). The engine is built into Mediarium, so you don't need an extra container. | Nothing for public sites. Your login or browser cookie for private ones. |
 
 ![The Indexers page: the Add an indexer form with its Usenet and Torrent tabs, and below it the list of the indexers you added](images/settings-indexers.png)
 
@@ -14,11 +14,11 @@ Indexers are the sites Mediarium asks when it looks for releases. You'll find th
 
 ## Searching for a release by name
 
-**Search > Search your indexers for a release** asks every indexer for a release name, the way you would on the indexer's own site (for example "Heat 1995 1080p"). The results list the quality, indexer, size and seeders; blocklisted releases are hidden unless you untick **Hide blocklisted releases**. **Download** works out the movie or show from the release name, adds it to your library if it isn't there yet, and downloads it as usual. Scripts: `GET /api/search?q=...` and `POST /api/search/grab`.
+**Search > Search your indexers for a release** asks every indexer for a release name, the way you would on the indexer's own site (for example "Heat 1995 1080p"). The results list the quality, indexer, size and seeders (people sharing the torrent). Blocklisted releases are hidden unless you untick **Hide blocklisted releases**. **Download** works out the movie or show from the release name, adds it to your library if it isn't there yet, and downloads it as usual. Scripts: `GET /api/search?q=...` and `POST /api/search/grab`.
 
 ## Freeleech and discounted torrents
 
-Some private trackers do not count a download, or only part of it, against your upload ratio. When the indexer says so, the release list marks it: a green **Freeleech** label next to the release name when none of the download is counted, and **50% off** (or 25%, 75%) when only part of it is. Hover the label for what it means. When at least one release in a list is freeleech, a **Freeleech only** button appears next to the other filters and hides everything else; **Clear filters** switches it off.
+Some private trackers do not count a download, or only part of it, against your upload ratio (how much you have uploaded compared with what you have downloaded). When the indexer says so, the release list marks it: a green **Freeleech** label next to the release name when none of the download is counted, and **50% off** (or 25%, 75%) when only part of it is. Hover the label for what it means. When at least one release in a list is freeleech, a **Freeleech only** button appears next to the other filters and hides everything else; **Clear filters** switches it off.
 
 Mediarium reads this from the `downloadvolumefactor` attribute of a Torznab feed (0 is freeleech, 0.5 is half price) and from the `downloadvolumefactor` field of a site definition, which is how the IPTorrents and Toloka definitions mark their free torrents. A tracker that does not report it, or an indexer behind Prowlarr that does not pass it on, shows no label. Scripts: a search result has a `discount` number, the percent of the download that is not counted (100 is freeleech); it is left out when there is no discount.
 
@@ -36,7 +36,9 @@ A Newznab or Torznab indexer answers a search a page at a time, and many of them
 
 ## Priority, health and Test all
 
-The list on this page is sorted by that number, lowest first, and by name when two are equal; with more than eight indexers a box above the list filters it by name. Each indexer card has a **Priority**, a number from 1 to 50 like in Prowlarr. A lower number is tried first and wins ties: 1 is the highest priority, 50 the lowest, and 25 is the default. Quality always comes first. Between two releases that are equally good, the one from the lower-numbered indexer is picked, then a Usenet release over a torrent. Indexers that used to be Preferred, Normal or Last resort became 10, 25 and 40. Scripts: `PUT /api/indexers/{id}/priority` with `{"priority": 10}`. The old words (`preferred`, `normal`, `last resort`) are still accepted and mean 10, 25 and 40; a plain 1, 2 or 3 now means exactly that number. So an API client or settings file that still sends the old values 1, 2 and 3 (for preferred, normal and last resort) now sets ranks 1 to 3 of 50, all near the top, and a 3 that used to mean last resort no longer does. Change those to 10, 25 and 40, or to the words.
+Each indexer card has a **Priority**, a number from 1 to 50 like in Prowlarr. A lower number is tried first and wins ties: 1 is the highest priority, 50 the lowest, and 25 is the default. Quality always comes first. Between two releases that are equally good, the one from the lower-numbered indexer is picked, then a Usenet release over a torrent. The list on this page is sorted by priority, lowest number first, and by name when two are equal. With more than eight indexers, a box above the list filters it by name. Indexers that used to be Preferred, Normal or Last resort became 10, 25 and 40.
+
+Scripts: `PUT /api/indexers/{id}/priority` with `{"priority": 10}`. The old words (`preferred`, `normal`, `last resort`) are still accepted and mean 10, 25 and 40. A plain 1, 2 or 3 now means exactly that number. So an API client or settings file that still sends the old values 1, 2 and 3 (for preferred, normal and last resort) now sets ranks 1 to 3 of 50, all near the top, and a 3 that used to mean last resort no longer does. Change those to 10, 25 and 40, or to the words.
 
 Under the address, each card says how its last test went ("Last test passed 2 hours ago", or why it failed). **Test all** above the list tests every enabled indexer, one after another, and says which did not answer.
 
@@ -76,7 +78,7 @@ Scripts: `POST /api/indexers/{id}/resume` is **Try again now**; `GET /api/indexe
 
 ## Minimum seeders
 
-A torrent with few or no seeders can sit in the download client for days. Each torrent indexer card has a **Minimum seeders** box next to the priority. Put in a number such as 5 and Mediarium skips the releases from that indexer that have fewer seeders than that. 0 means off, which is how every indexer starts, and 1000 is the highest you can set. Each indexer has its own number, so a private tracker can be left at 0 while a public one asks for 5. The box saves when you leave it or press Enter.
+A torrent with few or no seeders (people who have the whole file and share it) can sit in the download client for days. Each torrent indexer card has a **Minimum seeders** box next to the priority. Put in a number such as 5 and Mediarium skips the releases from that indexer that have fewer seeders than that. 0 means off, which is how every indexer starts, and 1000 is the highest you can set. Each indexer has its own number, so a private tracker can be left at 0 while a public one asks for 5. The box saves when you leave it or press Enter.
 
 - **What it covers.** Everything Mediarium grabs by itself: the scheduled searches for movies, shows, albums and books, the regular check for new releases, upgrades and replacing a file with a smaller one, and the hunt for season packs. A skipped release is counted in the note of the search ("3 with fewer seeders than the indexer's minimum") that shows on the item's activity.
 - **What it does not skip.** A release whose indexer did not say how many seeders it has, a release your debrid service already has cached (see [Downloads](./downloads.md)), Usenet releases, and releases announced over IRC, which come without a seeder count.
@@ -141,12 +143,12 @@ Scripts: `GET`/`PUT /api/settings/prowlarr` (`url`, `apiKey`, `sync`, `remove`) 
 
 ## Grabbing from IRC announcements
 
-Trackers post every new release in an IRC channel seconds after it is uploaded. The **IRC announce** card under the indexers (Settings > Finding releases > Indexers & Search) can listen there and download a release you want right away, instead of waiting for the next RSS check. It only ever acts on movies and shows that are already in your library and wanted, with the usual quality rules, and it is off until you add a connection and switch it on. Setup, the templates, the test box and the limits are in [irc-announce.md](./irc-announce.md).
+Trackers post every new release in an IRC channel (a chat room) seconds after it is uploaded. The **IRC announce** card under the indexers (Settings > Finding releases > Indexers & Search) can listen there and download a release you want right away, instead of waiting for the next RSS check. It only ever acts on movies and shows that are already in your library and wanted, with the usual quality rules, and it is off until you add a connection and switch it on. Setup, the templates, the test box and the limits are in [irc-announce.md](./irc-announce.md).
 
 ## Usenet or torrent?
 
 - **Usenet**: you pay a Usenet provider for access and use an indexer to find NZBs. Downloads are a direct, encrypted connection to your provider. Nobody else sees what you fetch.
-- **Torrents**: free, but you download from (and upload to) other people. Everyone in a swarm can see your IP address. Mediarium's built-in VPN (Settings > Downloading > VPN and proxy, see [vpn.md](./vpn.md)) can hide it. Torrents can be switched off in Settings, and torrent indexers are then skipped. The VPN can carry your indexer searches too ([Indexers through the VPN](./vpn.md#indexers-through-the-vpn)).
+- **Torrents**: free, but you download from (and upload to) other people. Everyone in the same swarm (the group sharing one torrent) can see your IP address. Mediarium's built-in VPN (Settings > Downloading > VPN and proxy, see [vpn.md](./vpn.md)) can hide it. Torrents can be switched off in Settings, and torrent indexers are then skipped. The VPN can carry your indexer searches too ([Indexers through the VPN](./vpn.md#indexers-through-the-vpn)).
 
 ## Adding a Newznab or Torznab indexer
 
@@ -228,9 +230,9 @@ Many public sites sit behind Cloudflare, which sometimes shows a "checking your 
 
 > This site is behind a Cloudflare check. Set up FlareSolverr (see Settings > Finding releases > Indexers & Search) to use it.
 
-[FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) is a small helper that opens the page in a headless browser and hands back the cookies that let Mediarium in. Only sites that show the check use it. Everything else talks to sites directly.
+[FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) is a small helper that opens the page in a headless browser (a browser with no window) and hands back the cookies that let Mediarium in. Only sites that show the check use it. Everything else talks to sites directly.
 
-**The simple way is the `-full` image** (`ghcr.io/rdborg/mediarium:latest-full`). The helper is built in and running, so there's nothing to add or type. Settings > Finding releases > Indexers & Search then shows "Built in and running". An address of your own saved there is used instead. The differences in size and memory are in [INSTALL.md](./INSTALL.md#optional-getting-past-cloudflare-checks). Cloudflare changes its checks now and then, so no site is guaranteed to keep working.
+**The simple way is the `-full` image** (`ghcr.io/rdborg/mediarium:latest-full`). The helper is built in and already running, so there is nothing to add or type. Settings > Finding releases > Indexers & Search then shows "Built in and running". An address of your own saved there is used instead. The differences in size and memory are in [INSTALL.md](./INSTALL.md#optional-getting-past-cloudflare-checks). Cloudflare changes its checks now and then, so no site is guaranteed to keep working.
 
 **Or add FlareSolverr yourself** as a separate container next to Mediarium in your compose file:
 

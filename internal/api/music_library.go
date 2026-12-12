@@ -617,6 +617,22 @@ func (s *Server) removeArtist(id int64, deleteFiles bool) (string, error) {
 	if err := s.removeAlbumDownloads(albumIDs, artist.Name); err != nil {
 		return artist.Name, &removeProblem{http.StatusInternalServerError, err.Error()}
 	}
+	if deleteFiles {
+		// A download that was importing when it was cancelled finishes its
+		// import first, so an album may have a folder now that it did not
+		// have a moment ago. That folder goes too.
+		if now, err := s.MusicRepo.ListAlbums(id); err == nil {
+			albums, folders = now, folders[:0]
+			for _, a := range now {
+				if a.Path != "" {
+					folders = append(folders, a.Path)
+				}
+			}
+			if err := checkRemovable(root, folders); err != nil {
+				return artist.Name, &removeProblem{http.StatusConflict, err.Error()}
+			}
+		}
+	}
 	for _, f := range folders {
 		if _, err := s.discardFolder(root, f, artist.Name+" - "+filepath.Base(f)); err != nil {
 			return artist.Name, &removeProblem{http.StatusInternalServerError, err.Error()}

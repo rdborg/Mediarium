@@ -1,20 +1,20 @@
 # VPN protection
 
-Mediarium has a WireGuard VPN client built in, for torrent traffic and, if you choose, indexer traffic. It runs inside the app, so the container needs no extra privileges: no `NET_ADMIN` and no `/dev/net/tun`.
+Mediarium has a WireGuard VPN client built in. WireGuard is a fast, modern VPN protocol that most VPN providers support. The client protects torrent traffic and, if you choose, indexer traffic (searches on the sites that list releases). It runs inside the app, so the container needs no extra privileges: no `NET_ADMIN` and no `/dev/net/tun`.
 
-Find it under **Settings > Downloading > VPN and proxy**. It's optional: nothing goes through a VPN until you add a connection and activate it. From then on, all torrent traffic goes through it while it's connected, and indexer traffic too if you switch that on.
+Find it under **Settings > Downloading > VPN and proxy**. It's optional. Nothing goes through a VPN until you add a connection and activate it. After that, all torrent traffic goes through it while it's connected, and so does indexer traffic if you switch that on.
 
 ## What goes through the VPN
 
-- **Torrent traffic** (talking to peers, to HTTP trackers, to web seeds and fetching the details a magnet link points to), whenever a VPN is connected. UDP trackers (`udp://`) and DHT stay off unless you switch on **UDP trackers and DHT through the VPN**. They then leave through the tunnel, so peers and trackers see the VPN address, and their names are looked up through the VPN's DNS. If that lookup fails, nothing is sent from your home address. uTP stays off. See [UDP trackers and DHT](#udp-trackers-and-dht).
+- **Torrent traffic**, whenever a VPN is connected. This means talking to peers, to HTTP trackers and to web seeds, and fetching the details a magnet link points to. UDP trackers (`udp://`) and DHT (a way to find peers without a tracker) stay off unless you switch on **UDP trackers and DHT through the VPN**. They then leave through the tunnel, so peers and trackers see the VPN address, and their names are looked up through the VPN's DNS. If that lookup fails, nothing is sent from your home address. uTP (a torrent transport protocol) stays off. See [UDP trackers and DHT](#udp-trackers-and-dht).
 - **Indexers, if you choose.** Switch on **Send indexer traffic through the VPN** and searches, RSS, release downloads, IRC announces and debrid go through it too. See [Indexers through the VPN](#indexers-through-the-vpn).
-- **Nothing else.** TMDB, subtitles, media servers and your Usenet provider all connect directly. Usenet downloads are encrypted between you and your provider, and do not show your address to other people the way a torrent swarm does. To send Usenet somewhere else too, use a [proxy](#a-socks5-or-http-proxy-instead).
+- **Nothing else.** TMDB, subtitles, media servers and your Usenet provider all connect directly. Usenet downloads are encrypted between you and your provider, and they don't show your address to other people the way a torrent swarm does. To send Usenet somewhere else too, use a [proxy](#a-socks5-or-http-proxy-instead).
 
 ## Add a connection
 
-1. Pick your provider in **Add a VPN connection**. The list is in alphabetical order, from AirVPN to Windscribe, with **Your own WireGuard server** and **Not listed / any other provider** at the end. Choosing a provider shows short steps for getting its WireGuard file, a link to the provider's own page, and a warning if that provider has something that trips people up. It also fills in the DNS servers for the few providers where every customer gets the same ones (Mullvad and Surfshark). It never touches your keys. Every provider ends up with the same fields, so if yours isn't on the list, pick **Not listed** and carry on from step 3. The [provider list](#providers-and-where-to-get-the-file) below says what each one needs.
+1. Pick your provider in **Add a VPN connection**. The list is in alphabetical order, from AirVPN to Windscribe, with **Your own WireGuard server** and **Not listed / any other provider** at the end. Choosing a provider shows short steps for getting its WireGuard file and a link to the provider's own page. It also shows a warning if that provider has something that trips people up. For Mullvad and Surfshark, every customer gets the same DNS servers, so Mediarium fills those in. It never touches your keys. Every provider ends up with the same fields. If yours isn't on the list, pick **Not listed** and carry on from step 3. The [provider list](#providers-and-where-to-get-the-file) below says what each one needs.
 2. Get your WireGuard details from your provider, using the steps and link on the page. Mediarium never asks for your VPN account login. You copy the values from your provider's own page.
-3. The quickest way: paste your whole WireGuard `.conf` file into **Paste your .conf file**, or press **Or choose the file**. Every field below is filled in from it, including the preshared key, DNS servers and allowed IPs. Only the first `[Peer]` is used. Or fill in the form by hand:
+3. The quickest way is to paste your whole WireGuard `.conf` file into **Paste your .conf file**, or press **Or choose the file**. Every field below is filled in from it, including the preshared key, DNS servers and allowed IPs. Only the first `[Peer]` is used. Or fill in the form by hand:
 
 | Field | What to enter |
 |---|---|
@@ -33,8 +33,8 @@ You can store several connections; one is active at a time. Private and preshare
 
 ## Providers and where to get the file
 
-This list is in alphabetical order and is not a recommendation: it only says where each provider keeps its WireGuard file and what to watch for. It was checked against the providers' own help pages in October 2026. Anything a provider's pages don't say is left out rather than guessed. Providers change their sites, so if a menu name has moved, the link on the page still gets you to the right place.
-"Forwarded ports" means a port the provider opens for incoming connections. Mediarium doesn't use one: it only connects out to other peers, and nothing listens through the tunnel. So you never need to turn it on.
+This list is in alphabetical order and is not a recommendation. It only says where each provider keeps its WireGuard file and what to watch for. It was checked against the providers' own help pages in October 2026. Anything a provider's pages don't say is left out, not guessed. Providers change their sites, so if a menu name has moved, the link on the page still gets you to the right place.
+"Forwarded ports" means a port the provider opens for incoming connections. Mediarium doesn't use one. It only connects out to other peers, and nothing listens through the tunnel. So you never need to turn it on.
 
 | Provider | How to get the file | Good to know | Forwarded ports at the provider | Sources |
 |---|---|---|---|---|
@@ -101,7 +101,7 @@ A torrent that started without a VPN doesn't keep going from your home address o
 
 "Connected" means the VPN server has answered. Under the connection that is switched on, Mediarium also shows:
 
-- **Last handshake**, with how long ago it was. WireGuard repeats the handshake about every two minutes while the tunnel is in use, so a few seconds to a couple of minutes is normal. It turns into a warning when the server has been quiet for four minutes or more.
+- **Last handshake**, with how long ago it was. The handshake is the short exchange where your computer and the VPN server check each other. WireGuard repeats it about every two minutes while the tunnel is in use, so a few seconds to a couple of minutes is normal. It turns into a warning when the server has been quiet for four minutes or more.
 - **Received and sent**, what the tunnel has carried since it connected. If the sent number grows and the received number stays at zero, the server isn't answering.
 - **No handshake yet** in a warning colour, when a new tunnel has waited about 20 seconds and the server still hasn't answered. The usual causes are a wrong server address, a wrong key, or a key that has expired.
 
@@ -124,14 +124,14 @@ When a host name has both kinds of address and your container can reach IPv6, Me
 
 ### Speed
 
-The built-in VPN runs entirely inside Mediarium, so it needs no special container rights, and the tunnel itself is fast (well over 100 MB/s on a home server). What sets the speed is the path to the VPN server: the further away it is, the more a lost packet now and then slows each connection down. Mediarium's tunnel uses CUBIC, as Linux does, so a connection recovers from a loss quickly. Two things help most:
+The built-in VPN runs entirely inside Mediarium, so it needs no special container rights. The tunnel itself is fast (well over 100 MB/s on a home server). What sets the speed is the path to the VPN server. The further away it is, the more an occasional lost packet slows each connection down. Mediarium's tunnel uses CUBIC (the same way of handling loss that Linux uses), so a connection recovers from a loss quickly. Two things help most:
 
 - **A VPN server near you.** Pick one in your own country or the next one over.
-- **More peers for torrents.** Behind a VPN, other peers can only connect to you through a forwarded port, and most providers don't forward one. Then only the peers you reach yourself count, and a torrent with few peers stays slow. A download client outside Mediarium gets peers that connect to it as well, which is why it can be faster on the same line.
+- **More peers for torrents.** Behind a VPN, other peers can only connect to you through a forwarded port, and most providers don't forward one. Then only the peers you reach yourself count, and a torrent with few peers stays slow. A download client outside Mediarium also gets peers that connect to it, which is why it can be faster on the same line.
 
 ## The kill switch
 
-The switch is called **Kill switch (optional): only run torrents while a VPN is connected**.
+The switch is called **Kill switch: only run torrents while a VPN is connected**. A kill switch stops traffic instead of letting it leak out from your home address.
 
 While a VPN is connected, torrents always use it, whatever the switch says. The switch only decides what happens when **no** VPN is connected:
 
@@ -144,7 +144,7 @@ Through the tunnel, uTP stays off. DHT and UDP trackers stay off unless [UDP tra
 
 **UDP trackers and DHT through the VPN** sits under the kill switch. It is off until you turn it on.
 
-The built-in VPN is WireGuard inside the app. It does not create a network interface, so an ordinary UDP socket would leave from your home address. Mediarium does not open one while a VPN is connected. Peer connections, HTTP trackers, web seeds and magnet metadata already go through the tunnel. A `udp://` announce does not, unless this switch is on.
+The built-in VPN is WireGuard inside the app. It does not create a network interface (a virtual network card), so an ordinary UDP socket would leave from your home address. Mediarium does not open one while a VPN is connected. Peer connections, HTTP trackers, web seeds and magnet metadata already go through the tunnel. A `udp://` announce does not, unless this switch is on.
 
 Many torrents list only UDP trackers. A private or semi-private torrent also sets the private flag, which turns DHT off, so the UDP announce is the only way to find peers. With the switch off, that torrent never announces while the VPN is connected: it stays at 0 B/s and starts only after you disconnect. Opening a UDP socket on the machine would find the peers, and would also show your home address. The switch sends the announces through the tunnel instead.
 
@@ -153,7 +153,7 @@ Many torrents list only UDP trackers. A private or semi-private torrent also set
 - **uTP stays off**, and nothing listens for incoming peers. The listen port stays unused while the VPN is on.
 - **A proxy is not covered.** A SOCKS or HTTP proxy cannot carry this UDP, so with only a proxy the trackers and DHT stay off.
 
-If you only use Usenet, you can also switch off **Use the built-in torrent client** under **Settings > Downloading > Torrents**.
+If you only use Usenet, you can also switch off **Download from torrents** under **Settings > Downloading > Torrents**.
 
 ## Indexers through the VPN
 
@@ -166,7 +166,7 @@ If you only use Usenet, you can also switch off **Use the built-in torrent clien
 
 ## A SOCKS5 or HTTP proxy instead
 
-If you already run a proxy, such as the SOCKS5 port of a VPN container (Gluetun, for example), a seedbox or Tor, Mediarium can send traffic through it instead. The **Proxy** card is on the same page. OpenVPN isn't built in, because it needs the extra privileges this app doesn't ask for, but a VPN container with a SOCKS5 or HTTP proxy gives you the same result.
+If you already run a proxy, Mediarium can send traffic through it instead. A proxy is a server that passes your traffic on for you. Examples are the SOCKS5 port of a VPN container (Gluetun, for example), a seedbox or Tor. The **Proxy** card is on the same page. OpenVPN isn't built in, because it needs extra privileges this app doesn't ask for. A VPN container with a SOCKS5 or HTTP proxy gives you the same result.
 
 1. Pick **SOCKS5** or **HTTP**, and type the host (an IP address or a container name) and the port. Add a user name and password if the proxy wants them. The password is stored encrypted and never shown again.
 2. Tick what goes through it:
@@ -177,7 +177,7 @@ If you already run a proxy, such as the SOCKS5 port of a VPN container (Gluetun,
 
 A change applies to new connections straight away. A download that's already running keeps the connection it has.
 
-SOCKS5 is the better choice when you have both. Names are looked up by the proxy, not on your network. Some HTTP proxies only let secure web traffic through, so torrents and Usenet may be refused by them.
+If you can choose, pick SOCKS5. The proxy looks up names itself, not your network. Some HTTP proxies only let secure web traffic through, so they may refuse torrents and Usenet.
 
 Scripts: `GET /api/proxy` (the password is never returned; `hasPassword` says whether there is one), `PUT /api/proxy` with `{type, host, port, username, password, torrents, indexers, usenet}` (`type` `""` switches it off, leaving `password` out keeps the saved one) and `POST /api/proxy/test` with the same fields. The settings are `network.proxy` (encrypted) and `network.proxy_for`.
 

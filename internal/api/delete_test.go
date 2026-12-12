@@ -149,6 +149,33 @@ func TestDeleteMovieRefusesFilesOutsideTheLibrary(t *testing.T) {
 	}
 }
 
+// A refused delete must not have taken the movie's second copy with it: the
+// copies are removed first, so the check on the main movie's own file has to
+// come before them.
+func TestDeleteMovieRefusedKeepsItsCopies(t *testing.T) {
+	server, base, client := loginNewServer(t)
+	outside := t.TempDir()
+	file := filepath.Join(outside, "Strayed (2021).mkv")
+	putFile(t, file, "not in the library")
+	id := seedMovie(t, server.MovieRepo, 8, "Strayed", 2021, file)
+	profiles, err := server.QualityRepo.List()
+	if err != nil || len(profiles) == 0 {
+		t.Fatalf("quality profiles: %v", err)
+	}
+	if _, err := server.MovieRepo.AddCopy(id, profiles[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if code := deleteReq(t, client, base+"/api/movies/"+strconv.FormatInt(id, 10)+"?deleteFiles=true"); code != http.StatusConflict {
+		t.Fatalf("expected 409 for a file outside the library, got %d", code)
+	}
+	if copies, err := server.MovieRepo.ListCopies(id); err != nil || len(copies) != 1 {
+		t.Fatalf("a refused delete must leave the copy: %v %v", copies, err)
+	}
+	if !exists(file) {
+		t.Fatal("nothing outside the library may be deleted")
+	}
+}
+
 // TestDeleteMovieCancelsDownloadsAndClearsLeftovers removes a movie that is
 // still being downloaded and has an older failed download: both queue
 // entries and both working folders go, with or without deleteFiles.
@@ -282,5 +309,46 @@ func TestRemovedFilesGoToTheRecycleBinAndComeBack(t *testing.T) {
 	}
 	if left := getJSON[bin](t, client, base+"/api/trash"); exists(folder) || len(left.Items) != 0 {
 		t.Fatalf("with the bin off nothing should be kept: %+v", left)
+	}
+}
+
+// With two second copies, the one whose file is off limits must stop the
+// removal before the other copy (checked first) is taken away.
+func TestDeleteMovieRefusedByALaterCopyKeepsEarlierCopies(t *testing.T) {
+	server, base, client := loginNewServer(t)
+	movies := server.TestMoviesRoot()
+	mainFile := filepath.Join(movies, "Main (2021)", "Main (2021).mkv")
+	putFile(t, mainFile, "main")
+	id := seedMovie(t, server.MovieRepo, 9, "Main", 2021, mainFile)
+	profiles, err := server.QualityRepo.List()
+	if err != nil || len(profiles) == 0 {
+		t.Fatalf("quality profiles: %v", err)
+	}
+	good, err := server.MovieRepo.AddCopy(id, profiles[0].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bad, err := server.MovieRepo.AddCopy(id, profiles[len(profiles)-1].ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	goodFile := filepath.Join(movies, "Main (2021)", "Main (2021) copy.mkv")
+	putFile(t, goodFile, "copy")
+	outside := filepath.Join(t.TempDir(), "Strayed copy.mkv")
+	putFile(t, outside, "not in the library")
+	if err := server.MovieRepo.SetStatus(good.ID, library.StatusDownloaded, "WEBDL-1080p", goodFile); err != nil {
+		t.Fatal(err)
+	}
+	if err := server.MovieRepo.SetStatus(bad.ID, library.StatusDownloaded, "WEBDL-1080p", outside); err != nil {
+		t.Fatal(err)
+	}
+	if code := deleteReq(t, client, base+"/api/movies/"+strconv.FormatInt(id, 10)+"?deleteFiles=true"); code != http.StatusConflict {
+		t.Fatalf("expected 409, got %d", code)
+	}
+	if copies, err := server.MovieRepo.ListCopies(id); err != nil || len(copies) != 2 {
+		t.Fatalf("a refused delete must leave both copies: %v %v", copies, err)
+	}
+	if !exists(goodFile) || !exists(mainFile) || !exists(outside) {
+		t.Fatal("a refused delete must leave every file")
 	}
 }

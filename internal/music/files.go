@@ -229,6 +229,13 @@ func MatchTracks(files []FileInfo, slots []TrackSlot) (matches []Match, unmatche
 		}
 		if disc > 0 {
 			i, ok := slotOf[[2]int{disc, f.Track}]
+			if !ok && multiDisc && disc > 1 && f.Track <= len(slots) {
+				// "CD2/13 - Title" on a release numbered through the discs:
+				// the number is not on that disc, so count through the discs.
+				if _, onDisc := slotOf[[2]int{disc, 1}]; onDisc {
+					return f.Track - 1, true
+				}
+			}
 			return i, ok
 		}
 		if f.Track <= len(slots) { // counted through the discs

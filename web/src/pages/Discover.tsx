@@ -29,6 +29,7 @@ import StreamingServicesFilter from '../components/StreamingServicesFilter'
 import { useMyServices } from '../myServices'
 import { useUrlState } from '../useUrlState'
 import { activeExtraFilters, extraFiltersSummary, languageOptions, ratingLabel, RATINGS, runtimeLabel, RUNTIMES } from '../discoverFilters'
+import { demoEnabled } from '../demoFlag'
 import { plural, t, tx } from '../i18n'
 
 const LIST_EXAMPLE = 'https://trakt.tv/users/name/lists/my-list'
@@ -501,7 +502,7 @@ function DiscoverPage() {
       {trakt && imported && <DiscoverRail title={t('Imported from {url}', { url: importedFrom })} items={imported} kind="movie" owned={owned} onAdd={setAdding} rows={3} />}
 
       {show === 'all'
-        ? kindsOn.map((kind) => (
+        ? kindsOn.filter((kind) => !(noKey && !demoEnabled() && kind !== 'music' && kind !== 'book')).map((kind) => (
             <SectionBlock key={kind} kind={kind}>
               {body(kind, false)}
             </SectionBlock>

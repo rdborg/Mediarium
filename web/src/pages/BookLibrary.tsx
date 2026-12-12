@@ -299,9 +299,9 @@ function AddBook({ format, onAdded }: { format: BookFormat; onAdded: () => void 
         <div className="book-results">
           {results.map((f) => (
             <div key={f.key} className="book-result">
-              <span className="book-thumb">{f.coverUrl ? <img src={f.coverUrl.replace('-M.jpg', '-S.jpg')} alt="" loading="lazy" /> : <PosterFallback />}</span>
+              <Link className="book-thumb" to={f.libraryId ? `/book/${f.libraryId}` : `/books/work/${f.key}`} tabIndex={-1} aria-hidden="true">{f.coverUrl ? <img src={f.coverUrl.replace('-M.jpg', '-S.jpg')} alt="" loading="lazy" /> : <PosterFallback />}</Link>
               <span className="book-result-text">
-                <strong>{f.title}</strong>
+                <Link to={f.libraryId ? `/book/${f.libraryId}` : `/books/work/${f.key}`} className="book-result-link"><strong>{f.title}</strong></Link>
                 <small>{[f.author, f.year].filter(Boolean).join(' · ')}</small>
               </span>
               {f.libraryId ? (

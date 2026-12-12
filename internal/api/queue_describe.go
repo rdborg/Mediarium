@@ -7,7 +7,6 @@ import (
 	"github.com/rdborg/mediarium/internal/books"
 	"github.com/rdborg/mediarium/internal/library"
 	"github.com/rdborg/mediarium/internal/other"
-	"github.com/rdborg/mediarium/internal/parser"
 	"github.com/rdborg/mediarium/internal/queue"
 )
 
@@ -199,7 +198,7 @@ func (n *queueNamer) describe(it queue.Item) (title, subtitle, poster string) {
 // or the whole show is stored against its first season, so the release name
 // decides: "Seasons 1-9" or "Complete series" instead of "Season 1".
 func packSubtitle(it queue.Item) string {
-	rel := parser.Parse(it.ReleaseTitle)
+	rel := parseRelease(it.ReleaseTitle)
 	switch {
 	case rel.SeasonTo > it.Season:
 		return fmt.Sprintf("Seasons %d-%d", it.Season, rel.SeasonTo)

@@ -198,3 +198,28 @@ func TestFindVideoFilesIgnoresSamplePartsOfTheScanRoot(t *testing.T) {
 		t.Fatalf("FindVideoFiles = %v, %v", got, err)
 	}
 }
+
+// A show or film that is itself called "Sample" has full-size files; only
+// small ones, or anything in a Sample folder, are skipped.
+func TestFindVideoFilesSampleNeedsSmallSize(t *testing.T) {
+	dir := t.TempDir()
+	big := filepath.Join(dir, "Sample.S01E01.mkv")
+	f, err := os.Create(big)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Truncate(500 << 20); err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+	writeFile(t, filepath.Join(dir, "Show.S01E02.sample.mkv"), "x")
+	bigInFolder := filepath.Join(dir, "Sample", "clip.mkv")
+	writeFile(t, bigInFolder, "x")
+	got, err := organizer.FindVideoFiles(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0] != big {
+		t.Errorf("got %v, want only %s", got, big)
+	}
+}

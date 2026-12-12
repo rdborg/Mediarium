@@ -63,6 +63,9 @@ func frontendHandlerBase(base string) http.Handler {
 		// browser running last version's JavaScript.
 		if strings.HasPrefix(r.URL.Path, "/assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else if strings.HasPrefix(r.URL.Path, "/fonts/") {
+			// The fonts keep their names between versions, so no "forever"; a week saves the check on every visit.
+			w.Header().Set("Cache-Control", "public, max-age=604800")
 		} else {
 			w.Header().Set("Cache-Control", "no-cache")
 		}

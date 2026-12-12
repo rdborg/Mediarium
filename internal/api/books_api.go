@@ -18,6 +18,7 @@ import (
 	"github.com/rdborg/mediarium/internal/blocklist"
 	"github.com/rdborg/mediarium/internal/books"
 	"github.com/rdborg/mediarium/internal/indexers"
+	"github.com/rdborg/mediarium/internal/notify"
 	"github.com/rdborg/mediarium/internal/origin"
 	"github.com/rdborg/mediarium/internal/quality"
 	"github.com/rdborg/mediarium/internal/queue"
@@ -365,18 +366,49 @@ func (s *Server) handleDeleteBook(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	deleteFiles := r.URL.Query().Get("deleteFiles") == "true"
+	// Everything that can refuse is checked before anything is changed, so a
+	// refusal for the audiobook does not come after the ebook is already gone.
+	checkFiles := func() error {
+		for _, f := range []books.Format{books.Ebook, books.Audiobook} {
+			if p := b.Path(f); p != "" {
+				if err := checkRemovable(s.bookRoot(f), []string{p}); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	if deleteFiles {
+		if err := checkFiles(); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+	}
+	// A running download would put its files into the folder of a book that is
+	// gone, so it is stopped first (and its working folder cleared), like for
+	// movies, shows, albums and Other items.
+	if _, err := s.removeDownloadsWhere(func(q queue.Item) bool { return q.BookID == b.ID }, b.Name()); err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	// A download that was importing when it was cancelled finishes its import
+	// first, so the book may have a file now that it did not have before.
+	if now, err := s.BookRepo.Get(b.ID); err == nil {
+		b = now
+	}
 	var err error
-	if r.URL.Query().Get("deleteFiles") == "true" {
+	if deleteFiles {
+		if err := checkFiles(); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
 		for _, f := range []books.Format{books.Ebook, books.Audiobook} {
 			p := b.Path(f)
 			if p == "" {
 				continue
 			}
 			root := s.bookRoot(f)
-			if err := checkRemovable(root, []string{p}); err != nil {
-				writeError(w, http.StatusConflict, err.Error())
-				return
-			}
 			label := b.Name() + " (" + string(f) + ")"
 			if folder, own := bookOwnFolder(root, p); own {
 				_, err = s.discardFolder(root, folder, label)
@@ -633,6 +665,7 @@ func (s *Server) grabBook(b books.Book, f books.Format, title, url string, size 
 		return 0, err
 	}
 	_ = s.QueueRepo.LogActivity(0, "grabbed", fmt.Sprintf("Downloading %s (%s): %s", b.Name(), f, title))
+	s.notifyItem("grabbed", notify.Item{Media: string(f), Title: b.Title, Year: b.Year, SizeBytes: size, Release: title, LinkPath: bookLink(b.ID)})
 	s.dispatch.Kick()
 	return id, nil
 }

@@ -10,6 +10,9 @@
     <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The two text fonts are fetched while the scripts load, instead of after the styles have been read. -->
+    <link rel="preload" href="/fonts/HostGrotesk-Variable.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/WixMadeforDisplay-Variable.ttf" as="font" type="font/ttf" crossorigin />
     <meta name="theme-color" content="#0b0d18" />
     <!-- The installed app is drawn under the status strip (clock, signal, battery) instead of leaving a black bar; the page keeps its own content clear of it (fold.ts, fold.css). -->
     <meta name="mobile-web-app-capable" content="yes" />

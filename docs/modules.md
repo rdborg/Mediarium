@@ -9,30 +9,32 @@ Mediarium looks after several kinds of media, and each kind is a module. **Setti
 | Music | off | available, see [music.md](./music.md) |
 | Ebooks | off | see [books.md](./books.md) |
 | Audiobooks | off | see [books.md](./books.md) |
+| Other | off | see [other.md](./other.md) |
 
 ## The Media types page
 
 ![The Media types page: cards for Movies, TV shows, Music, Ebooks and Audiobooks, all switched on](images/settings-modules.png)
 
-*Settings > Basics > Media types. All five kinds are switched on. The Settings entry in the sidebar is open.*
+*Settings > Basics > Media types. The five main kinds are switched on. The Settings entry in the sidebar is open.*
 
-**Settings > Basics > Media types** is the first page in Settings, and the one administrators land on. Each kind of media has a card with a switch, side by side and all the same height. A card says in a line what that kind does, with a short list of what you get. There's no Save button, and a small message confirms the change. If the server refuses it, the switch goes back and the reason is shown.
+**Settings > Basics > Media types** is the first page in Settings, and the one administrators land on. Each kind of media has a card with a switch. The cards sit side by side and are all the same height. A card says in a line what that kind does, with a short list of what you get. There's no Save button. A small message confirms the change. If the server refuses it, the switch goes back and the reason is shown.
 
 - **Movies**, **TV shows** and **Music** can be switched on and off.
 - **Ebooks** and **Audiobooks** switch on and off like the others (see [books.md](./books.md)).
-- **Anime** gives anime shows a library of their own inside TV (see [the anime library](./library.md#the-anime-library)). It is off at first, and it can only be on while TV is: its switch is locked with a note while TV is off. It doesn't count as a kind of media of its own, so it can't be the last one left on.
-- **Library lifecycle** removes what nobody watches, after a dry run and a stay on a Leaving soon shelf on Home (see [lifecycle.md](./lifecycle.md)). It is off at first, it is not a kind of media, and it can be off while every kind is on.
-- **Channel archiver** follows YouTube channels and playlists and keeps their videos, or just the audio, in a folder of its own, using a yt-dlp that you supply (see [archiver.md](./archiver.md)). It is off at first and it is not a kind of media. Its switch refuses until you have ticked the warning, chosen a folder and given a yt-dlp file that answers `--version`; its card has those settings, so it is set up before it is switched on.
+- **Other** is for anything that is not a movie, show, song or book (see [other.md](./other.md)). It is off at first.
+- **Anime** gives anime shows a library of their own inside TV (see [the anime library](./library.md#the-anime-library)). It is off at first. It can only be on while TV is on, so its switch is locked with a note while TV is off. It is not a kind of media of its own, so it can't be the last one left on.
+- **Library lifecycle** removes what nobody watches, after a dry run and a stay on a Leaving soon shelf on Home (see [lifecycle.md](./lifecycle.md)). It is off at first. It is not a kind of media, so it can be off while every kind is on.
+- **Channel archiver** follows YouTube channels and playlists. It keeps their videos, or just the audio, in a folder of its own, using a yt-dlp (a download tool) that you supply (see [archiver.md](./archiver.md)). It is off at first and it is not a kind of media. Its switch refuses until you have ticked the warning, chosen a folder and given a yt-dlp file that answers `--version`. Its card has those settings, so you set it up before you switch it on.
 - Each card says **On** or **Off**, and its switch reads **Switched on** or **Switched off**.
-- The last module that's on can't be switched off. Its switch is locked, with a note that Mediarium needs at least one kind of media.
-- All five cards look alike: an icon, the name, a one-line description and the switch.
-- The music folder and the **Import my existing collection** button are on the **Folders** page, with the movie, TV and downloads folders (see [music.md](./music.md#importing-an-existing-collection)). The music folder shows there even while Music is off, greyed out with a note to switch Music on first. The Ebooks and Audiobooks folders work the same way: greyed out while their format is off, starting from `EBOOKS_DIR` and `AUDIOBOOKS_DIR` (or the one you set in the setup wizard).
+- The last kind of media that's on can't be switched off. Its switch is locked, with a note that Mediarium needs at least one kind of media.
+- All the cards look alike: an icon, the name, a one-line description and the switch.
+- The music folder and the **Import my existing collection** button are on the **Folders** page, with the movie, TV and downloads folders (see [music.md](./music.md#importing-an-existing-collection)). The music folder shows there even while Music is off, greyed out with a note to switch Music on first. The Ebooks and Audiobooks folders work the same way. They are greyed out while their format is off, and start from `EBOOKS_DIR` and `AUDIOBOOKS_DIR` (or the folder you set in the setup wizard).
 
-Every signed-in account, basic users included, sees only the modules that are on. The Movies, TV and Music tabs in the Library and Discover, and the music pages, appear and disappear with the switches.
+Every signed-in account, basic users included, sees only the modules that are on. The tabs in the Library and Discover, and the music pages, appear and disappear with the switches.
 
 ![The Library page on the Movies tab, with Movies, TV, Music, Ebooks and Audiobooks tabs and a status badge on each poster](images/library.png)
 
-*The Library with all three modules on: one tab each for Movies, TV and Music. Switch a module off and its tab disappears.*
+*The Library with every module on: one tab each for Movies, TV, Music, Ebooks and Audiobooks. Switch a module off and its tab disappears.*
 
 ![The sidebar with Settings open: Basics, Library and files, Finding releases, Downloading, Media servers and apps, People and access and System, with Media servers and apps expanded to its four pages](images/settings-menu.png)
 
@@ -40,7 +42,11 @@ Every signed-in account, basic users included, sees only the modules that are on
 
 ## In the setup wizard
 
-The second step of the first-run wizard is **What do you want to manage?**, with the same cards. Movies and TV shows start on; Music, Ebooks, Audiobooks, Anime and Library lifecycle start off, and Anime can only be picked together with TV shows. The Channel archiver is shown too, marked **Later**, because it needs your own yt-dlp and a ticked warning: it can't be picked there and is set up in Settings. At least one has to stay on. Your choice is saved to the same switches (`PUT /api/modules`), and the later steps only ask about what you picked. The **Library paths** step has a box for each kind you chose plus Downloads, and **Quality & naming** talks only about movies and TV shows (with music alone there's nothing to pick there). Folders for ebooks and audiobooks you didn't pick can be filled in ahead of time in a section for later.
+The second step of the first-run wizard is **What do you want to manage?**, with the same cards. Movies and TV shows start on. Music, Ebooks, Audiobooks, Anime and Library lifecycle start off. Anime can only be picked together with TV shows. The Channel archiver is shown too, marked **Later**. It needs your own yt-dlp and a ticked warning, so it can't be picked there and is set up in Settings. At least one kind has to stay on. Your choice is saved to the same switches (`PUT /api/modules`), and the later steps only ask about what you picked.
+
+- The **Library paths** step has a box for each kind you chose, plus Downloads.
+- **Quality & naming** talks only about movies and TV shows. With music alone there's nothing to pick there.
+- Folders for ebooks and audiobooks you didn't pick can be filled in ahead of time, in a section for later.
 
 ## New things to switch on after an update
 
@@ -50,7 +56,11 @@ Some new features start off, so an update never changes how Mediarium behaves by
 - **Not now** asks again after the next update.
 - **Never** stops asking.
 
-The same list is under the module cards on **Settings > Basics > Media types** as **New things you can switch on**, for whatever is still off, also after a **Never**. **Offer it again after updates** takes a Never back. The answers are kept on the server, so every browser you use agrees. Every one that is a single switch or key is also in the setup wizard where it fits: the anime library on the Media types step, TheTVDB on the services step, UDP trackers and DHT on the VPN step. The ones set up per indexer or per list (where torrents go, RSS feed lists, the link to Prowlarr) are offered after updates and on this page only. Scripts: `GET`/`PUT /api/feature-offers` (`{"id": "anime", "choice": "never" | "later" | "clear", "version": "4.0.0"}`).
+The same list is under the module cards on **Settings > Basics > Media types** as **New things you can switch on**. It shows whatever is still off, also after a **Never**. **Offer it again after updates** takes a Never back. The answers are kept on the server, so every browser you use agrees.
+
+Every offer that is a single switch or key is also in the setup wizard where it fits: the anime library on the Media types step, TheTVDB on the services step, and UDP trackers and DHT on the VPN step. The ones set up per indexer or per list (where torrents go, RSS feed lists, the link to Prowlarr) are offered after updates and on this page only.
+
+Scripts: `GET`/`PUT /api/feature-offers` (`{"id": "anime", "choice": "never" | "later" | "clear", "version": "4.0.0"}`).
 
 ## Folders for each module
 
@@ -114,10 +124,16 @@ At least one kind of media must stay on. A change that would switch every availa
   "tv":         {"enabled": true,  "available": true},
   "music":      {"enabled": false, "available": true},
   "audiobooks": {"enabled": false, "available": true},
-  "ebooks":     {"enabled": false, "available": true}
+  "ebooks":     {"enabled": false, "available": true},
+  "other":      {"enabled": false, "available": true},
+  "anime":      {"enabled": false, "available": true},
+  "lifecycle":  {"enabled": false, "available": true},
+  "archiver":   {"enabled": false, "available": true}
 }
 ```
 
-`PUT /api/modules` (administrators) takes any of `{"movies": bool, "tv": bool, "music": bool, "audiobooks": bool, "ebooks": bool}` and returns the same shape. Fields left out keep their module as it is. A change that leaves nothing on with 400 `{"error": "At least one media type has to stay switched on."}`. A refused request changes nothing.
+The answer also has a few plain settings next to these: `subtitlesEnabled`, `trailerBackground`, `trailerSound`, `artworkProxy`, `torrentsOn` and `tmdbKey`.
+
+`PUT /api/modules` (administrators) takes any of `{"movies": bool, "tv": bool, "music": bool, "audiobooks": bool, "ebooks": bool, "other": bool, "anime": bool, "lifecycle": bool, "archiver": bool}` and returns the same shape. Fields left out keep their module as it is. A change that would leave nothing on is refused with 400 `{"error": "At least one media type has to stay switched on."}`. A refused request changes nothing.
 
 The switches are stored as the settings `modules.movies`, `modules.tv`, `modules.music`, `modules.audiobooks` and `modules.ebooks` (see [reference/settings-keys.md](./reference/settings-keys.md)). The older `music.enabled` setting still works: it's used while `modules.music` has never been set, and is kept in step when the switchboard changes music. `PUT /api/settings` with `musicEnabled` goes through the same rules.

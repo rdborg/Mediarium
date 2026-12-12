@@ -116,7 +116,8 @@ LABEL org.opencontainers.image.version="${VERSION}" \
 # not be relied on for RAR anyway).
 # tini runs as process 1 and cleans up processes that end without a parent
 # (for example ones a post-import script left behind).
-RUN apk add --no-cache ca-certificates tzdata su-exec par2cmdline p7zip tini
+# apk upgrade picks up security fixes (such as zlib 1.4) that the base image tag has not got yet.
+RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata su-exec par2cmdline p7zip tini
 
 # Default UID/GID, overridable via PUID/PGID at runtime
 ENV PUID=1000 \

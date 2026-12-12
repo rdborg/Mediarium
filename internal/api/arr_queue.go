@@ -11,7 +11,6 @@ import (
 
 	"github.com/rdborg/mediarium/internal/library"
 	"github.com/rdborg/mediarium/internal/music"
-	"github.com/rdborg/mediarium/internal/parser"
 	"github.com/rdborg/mediarium/internal/quality"
 	"github.com/rdborg/mediarium/internal/queue"
 	"github.com/rdborg/mediarium/internal/speed"
@@ -117,7 +116,7 @@ func (s *Server) arrQueueRecords(app arrApp, r *http.Request) ([]arrQueueRecord,
 		if !ok {
 			continue
 		}
-		rel := parser.Parse(it.ReleaseTitle)
+		rel := parseRelease(it.ReleaseTitle)
 		tier := quality.Classify(rel)
 		size := float64(it.SizeBytes)
 		left := size * (1 - it.ProgressPct/100)

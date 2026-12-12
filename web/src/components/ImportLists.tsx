@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useLive } from '../useLive'
 import {
   api,
   type ImportList,
@@ -146,11 +147,7 @@ export default function ImportLists() {
   }, [])
   // While a list is being read, look again every few seconds.
   const anyRunning = !!data?.lists.some((l) => l.running)
-  useEffect(() => {
-    if (!anyRunning) return
-    const id = setInterval(load, 3000)
-    return () => clearInterval(id)
-  }, [anyRunning, load])
+  useLive(load, 3000, anyRunning)
 
   if (!data) {
     return error ? (

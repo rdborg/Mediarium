@@ -639,7 +639,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <ul className="mini-list compact">
-              {data.upcoming.map((e) => (
+              {[...data.upcoming].sort((x, y) => chipDay(x).getTime() - chipDay(y).getTime()).map((e) => (
                 <li key={`${e.kind}-${e.id}-${e.release ?? ''}-${e.releaseDate}`}>
                   <Link className="mini-link" to={e.kind === 'movie' ? `/title/${e.tmdbId}` : e.kind === 'episode' ? `/series/${e.seriesId}` : `/music/artist/${e.artistId}`}>
                   <span className="date-chip">

@@ -1,20 +1,42 @@
 # What Mediarium does today
 
-A plain comparison of what Mediarium does **today** against the apps it can replace or sit beside, written from the source code.
+This page lists what Mediarium does today and compares it with the apps it can replace or sit beside. It was written from the source code.
 
-- **Snapshot:** 2026-10-11, Mediarium 3.0.0 (database migrations up to `0170`; see the [changelog](../CHANGELOG.md)). What came after it is in [section 6](#6-added-since-the-snapshot). Read every "No" as "not found when this was written". If it matters to you, look in `internal/` and `web/src/pages`.
-- **How each row was judged:** Yes = implemented and reachable in the UI or API. Partial = something real exists but it is narrower than the reference app. No = not found. The evidence is a package, file, endpoint or guide you can open.
-- **Reference apps** are described from general knowledge of those projects and may be out of date for their newest versions. Uncertain claims are worded loosely or left out.
-- Abbreviations: **Rad** Radarr, **Son** Sonarr, **Lid** Lidarr, **Pro** Prowlarr, **Sab** SABnzbd, **qB** qBittorrent, **Baz** Bazarr.
-- In Mediarium's screens, indexers are called **Indexers**.
+- **Version:** the matrix was written for Mediarium 3.0.0 (2026-10-11, database migrations up to `0170`). It has been kept up to date since, and [section 6](#6-added-since-the-snapshot) lists what came after, up to 4.1.4. The [changelog](../CHANGELOG.md) has every change. A "No" means "not found when this was written". If it matters to you, look in `internal/` and `web/src/pages`.
+- **How each row was judged:** Yes means it is built and you can reach it in the app or the API. Partial means something real exists but it does less than the reference app. No means not found. The evidence column names a package, file, endpoint or guide you can open.
+- **Reference apps** are described from general knowledge of those projects. They may be out of date for their newest versions. Claims I was not sure about are worded loosely or left out.
+- Short names for the reference apps: **Rad** Radarr, **Son** Sonarr, **Lid** Lidarr, **Pro** Prowlarr, **Sab** SABnzbd, **qB** qBittorrent, **Baz** Bazarr.
+- In Mediarium's screens, indexers (the sites you search for releases) are called **Indexers**.
 
 ## 1. Where Mediarium stands in one paragraph
 
-Movies, TV, music, ebooks and audiobooks all work end to end (music, ebooks and audiobooks once you switch them on; see 2.4b and [books.md](./books.md)). That covers TMDB metadata; one search across Newznab/Torznab indexers and definition-based torrent sites (the community Cardigann definitions, downloaded on demand); grabbing; a built-in Usenet client (multiple servers, PAR2, native RAR and ZIP unpacking, `7z` only for `.7z`); and a built-in BitTorrent engine (with an embedded WireGuard VPN and kill switch), or a torrent client or debrid service you already use. It also has hardlink import with naming presets, quality profiles with custom formats (and a TRaSH import), delay profiles, upgrade hunting, a blocklist with automatic retry, monitoring, tags, several folders per kind of media, a calendar, a wanted list, import lists that sync on a schedule, a request portal, subtitles, many kinds of notification, media server refresh, family accounts with single sign-on options, backups (also to the cloud), a clean-up of the downloads folder, health checks and a first-run wizard.
+Movies, TV, music, ebooks and audiobooks all work from start to finish. Music, ebooks and audiobooks work once you switch them on (see 2.4b and [books.md](./books.md)). Mediarium has:
 
-What is still thin or missing, stated plainly: files are not unpacked while they download (Usenet downloads unpack when they finish); downloads can't be dragged to reorder; a delay profile is one setting for the whole library (none per title, none for music or books); there are no per-indexer query limits, no per-indexer tags and no category mapping you can edit; there is no Last.fm scrobbling (ListenBrainz works); no comics or manga, no podcasts, and no adult content module; no theme songs or extras; watch state is read from your media server every six hours, not pushed by a webhook; and IMDb and Letterboxd lists are read from the exported file, not synced live (those sites don't allow it). Section 3 has the full list.
+- TMDB metadata (the movie and show database).
+- One search across Newznab and Torznab indexers and across torrent sites that use the community Cardigann definitions (downloaded when you need them).
+- A built-in Usenet client with several servers, PAR2 repair, native RAR and ZIP unpacking, and the `7z` tool only for `.7z` files.
+- A built-in BitTorrent engine with an embedded WireGuard VPN and a kill switch. You can also use a torrent client or debrid service you already have.
+- Hardlink import with naming presets, quality profiles with custom formats (and a TRaSH import), delay profiles, upgrade hunting, and a blocklist that retries by itself.
+- Monitoring, tags, several folders per kind of media, a calendar, a wanted list, import lists that sync on a schedule, and a request portal.
+- Subtitles, many kinds of notification, and media server refresh.
+- Family accounts with single sign-on options.
+- Backups (also to the cloud), a clean-up of the downloads folder, health checks and a first-run wizard.
 
-Family accounts exist. An administrator can add basic-user and viewer accounts (see [accounts.md](./accounts.md)). RAR (RAR4 and RAR5, including multi-part sets) and ZIP are unpacked natively in Go, so they work the same everywhere. Only `.7z` (also when it is split into `.7z.001`, `.7z.002`, ...) uses the `7z` tool, which the Docker image includes.
+What is still thin or missing:
+
+- Files are not unpacked while they download. Usenet downloads unpack when they finish.
+- You can't drag downloads to reorder them.
+- A delay profile is one setting for the whole library. There is none per title, and none for music or books.
+- There are no per-indexer query limits, no per-indexer tags and no category mapping you can edit.
+- There is no Last.fm scrobbling (ListenBrainz works).
+- There is no comics or manga module, no podcasts and no adult content module.
+- There are no theme songs or extras.
+- Watch state is read from your media server every six hours. A webhook does not push it.
+- IMDb and Letterboxd lists are read from the exported file, not synced live. Those sites don't allow it.
+
+Section 3 has the full list.
+
+Family accounts exist. An administrator can add basic-user and viewer accounts (see [accounts.md](./accounts.md)). RAR (RAR4 and RAR5, including multi-part sets) and ZIP are unpacked natively in Go, so they work the same on every system. Only `.7z` files (also when split into `.7z.001`, `.7z.002`, ...) use the `7z` tool, which the Docker image includes.
 
 ## 2. Matrix
 
@@ -24,13 +46,13 @@ Family accounts exist. An administrator can add basic-user and viewer accounts (
 |---|---|---|---|
 | Monitoring (movie, show, season, episode) | **Yes** | `PUT /api/movies/{id}/monitored`, `/api/series/{id}/monitored`, `/seasons/{season}/monitored`, `/episodes/{id}/monitored`. Two optional switches stop monitoring a movie once it is downloaded, and a show once it has ended and every episode is in (`library.unmonitor_downloaded`, `library.unmonitor_finished_shows`) | Rad, Son |
 | Quality profiles (ordered tiers, cutoff, upgrade-until) | **Yes** | `internal/quality/profile.go` (15-tier ladder), `/api/quality-profiles` CRUD, per-title profile; five built-in presets: Cinema recordings, Any, 720p, 1080p (default) and 4K & over, all starting with upgrades off; "Skip bad releases" is on in every profile (whole discs, 3D, upscales, burned-in subtitles, poor re-encode groups) and a fixed release (PROPER, REPACK) wins over the broken one; a profile can refuse season packs; fallback profiles (see [quality-profiles.md](./quality-profiles.md)) | Rad, Son |
-| Custom formats (spec-based scoring: release group, HDR, codec, language, regex) | **Yes** | `internal/api/custom_formats.go`, `/api/custom-formats` (CRUD and `/test`), scores per profile with a minimum score and an upgrade-until score, a Score column in interactive search, with a details row per release (the matched formats and preferred terms with their scores, the profile's limits, why an automatic search would skip it and why it was not the best match). Formats from Radarr, Sonarr and the TRaSH Guides import unchanged: `GET /api/trash-guides/{app}`, `POST .../formats` and `.../profiles` (ready-made profiles included), or paste their JSON. An advanced option, hidden until "Show advanced options" is on ([quality-profiles.md](./quality-profiles.md#custom-formats)). The TRaSH import is a button you press, not a scheduled sync | Rad, Son (Recyclarr syncs TRaSH ones) |
+| Custom formats (spec-based scoring: release group, HDR, codec, language, regex) | **Yes** | `internal/api/custom_formats.go`, `/api/custom-formats` (CRUD and `/test`), scores per profile with a minimum score and an upgrade-until score, a Score column in interactive search, with a details row per release (the matched formats and preferred terms with their scores, the profile's limits, why an automatic search would skip it and why it was not the best match). Formats from Radarr, Sonarr and the TRaSH Guides import unchanged: `GET /api/trash-guides/{app}`, `POST .../formats` and `.../profiles` (ready-made profiles included), or paste their JSON. An advanced option, hidden until "Show advanced options" is on ([quality-profiles.md](./quality-profiles.md#custom-formats)). The TRaSH import is a button you press. A daily or weekly update of the formats that came from the guides is a switch, off by default (`formats.trash_auto_update`) | Rad, Son (Recyclarr syncs TRaSH ones) |
 | Quality definitions (min/max size per quality) | **Yes** | size limits per quality in MB per minute, with a reset to defaults (`quality.size_limits`, off by default); releases outside them are skipped and marked in the list. On top of that, a built-in minimum per quality catches fakes (`internal/quality/size.go`) and a profile can set the largest size (`max_size_gb`) | Rad, Son |
 | Delay profiles (wait N minutes for a preferred protocol) | **Partial** | one profile for the whole library: preferred protocol, minutes to wait for Usenet and for torrents, and "don't wait for the best quality" (`internal/delay`, setting `search.delay_profile`, `GET`/`PUT /api/search/delay`, `GET /api/search/waiting`). Held releases show on Wanted and on the title page. Movies and shows only. No profile per title or per tag, none for music or books. Off by default | Rad, Son |
 | Per-title protocol preference (usenet / torrent / both) | **Yes** | `PUT /api/movies/{id}/sources`, `library.default_sources` | partly (via delay profiles) |
 | Indexer management (add, test, edit, enable/disable, delete) | **Yes** | `/api/indexers` GET/POST/PUT/DELETE, `/test`, `/{id}/test`, `/{id}/enabled`. Newznab and Torznab APIs, plus sites from the definition list (`kind: cardigann`) with their own settings; passwords, cookies and keys stored encrypted and never returned. A failed test of a definition-based site shows on the dashboard | Rad, Son, Pro |
 | Indexer definitions engine (Cardigann / hundreds of trackers) | **Yes** | `internal/indexers/cardigann*.go`, `definitions.go`, `GET /api/indexer-definitions`. Runs the community Prowlarr/Indexers definitions (schema v11, downloaded when the site list is opened, none bundled): login by form, POST, GET or cookie with CSRF inputs and error/test selectors, HTML, JSON and XML results, the template language and the common filters, magnet and `.torrent` downloads through the signed-in session, per-site request delay, optional FlareSolverr for Cloudflare. You can add your own definition file (`POST /api/indexer-definitions/custom`). Almost all of the current definitions pass validation, and the site list marks the rest as unsupported, with the reason. Not supported: CAPTCHA logins, look-around regexes in `regexp` filters (skipped in `re_replace`), a handful of invalid selectors. Tested against local fixture sites; expect some real sites to need fixes | Pro |
-| Indexer priorities, per-indexer tags, seed rules | **Partly** | priority 1 to 50 (lower first, default 25) breaks ties between equal releases (`PUT /api/indexers/{id}/priority`); seed rules per indexer for the built-in torrent client (`PUT /api/indexers/{id}/seed-rules`). No tags on indexers | Rad, Son, Pro |
+| Indexer priorities, per-indexer tags, seed rules | **Partly** | priority 1 to 50 (lower first, default 25) breaks ties between equal releases (`PUT /api/indexers/{id}/priority`); seed rules per indexer for the built-in torrent client (`PUT /api/indexers/{id}/seed-rules`); **Grabs per day** (a daily grab limit) and **Only use when I search by hand** per indexer ([indexers.md](./indexers.md#daily-limits)). No tags on indexers | Rad, Son, Pro |
 | Indexer back-off, health and statistics | **Yes** | after 3 failures in a row an indexer is left out of searches for 5 minutes, doubling up to 6 hours, with the reason and the time shown on the card and in Health, and a **Try again now** button (`POST /api/indexers/{id}/resume`, `internal/api/indexer_health.go`); searches, failures, success rate, releases found and grabs per indexer on the Statistics page (`GET /api/stats/indexers`, migration `0071`). See [indexers.md](./indexers.md) | Rad, Son, Pro |
 | Per-indexer query limits, category mapping | **No** | not found. Searches use fixed Newznab categories for each kind of media; definition-based sites map their own categories inside the definition. Nothing to edit per indexer | Pro |
 | Usenet retention | **Yes** | tell Mediarium how many days your provider keeps posts (`downloads.retention_days`); automatic searches skip older posts and the release list marks them ([downloads.md](./downloads.md#usenet-retention)) | Sab (article age), Pro |
@@ -161,7 +183,7 @@ Switch it on in Settings > Basics > Media types ([modules.md](./modules.md), [mu
 
 | Feature | In Mediarium today | Evidence | In reference apps |
 |---|---|---|---|
-| Module switchboard (movies, TV, music, ebooks, audiobooks) | **Yes** | `GET`/`PUT /api/modules`, settings `modules.*`, `internal/api/modules.go`; switching a module off stops its automation and refuses new titles (409), deleting nothing | none |
+| Module switchboard (movies, TV, music, ebooks, audiobooks, other) | **Yes** | `GET`/`PUT /api/modules`, settings `modules.*`, `internal/api/modules.go`; switching a module off stops its automation and refuses new titles (409), deleting nothing | none |
 | Artist search and metadata | **Yes** | metadata client (`internal/music*`): identifying User-Agent, one request per second from a shared bucket, retry with backoff on 503, in-memory cache; `GET /api/music/search?q=` | Lid |
 | Cover art | **Yes** | the front cover (500 px) from the cover-art service is fetched once per album, cached under the config folder and served by `GET /api/music/albums/{id}/cover` and `/api/music/artists/{id}/cover` (cache headers, plain 404 when there is none); saved as `cover.jpg` in the album folder on import when none exists, never overwriting (`internal/api/music_cover.go`) | Lid |
 | Artists, albums, EPs, singles, tracklists | **Yes** | `POST /api/music/artists` with monitor all / future / none, `GET /api/music/artists[/{id}]`, `GET /api/music/albums/{id}`; the canonical release (earliest official, most common country) supplies the tracklist; live albums, compilations and remixes are left out unless you allow them; the release types, the hidden kinds and an optional bootleg-only check are set for the library and per artist (`GET/PUT /api/music/filters`, `GET /api/music/artists/{id}/discography`, `internal/music/filter.go`) | Lid |
@@ -198,7 +220,7 @@ Switch it on in Settings > Basics > Media types ([modules.md](./modules.md), [mu
 | Extras and theme songs | **No** | trailers play behind a title page (muted, from YouTube, on by default and switchable) but no extras are downloaded and no theme songs | Plex, Jellyfin, Emby (themes) |
 | Play-state stats | **Partial** | with **What's been watched** on, Mediarium asks Plex, Jellyfin and Emby every six hours which titles were played and shows it on title pages and the Statistics page (how much gets watched, space held by what nobody watched, most and latest watched). Polled, not pushed by a webhook; no per-user history of its own (`GET /api/watched`, `watched.sync`) | Tautulli |
 | Archive extraction helper for other apps | **n/a** (built in) | | Unpackerr |
-| Sync TRaSH profiles and custom formats | **Yes** (with Recyclarr) | point Recyclarr at `/radarr` and `/sonarr` with an administrator's API key and its quality profiles, custom formats and scores, quality sizes and naming land in Mediarium's own Quality profiles page, Custom formats card, size table and naming settings ([how](quality-profiles.md#using-recyclarr)). A second sync changes nothing. What Mediarium has no place for is accepted and left out: WEBRip as its own quality (it counts as WEBDL), Raw-HD and BR-DISK, indexer flags, the season folder and the daily episode format. Mediarium also has its own import of the TRaSH formats and ready-made profiles, with an update from the guides by button or once a day | Recyclarr |
+| Sync TRaSH profiles and custom formats | **Yes** (with Recyclarr) | point Recyclarr at `/radarr` and `/sonarr` with an administrator's API key and its quality profiles, custom formats and scores, quality sizes and naming land in Mediarium's own Quality profiles page, Custom formats card, size table and naming settings ([how](quality-profiles.md#using-recyclarr)). A second sync changes nothing. What Mediarium has no place for is accepted and left out: WEBRip as its own quality (it counts as WEBDL), Raw-HD and BR-DISK, indexer flags, the season folder and the daily episode format. Mediarium also has its own import of the TRaSH formats and ready-made profiles. You can update them from the guides with a button, or let Mediarium do it once a day or once a week | Recyclarr |
 | Notification hub | **Partial** | built-in senders and Apprise, no Notifiarr integration | Notifiarr |
 | Auto hunt for missing / upgrades | **Yes** (built into automation) | `hunt` job | Huntarr |
 | Clean stalled / failed queue items | **Yes** | failed downloads are blocklisted and retried; a stalled torrent is stopped, blocklisted and replaced (time is a setting); working folders are removed after import, torrent data once its seeding goal is met, and a daily clean-up (`GET/POST /api/system/cleanup`) removes orphaned, leftover and empty folders in the downloads working folder (never the library) and prunes history older than `cleanup.history_retention_days` (see [downloads.md](./downloads.md#clean-up)) | Cleanuparr |
@@ -226,7 +248,7 @@ Effort: **S** = days or less, **M** = about 1 to 2 weeks, **L** = weeks. Priorit
 | # | Item | Effort |
 |---|---|---|
 | 9 | ~~Torrent management page~~ **Mostly done:** Activity > Download clients, file selection, sequential download, per-torrent and upload limits, categories, seeding rules, UPnP, stall time; still open: tracker list, per-torrent priority | L |
-| 10 | ~~Custom formats with scoring plus TRaSH import~~ **Done.** Still open: a scheduled TRaSH sync | L |
+| 10 | ~~Custom formats with scoring plus TRaSH import~~ **Done**, with an optional daily or weekly update from the guides | L |
 | 11 | ~~Delay profiles~~ **Partly done:** one profile for the library. Still open: a profile per title or tag, and for music and books | M |
 | 12 | ~~Multiple root folders per media type~~ **Done** | M |
 | 13 | ~~Tags~~ **Done** for titles, import lists and cleanup rules. Still open: tags on indexers and notifications | M |
@@ -276,7 +298,6 @@ What is honestly missing today, in no particular order. None of it is hidden beh
 | Extras and theme songs | not downloaded |
 | Watch state by webhook | read from Plex, Jellyfin and Emby every six hours |
 | Live IMDb and Letterboxd sync | those sites offer no open API; their lists are read from the exported file |
-| TRaSH sync on a schedule | the TRaSH import is a button you press |
 | Native subtitle providers beyond OpenSubtitles and SubDL | add-ons cover more sites |
 | Hardlink check with a real `os.Link` probe | the dashboard compares device numbers |
 | Kobo sync on a real device | not yet tried on a real Kobo; tested against fixtures only |
@@ -301,29 +322,67 @@ Each of these could become a module of its own. The projects named are for ideas
 
 ## 5. Things that work differently than you might expect
 
-- **Download folders:** each download works in `downloads/incomplete/queue-N` (or `incomplete/<category folder>/queue-N` for a torrent with a category) and is imported straight from there. The `downloads/complete` folder is created but not used.
-- **Metrics endpoint:** `GET /metrics` (and `/api/metrics`) is for administrators; a Prometheus scrape uses an API key as a bearer token.
-- **Hardlinks and folder mounts:** hardlinks only work inside one mounted folder, so the compose file and every platform guide use one `/data` mount for downloads, movies and TV. Separate mounts copy files instead. See [INSTALL.md](./INSTALL.md#why-one-data-folder-hardlinks).
-- **Install methods:** Docker is the only supported install for now. A native Linux program is attached to each release as a preview (there are no Windows or macOS versions; those run the Docker image in Docker Desktop), and the app-store entries are prepared but not submitted ([PLATFORMS.md](./PLATFORMS.md)).
-- **Backups:** the in-app backup is the easy way (Settings > System > Backup and restore). By hand, stop the container first, so no download is writing files while you copy them.
-- **Tags and folders:** tags keep titles apart on your media server (each tag becomes a collection); extra library folders keep them apart on disk. You can use either, or both.
-- **Optional extras are off until you turn them on:** subtitles, music, ebooks and audiobooks, delay profiles, size limits, NFO files, cleanup rules, what's been watched, single sign-on, directory sign-in, IRC announce and import lists all start switched off.
+- **Download folders:** each download works in `downloads/incomplete/queue-N` (or `incomplete/<category folder>/queue-N` for a torrent with a category) and is imported from there. The `downloads/complete` folder is created but not used.
+- **Metrics endpoint:** `GET /metrics` (and `/api/metrics`) is for administrators. A Prometheus scrape sends an API key as a bearer token.
+- **Hardlinks and folder mounts:** a hardlink is a second name for the same file on disk, so it takes no extra space. It only works inside one mounted folder. The compose file and every platform guide use one `/data` mount for downloads, movies and TV. With separate mounts, Mediarium copies the files instead. See [INSTALL.md](./INSTALL.md#why-one-data-folder-hardlinks).
+- **Install methods:** Docker is the only supported install. Each release also has a plain Linux program as a barely tested preview. There are no Windows or macOS versions. On those systems, run the Docker image in Docker Desktop to try it out. One-click entries in app stores are not planned for now ([PLATFORMS.md](./PLATFORMS.md)).
+- **Backups:** the backup in the app is the easy way (Settings > System > Backup and restore). If you copy the folder by hand, stop the container first, so no download is writing files while you copy.
+- **Tags and folders:** tags keep titles apart on your media server (each tag becomes a collection). Extra library folders keep them apart on disk. You can use either one, or both.
+- **Optional extras are off until you turn them on:** subtitles, music, ebooks and audiobooks, the Other library, delay profiles, size limits, NFO files, cleanup rules, what's been watched, single sign-on, directory sign-in, IRC announce and import lists all start switched off.
 - **Trailers:** the trailer behind a title page comes from YouTube, so YouTube sees the visit. An administrator can switch it off for everyone.
 
 ## 6. Added since the snapshot
 
-The matrix above was written for 3.0. These came in 3.1 to 4.0.3, in the words of the [changelog](../CHANGELOG.md), which has the full list.
+The matrix above was written for 3.0. The lists below name what came in 3.1 to 4.1.4. The [changelog](../CHANGELOG.md) has the full detail.
+
+### 3.1 to 4.0.3
 
 - **Simplified Chinese** is the twelfth screen language ([languages.md](./languages.md)).
 - **Search for the complete series** on a show's page: season packs first, then one pack of the whole series.
-- **Phone apps for downloads:** Mediarium answers like SABnzbd and qBittorrent, off until you switch it on ([download-apps.md](./download-apps.md)).
+- **Phone apps for downloads:** Mediarium answers like SABnzbd and qBittorrent. It is off until you switch it on ([download-apps.md](./download-apps.md)).
 - **Phones, foldables and tablets:** a bottom bar on a phone, a layout for foldable and dual-screen phones ([foldable-phones.md](./foldable-phones.md)), and a list-and-detail Library on a tablet.
 - **Music:** one search for artists, albums and songs, adding just one song, and Soulseek through your own slskd ([music.md](./music.md)).
-- **Where torrents go**, chosen per torrent indexer; a download client and a debrid service can both be set up.
+- **Where torrents go** is chosen per torrent indexer. You can set up a download client and a debrid service together.
 - **Link Prowlarr**, and import lists that read an RSS or Atom feed.
 - **Statistics** per Usenet provider and indexer, and a **Long wanted** list.
-- **Ratings** from IMDb, Rotten Tomatoes and Metacritic with your own OMDb key; a **calendar month view** with a cinema and digital filter.
+- **Ratings** from IMDb, Rotten Tomatoes and Metacritic with your own OMDb key, and a **calendar month view** with a cinema and digital filter.
 - **Requests** for a single episode, removal requests, and an age limit per account ([accounts.md](./accounts.md)).
-- **Anime library**, **Library lifecycle** ([lifecycle.md](./lifecycle.md)) and the **Channel archiver** ([archiver.md](./archiver.md)), each off until you switch it on.
+- **Anime library**, **Library lifecycle** ([lifecycle.md](./lifecycle.md)) and the **Channel archiver** ([archiver.md](./archiver.md)). Each is off until you switch it on.
 - **Settings file** with a check first ([config-as-code.md](./config-as-code.md)), going back after an update, and passkeys.
 - **Signed releases:** a build attestation, cosign signatures and an SBOM ([RELEASING.md](./RELEASING.md)).
+
+### 4.0.4 to 4.0.9
+
+- **Usenet providers month by month** on Settings > System > Statistics, with counts kept for about two years.
+- **Choose a release** is the new name of the per-season and per-episode search buttons. A show with several seasons can also **choose a release for the whole series**.
+- **Add a book, an audiobook or an album by hand** when the databases don't have it, and **Add a download by hand** for albums, ebooks and audiobooks too.
+- **Searches used** under every release list shows the words and categories each indexer was asked, and why releases were left out. An album's release list also has a **Search for other words** box.
+- **Blocklist a release for one title only.** The Blocklist tab shows what each entry is blocked for.
+- **Freeleech** and discounted torrents are marked in the release list, with a **Freeleech only** filter. Each release has a small link to its page on the tracker.
+- **Where a title or download came from:** administrators see an "Added by ..." line on titles and downloads.
+- **A History for each import list**, and **When you add a title** switches (monitor new titles, start searching) under Settings > Finding releases > Automatic searching.
+- **Hide what you already stream** in Discover, with your streaming services kept on your account.
+- **TheTVDB episode order** for a show, **studios** on title pages, and searches by IMDb or TheTVDB id as well as by name.
+- **Assistants over MCP** can find releases and, after you confirm, start a download ([mcp.md](./mcp.md)). It is off until you switch it on.
+- **Downloads that are really archives** are found and listed under **Looks incomplete** in the Library.
+- **A new Settings menu**, grouped in the order you set things up, with an overview page.
+
+### 4.1.0 to 4.1.4
+
+- **Recyclarr** can sync the TRaSH Guides straight into Mediarium ([quality-profiles.md](./quality-profiles.md#using-recyclarr)).
+- **A new install keeps looking for better versions** by default. Existing installs are not changed.
+- **Naming formats** can cut a name to a length (`{Episode CleanTitle:90}`) and write what Mediarium reads from the file itself, such as `{MediaInfo AudioChannels}` ([library.md](./library.md#file-names)).
+- **A limit on release size** (Settings > Downloading > Download rules). The free-space reserve now also holds back a release that would not fit.
+- **Keep anyway** for a release that was turned away for being too short.
+- **The Other library** for things that are not movies, shows, music or books ([other.md](./other.md)).
+- **Sort the downloads** on the Activity page, including by number of peers, and select a range of downloads with Shift-click.
+- **Unlink a file** from an episode or movie, and **change the release group** of a file by hand.
+- **Maintainerr and similar apps** can delete a file through the Radarr and Sonarr style API.
+- **My Stats** shows each account what it asked for and added; administrators see everyone's ([accounts.md](./accounts.md#my-stats)).
+- **Steven Lu's popular movies** is a new import list source ([lists.md](./lists.md)).
+- **Add a whole-series pack by hand**, and **wait for the whole season, then take the pack** as a choice for a show's season packs ([quality-profiles.md](./quality-profiles.md)).
+- **A grab limit per indexer** (**Grabs per day**) and **Only use when I search by hand** ([indexers.md](./indexers.md#daily-limits)).
+- **Sort the book library by series**, and file new books as Author, then series, then book.
+- **A Download button** on files in the Files list, a **green box** on Activity for what finished since you last looked, and an **In folder** filter in the Library.
+- **Custom headers on webhook notifications** ([notifications.md](./notifications.md)).
+- **Faster big libraries:** the Library, Wanted and the blocklist open quicker.

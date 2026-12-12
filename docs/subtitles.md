@@ -1,6 +1,6 @@
 # Subtitles
 
-Mediarium can save subtitles next to your movies and episodes. This page covers where they come from, the daily limits and how to control it.
+Mediarium can save subtitles next to your movies and episodes. This page covers where they come from, the daily limits and how to control them.
 
 ## The switch
 
@@ -12,12 +12,12 @@ For scripts: the switch is the setting `subtitles.enabled` (`subtitlesEnabled` i
 
 ## Which languages
 
-**Languages to keep** under **Settings > Library and files > Subtitles** offers English, Spanish, French, German, Italian, Portuguese (Portugal and Brazil), Dutch, Swedish, Danish, Finnish, Norwegian, Polish, Czech, Slovak, Slovenian, Hungarian, Romanian, Bulgarian, Croatian, Serbian, Bosnian, Ukrainian, Greek, Turkish, Russian, Arabic, Hebrew, Japanese, Korean, Chinese (Simplified and Traditional), Hindi, Persian, Indonesian, Thai, Vietnamese and Catalan. They use the language codes OpenSubtitles uses (`hr`, `sr`, `bs`, `sl` and so on). OpenSubtitles has a single Serbian: its Latin and Cyrillic subtitles are both `sr`, so Mediarium keeps whichever one it is given, and reads the file in the right alphabet. Scripts can send any code made of two or three letters (`pt-BR` and `zh-CN` style regions are fine), up to 50 languages in `subtitleLanguages`.
+**Languages to keep** under **Settings > Library and files > Subtitles** offers English, Spanish, French, German, Italian, Portuguese (Portugal and Brazil), Dutch, Swedish, Danish, Finnish, Norwegian, Polish, Czech, Slovak, Slovenian, Hungarian, Romanian, Bulgarian, Croatian, Serbian, Bosnian, Ukrainian, Greek, Turkish, Russian, Arabic, Hebrew, Japanese, Korean, Chinese (Simplified and Traditional), Hindi, Persian, Indonesian, Thai, Vietnamese and Catalan. They use the language codes OpenSubtitles uses (`hr`, `sr`, `bs`, `sl` and so on). OpenSubtitles has only one Serbian code: its Latin and Cyrillic subtitles are both `sr`. Mediarium keeps whichever one it gets and reads the file in the right alphabet. Scripts can send any code made of two or three letters (regions like `pt-BR` and `zh-CN` are fine), up to 50 languages in `subtitleLanguages`.
 
 ## Where subtitles come from
 
 1. **The release itself.** When a movie or episode is imported, Mediarium copies the subtitle files from the finished download (`.srt`, `.ass`, `.ssa`, `.sub` with `.idx`, and `.sup`) next to the video, named the way Plex, Jellyfin and Kodi expect: `Movie (2020).en.srt`, `Movie (2020).fr.srt`. This is free and uses none of your daily allowance.
-2. **Inside the video.** Many MKV and MP4 files carry their own subtitle tracks. Mediarium reads the file's track list (only the headers, never the video itself, so it's quick even on a network share) and a language that's already in there counts as done. See [Subtitles inside the video](#subtitles-inside-the-video).
+2. **Inside the video.** Many MKV and MP4 files carry their own subtitle tracks. Mediarium reads the file's track list (only the headers, not the video itself, so it is quick even on a network share). A language that is already in there counts as done. See [Subtitles inside the video](#subtitles-inside-the-video).
 3. **OpenSubtitles, SubDL and add-ons.** For languages still missing, Mediarium downloads the subtitle that fits your file best (release group, source, codec) from the sources you have switched on. See [Choosing your sources](#choosing-your-sources).
 
 ## Choosing your sources
@@ -28,7 +28,7 @@ The **Subtitle sources** card at the top of the Subtitles page lists the three k
 |---|---|---|---|
 | **OpenSubtitles** | The biggest subtitle site | about 5 downloads a day, about 20 with a free account | a free API key (official builds include a shared one) |
 | **SubDL** | A second site | about 2,000 searches and a few hundred downloads a day | a free API key |
-| **Add-ons** | Sites Mediarium has no built-in support for, through [Stremio add-ons](#subtitle-add-ons) | each site's own | at least one add-on added |
+| **Add-ons** | Sites Mediarium has no built-in support for, reached through [Stremio add-ons](#subtitle-add-ons) | each site's own | at least one add-on added |
 
 Every source that is switched on is searched, and the best fit for your video file wins, whichever site it comes from. Each row also shows where that source stands: **On**, **Switched off**, **Needs a key** or **On, but the daily limit is reached today**. The key (and, for OpenSubtitles, your account) is entered inside the row; add-ons are added and removed in the **Subtitle add-ons** card below it, and the **Use add-ons** switch turns all of them on or off together.
 
@@ -51,7 +51,7 @@ A subtitle comes in three kinds:
 
 - **Normal** is the plain dialogue.
 - **SDH** (subtitles for the deaf and hard of hearing) is the dialogue plus descriptions of sounds, like "[door slams]". Some sites call it "hearing impaired".
-- **Forced** holds only the lines spoken in another language than the film's, such as a few words of a foreign tongue. Players show it even when you have subtitles off. OpenSubtitles calls it "foreign parts only".
+- **Forced** holds only the lines spoken in a different language than the rest of the film, such as a few words of a foreign tongue. Players show it even when you have subtitles off. OpenSubtitles calls it "foreign parts only".
 
 Pick what you want for each language under **Settings > Library and files > Subtitles**, in **Which kind of subtitle** (it lists the languages you picked above it):
 
@@ -63,7 +63,7 @@ Pick what you want for each language under **Settings > Library and files > Subt
 | **Forced only** | only a forced track, no full subtitle |
 | **... plus a forced track** | the full subtitle you chose, and a forced track next to it |
 
-The default is what Mediarium always did, with two improvements: a forced track is never taken for the full subtitle any more, even when its release name fits your file best, and a subtitle that its source marks as SDH is saved with `.sdh` in its name (it used to be saved as a plain `.en.srt`). Subtitles saved before keep their names.
+The default is what Mediarium always did, with two changes. A forced track is never taken for the full subtitle any more, even when its release name fits your file best. And a subtitle that its source marks as SDH is saved with `.sdh` in its name (it used to be saved as a plain `.en.srt`). Subtitles saved before keep their names.
 
 **File names.** A subtitle is saved next to the video as `Movie (2020).en.srt`, an SDH one as `Movie (2020).en.sdh.srt` and a forced one as `Movie (2020).en.forced.srt`. Plex reads `.forced` and `.sdh` (SDH needs Plex Media Server 1.20.3 or newer), Jellyfin reads `.forced` and `.sdh` in recent versions, and Emby reads both too (`.sdh` from Emby Server 4.8). An older server shows the file as a plain subtitle. A file that already has such a name next to a video is read the same way: `.forced` and `.foreign` mark a forced track, `.sdh`, `.hi` and `.cc` one for the hard of hearing, and a file with none of them is a normal subtitle.
 
@@ -106,13 +106,13 @@ A lookup that comes back with nothing usable, for any reason, is followed by the
 
 ## Subtitle add-ons
 
-For a site Mediarium has no built-in support for, such as [subs.ro](https://subs.ro) or a Hebrew or Arabic subtitle site, you can add an **add-on**. An add-on is a small web service that follows the Stremio add-on protocol: Mediarium asks it for the subtitles of one title and it answers with links. A lot of sites have one, so a single feature covers them all.
+For a site Mediarium has no built-in support for, such as [subs.ro](https://subs.ro) or a Hebrew or Arabic subtitle site, you can add an **add-on**. An add-on is a small web service that follows the Stremio add-on protocol (Stremio is a media app with a public add-on format). Mediarium asks the add-on for the subtitles of one title and it answers with links. Many sites have one, so this one feature covers them all.
 
 To add one, open **Settings > Library and files > Subtitles**, find the **Subtitle add-ons** card, paste the add-on's address and press **Add add-on**. The address ends in `/manifest.json`; an address that starts with `stremio://` works too. Mediarium reads the manifest first and only accepts add-ons that offer subtitles. **Test** on a row checks that the add-on still answers, and **Remove** takes it out. You can add up to eight.
 
 For subs.ro, create a free account on subs.ro, get your API key from subs.ro/api, install its Stremio add-on from the add-on's page with that key, and paste the address it gives you (it contains the key).
 
-Add-ons are searched together with the other sources that are switched on, in automatic downloads and in the list you pick from by hand, where each result says which site it's from. They are asked with the title's IMDb id (read from TMDB), plus the file name and size when there is a file. Anything in a language you didn't pick is left out. Downloads can be SRT, WebVTT (converted to SRT) or a zip (for an episode, the file named for that episode). Subtitles saved in an older Windows code page, which is common for Romanian, Polish, Greek and Hebrew, are converted to UTF-8 so players show the letters correctly. The same goes for Chinese (GBK, or Big5 for Traditional), Japanese (Shift-JIS), Korean (EUC-KR) and Thai. A language Mediarium knows no older code page for is saved as it came, and a UTF-8 file with a single damaged byte is kept as UTF-8.
+Add-ons are searched together with the other sources that are switched on, in automatic downloads and in the list you pick from by hand, where each result says which site it's from. They are asked with the title's IMDb id (read from TMDB), plus the file name and size when there is a file. Anything in a language you didn't pick is left out. Downloads can be SRT, WebVTT (converted to SRT) or a zip (for an episode, the file named for that episode). Some subtitles are saved in an older Windows code page (a text encoding), which is common for Romanian, Polish, Greek and Hebrew. Mediarium converts them to UTF-8 so players show the letters correctly. The same goes for Chinese (GBK, or Big5 for Traditional), Japanese (Shift-JIS), Korean (EUC-KR) and Thai. A language Mediarium knows no older code page for is saved as it came. A UTF-8 file with a single damaged byte is kept as UTF-8.
 
 The address can hold your own key for the site, so the list is stored encrypted (`subtitles.addons`) and only the host is shown. Download links in search results are sealed with the server's key, so only links an add-on really offered can be fetched. For scripts: an administrator can list them with `GET /api/subtitles/addons` and add one with `POST /api/subtitles/addons` with `{"url": "..."}`, `DELETE /api/subtitles/addons/{id}` and `POST /api/subtitles/addons/{id}/test`. Results carry `"source": "addon"` and a `link` to pass back as it is.
 
@@ -128,7 +128,7 @@ Hebrew has two big subtitle sites, Wizdom and Ktuvit, and OpenSubtitles and SubD
 - You can use Wizdom without an OpenSubtitles or SubDL key.
 - Mediarium sends one search per title and one request per download, and says who it is in the User-Agent (`Mediarium`). Wizdom publishes no terms of use and no rate limit that I could find, so please don't run huge sweeps against it. If the site is down, a search just comes back empty or with an error for that source, and the other sources carry on.
 
-**Ktuvit (through an add-on).** [Ktuvit](https://www.ktuvit.me) isn't built in. It has no public API: its search is a web page, the download needs a signed-in account, and the sign-in wants a hashed form of your password rather than the password itself. A built-in version would mean scraping its pages with your login, which breaks whenever the site changes, and its site says nothing about automated use. Use an add-on instead (see [Subtitle add-ons](#subtitle-add-ons)):
+**Ktuvit (through an add-on).** [Ktuvit](https://www.ktuvit.me) isn't built in. It has no public API (a way for programs to talk to it). Its search is a web page, the download needs a signed-in account, and the sign-in wants a scrambled (hashed) form of your password. A built-in version would mean scraping its pages with your login, which breaks whenever the site changes. Its site also says nothing about automated use. Use an add-on instead (see [Subtitle add-ons](#subtitle-add-ons)):
 
 1. Open the add-on directory at [stremio-addons.net](https://stremio-addons.net) and search for "Hebrew". Community add-ons that serve Hebrew subtitles include *Hebrew Subs Multi* (it searches Wizdom, OpenSubtitles, SubDL and a few other sites, and Ktuvit as an option) and *ktuvit-stremio* (Ktuvit only). They're run by other people and come and go, so check that one is still being updated.
 2. On the add-on's page, copy its address (the install link, or the one that ends in `/manifest.json`; `stremio://` addresses work too). Some of them ask you to enter your own Ktuvit sign-in on a setup page first, and then give you an address that has it built in.
@@ -159,7 +159,7 @@ To let Mediarium do it for you, tick **Download after each import, and look agai
 
 ## Subtitles made for your exact file
 
-When Mediarium searches, it also sends a fingerprint of the video file (OpenSubtitles' file hash, read from the first and last 64 KB). A subtitle someone timed against that exact file is marked **made for this file** in the search list and is always picked first, because it is in sync.
+When Mediarium searches, it also sends a fingerprint of the video file (OpenSubtitles' file hash, worked out from the first and last 64 KB). A subtitle someone timed against that exact file is marked **made for this file** in the search list and is always picked first, because it is in sync.
 
 Often there is no such subtitle yet, and Mediarium picks the one whose release name fits best. With automatic downloading on, the box **For a month after, swap a subtitle for one made for that exact video file if one turns up** (on by default) has it look again every three days for a month. When one appears it replaces the earlier pick and the swap is written to Activity. It only touches subtitles it picked itself: one you chose by hand, moved in time or edited, or one next to a video that was replaced, is left alone. A run swaps at most five and keeps a few of the day's downloads free for new imports.
 

@@ -37,3 +37,6 @@ func (s *Server) TestSetAudnexus(audibleBase, audnexusBase string) {
 
 // TestCheckFollowedAuthors runs the followed-authors check now.
 func (s *Server) TestCheckFollowedAuthors() int { return s.checkFollowedAuthors(context.Background()) }
+
+// TestLoggableName exposes the sign-in log name rule to the tests.
+func (s *Server) TestLoggableName(typed string) string { return s.loggableName(typed) }

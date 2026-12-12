@@ -1,8 +1,8 @@
 # Mediarium documentation
 
-Start here. The reference pages are generated from the code, and every change to the app updates its page in the same commit.
+Start here. The reference pages are generated from the code. Every change to the app updates its page in the same commit.
 
-The screenshots in these pages come from demo mode: the movies, shows, artists, posters and covers are all made up (the books are public-domain classics), so no one else's titles or artwork are used. Your own copy shows the real posters and details for what you search for and add.
+The screenshots in these pages come from demo mode. The movies, shows, artists, posters and covers are all made up (the books are public-domain classics), so no one else's titles or artwork are used. Your own copy shows the real posters and details for what you search for and add.
 
 | I want to... | Read |
 |---|---|
@@ -16,7 +16,7 @@ The screenshots in these pages come from demo mode: the movies, shows, artists, 
 | Use the whole screen of a foldable or dual-screen phone, and tune it | [foldable-phones.md](./foldable-phones.md) |
 | Know where posters and backdrops come from, why your browsers no longer contact TMDB, the sizes and the cache, and how to switch it off | [artwork.md](./artwork.md) |
 | Find something to add (Discover): more like your library, browse more, older titles, and the Add dialog | [discover.md](./discover.md) |
-| Open the torrent port (58264), seeding, Real-Debrid, TorBox and Premiumize, qBittorrent, RDT-Client and Decypharr, how many downloads run at once, cleaning up the downloads folder, what removing a title deletes | [downloads.md](./downloads.md) |
+| Open the torrent port (58264), seeding (sharing finished torrents), debrid services (Real-Debrid, TorBox and Premiumize), qBittorrent, RDT-Client and Decypharr, how many downloads run at once, cleaning up the downloads folder, what removing a title deletes | [downloads.md](./downloads.md) |
 | Send torrent traffic through the built-in WireGuard VPN, and what the kill switch does | [vpn.md](./vpn.md) |
 | Add indexers: Usenet and torrent APIs, sites from the definition list, private sites, Cloudflare and FlareSolverr | [indexers.md](./indexers.md) |
 | Grab a release the moment a tracker announces it in IRC (connections, announcement templates, the test box, limits) | [irc-announce.md](./irc-announce.md) |
@@ -61,38 +61,38 @@ The screenshots in these pages come from demo mode: the movies, shows, artists, 
 
 ## Where to find a setting
 
-Settings has one entry in the sidebar. It always lists its groups, in the order most people set things up, and one group at a time shows its pages. Hover a page in the sidebar to see what it is for. Opening **Settings** itself shows an overview: every group side by side, each page with a line about what is on it. If you can't find a setting, press `Ctrl+K` (or `Cmd+K` on a Mac) or use the search bar at the top and type a few words. Older addresses such as `/settings/downloads` still open, on the page that now holds that setting.
+Settings has one entry in the sidebar. It lists its groups in the order most people set things up. One group at a time shows its pages. Hover a page in the sidebar to see what it is for. Opening **Settings** itself shows an overview: every group side by side, with a line about each page. If you can't find a setting, press `Ctrl+K` (or `Cmd+K` on a Mac), or use the search bar at the top, and type a few words. Older addresses such as `/settings/downloads` still open, on the page that now holds that setting.
 
 | Group | Pages | What is there |
 |---|---|---|
-| Basics | General, Media types | The language of the app, light or dark, the time zone note, the address you open Mediarium at, updates and the legal notice (everyone sees the first three); switching movies, shows, music, ebooks and audiobooks on or off. |
+| Basics | General, Media types | General: the language of the app, light or dark, the time zone note, the address you open Mediarium at, updates and the legal notice (everyone sees the first three). Media types: switching movies, shows, music, ebooks and audiobooks on or off. |
 | Library and files | Folders, File names and importing, Movie and show info, Import lists, Subtitles | Where files live; how they are named, NFO and artwork files and the script after an import; TMDB and the info language, trailers; lists, the Trakt key and the Simkl account; subtitles. |
-| Finding releases | Indexers & Search, Quality, Automatic searching | Indexers, FlareSolverr and IRC announce; quality profiles (including how far upgrades go), size limits and the audio language you want; when Mediarium searches by itself and what a new title starts with. |
-| Downloading | Usenet, Torrents, VPN and proxy, Download rules | Your Usenet provider; the torrent client, debrid and your own client; the VPN; where to download from, speed, hours and checks. |
+| Finding releases | Indexers & Search, Quality, Automatic searching | Indexers, FlareSolverr and IRC announce. Quality profiles (including how far upgrades go), size limits and the audio language you want. When Mediarium searches by itself, and what a new title starts with. |
+| Downloading | Usenet, Torrents, VPN and proxy, Download rules | Your Usenet provider. The torrent client, debrid and your own client. The VPN. Where to download from, speed, hours and checks. |
 | Media servers and apps | Media servers, Notifications, Other apps, Add-ons | Plex, Jellyfin and Emby; messages; Overseerr and phone apps; links to other programs you run. |
-| People and access | Your profile, Security, Linked services, All accounts, Requests and reports, Ways to sign in | Your own details, passkeys, two-step sign-in and API keys, Plex watchlist, ListenBrainz and e-reader; for administrators the accounts, requests and every way to sign in. |
-| System | Server, Backup and restore, Statistics, Logs and errors, Move from other apps, About and credits | The server and its clean-up, backups, numbers, errors and the report for support. |
+| People and access | Your profile, My Stats, Security, Linked services, All accounts, Requests and reports, Ways to sign in | Your own details and stats, passkeys, two-step sign-in and API keys, Plex watchlist, ListenBrainz and e-reader. For administrators: the accounts, requests and every way to sign in. |
+| System | Server, Backup and restore, Statistics, Logs and errors, Move from other apps, About and credits | The server and its clean-up, backups, numbers, errors and the report for support. Moving over from other apps. Version and credits. |
 
-The app language is only about the app itself. The audio language you want is under Settings > Finding releases > Quality, and the subtitle languages are under Settings > Library and files > Subtitles.
+The app language only changes the app itself. The audio language you want is under Settings > Finding releases > Quality. The subtitle languages are under Settings > Library and files > Subtitles.
 
 ## Keeping the docs current
 
-- Change a feature, setting or install step: update its page here and add a line to `CHANGELOG.md` in the same pull request. CI fails a pull request that changes the app without touching the docs (add the `no-docs-needed` label if nothing visible changed).
+- Change a feature, setting or install step: update its page here and add a line to `CHANGELOG.md` in the same pull request. CI (the automatic checks) flags a pull request that changes the app without touching the docs. Add the `no-docs-needed` label if nothing visible changed.
 - Change a route, an environment variable or a settings key: run `go run ./tools/docgen` and commit the regenerated `docs/reference/*.md`. CI fails if they are out of date.
-- The in-app user guide is built from the pages here (see [The guide inside Mediarium](#the-guide-inside-mediarium)), so an edited page shows up in the next build with nothing else to do. A new page has to be added to `web/src/guide/topicDefs.ts`, or the web tests fail.
+- The in-app user guide is built from the pages here (see [The guide inside Mediarium](#the-guide-inside-mediarium)). An edited page shows up in the next build with nothing else to do. A new page has to be added to `web/src/guide/topicDefs.ts`, or the web tests fail.
 - The app links here from its About and credits page. The address lives in one place, `web/src/docs.ts`, so it can move to a website later.
 
 ## The guide inside Mediarium
 
-Mediarium has these pages built in. Open **User guide** from the profile menu (your initial, top right), press the **?** button next to the bug in the top bar (it is in the menu on a phone), or press **?** on your keyboard anywhere you are not typing. The guide lists the topics (getting started, adding movies and shows, music, books, downloads, quality profiles, subtitles, accounts, media servers, notifications, backups, fixing problems and the install guides), has a search box over all of them, and shows a list of sections for the topic you are reading. Links between pages stay inside the guide, and code blocks have a **Copy** button.
+Mediarium has these pages built in. There are three ways to open the guide. Choose **User guide** from the profile menu (your initial, top right). Press the **?** button next to the bug in the top bar (it is in the menu on a phone). Or press **?** on your keyboard anywhere you are not typing. The guide lists the topics: getting started, adding movies and shows, music, books, downloads, quality profiles, subtitles, accounts, media servers, notifications, backups, fixing problems and the install guides. It has a search box over all of them, and a list of sections for the topic you are reading. Links between pages stay inside the guide, and code blocks have a **Copy** button.
 
 - It is made from the pages in this folder when the app is built, so it always matches the version you run and works without an internet connection. It leaves out the notes for people who script against the API, and the screenshots. **Read the full documentation** at the top of every topic opens the complete pages online.
 - It is in English only for now. When Mediarium is set to another language, the guide says so at the top.
-- The small round **i** and **?** buttons next to settings and headings open a short explanation. Hover over one, tab to it or tap it; Escape closes it. A **?** also has a **Learn more** link that opens the matching part of the guide. Most settings pages have a **?** after the line under their name that opens the part of the guide about that page, and the fields and switches that need an explanation have an **i** with one sentence on what they do and what changes when you set them.
+- The small round **i** and **?** buttons next to settings and headings open a short explanation. Hover over one, tab to it or tap it. Escape closes it. A **?** also has a **Learn more** link that opens the matching part of the guide. Most settings pages have a **?** after the line under their name, which opens the part of the guide about that page. Fields and switches that need an explanation have an **i** with one sentence on what they do and what changes when you set them.
 - A page in this folder shows up in the guide once it is listed in `web/src/guide/topicDefs.ts`. `npm run build` in `web/` stops with a message when a listed page or section no longer exists.
 
 ## Sharing and feedback
 
-The profile menu (your initial, top right) links to the website, this documentation and the GitHub page, where a star helps others find Mediarium. **Report a problem or share an idea** opens the [report window](report-a-problem.md), and **Questions and discussions** opens GitHub Discussions. **Share Mediarium** has a ready-made post for Reddit, X, Bluesky, Facebook, WhatsApp, Instagram and forums, with buttons to copy it or open the site, and three pictures to download (1200 × 630 for links, 1080 × 1080 square, 1080 × 1920 for stories). The pictures use made-up titles.
+The profile menu (your initial, top right) links to the website, this documentation and the GitHub page, where a star helps others find Mediarium. **Report a problem or share an idea** opens the [report window](report-a-problem.md). **Questions and discussions** opens GitHub Discussions. **Share Mediarium** has a ready-made post for Reddit, X, Bluesky, Facebook, WhatsApp, Instagram and forums, with buttons to copy it or open the site. It also has three pictures to download (1200 × 630 for links, 1080 × 1080 square, 1080 × 1920 for stories). The pictures use made-up titles.
 
 After two weeks of use, a small card in the corner asks once whether you'd like to star, send an idea or share. It comes back at most every three months, never in demo mode, and **Don't ask again** stops it for that browser. Nothing is sent anywhere unless you click a link.

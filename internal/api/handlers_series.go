@@ -413,7 +413,7 @@ func (s *Server) handleAddSeries(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.SearchNow {
 		by := userOrigin(r, origin.Search)
-		go s.searchSeriesInBackgroundBy(created.ID, by)
+		s.background(func() { s.searchSeriesInBackgroundBy(created.ID, by) })
 	}
 	added := toSeriesPayload(created, s.accountNames())
 	added.Origin = adminOrigin(r, added.Origin)
@@ -762,11 +762,30 @@ func (s *Server) removeSeries(id int64, deleteFiles bool) (string, error) {
 	if err != nil {
 		return "", &removeProblem{http.StatusInternalServerError, err.Error()}
 	}
+	// Refuse before anything is removed: the copies below go first, and they
+	// must not be gone when this show's own files turn out to be off limits.
+	if deleteFiles {
+		if first, err := s.seriesFiles(id); err == nil {
+			if err := s.checkFilesRemovable(s.seriesRootFor(series), first); err != nil {
+				return series.Title, &removeProblem{http.StatusConflict, err.Error()}
+			}
+		}
+	}
 	// A main show's second copies go first, the same way.
 	if series.CopyOf == 0 {
 		copies, err := s.MovieRepo.ListSeriesCopies(series.ID)
 		if err != nil {
 			return series.Title, &removeProblem{http.StatusInternalServerError, err.Error()}
+		}
+		// Each copy's own files are checked before the first copy goes.
+		if deleteFiles {
+			for _, c := range copies {
+				if cf, err := s.seriesFiles(c.ID); err == nil {
+					if err := s.checkFilesRemovable(s.seriesRootFor(c), cf); err != nil {
+						return series.Title, &removeProblem{http.StatusConflict, err.Error()}
+					}
+				}
+			}
 		}
 		for _, c := range copies {
 			if _, err := s.removeSeries(c.ID, deleteFiles); err != nil {

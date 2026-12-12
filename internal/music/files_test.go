@@ -181,3 +181,18 @@ func TestFindAudioFilesAndArtwork(t *testing.T) {
 		t.Fatalf("artwork (the shallowest of each name): %v", names)
 	}
 }
+
+func TestMatchTracksCountedThroughDiscsInDiscFolders(t *testing.T) {
+	album := []TrackSlot{
+		{Disc: 1, Position: 1, Title: "One"}, {Disc: 1, Position: 2, Title: "Two"}, {Disc: 1, Position: 3, Title: "Three"},
+		{Disc: 2, Position: 1, Title: "Four"}, {Disc: 2, Position: 2, Title: "Five"},
+	}
+	// Files in CD1/CD2 folders, numbered straight through the discs, with
+	// titles that differ from the database's.
+	got, left := matched(identifyAll(
+		"CD1/01 - Uno.flac", "CD1/02 - Dos.flac", "CD1/03 - Tres.flac",
+		"CD2/04 - Cuatro.flac", "CD2/05 - Cinco.flac"), album)
+	if len(left) != 0 || got["04 - Cuatro.flac"] != "Four" || got["05 - Cinco.flac"] != "Five" {
+		t.Fatalf("got %v, left %v", got, left)
+	}
+}

@@ -191,6 +191,7 @@ func (s *Server) grabOther(it other.Item, title, url string, size int64, protoco
 		return 0, err
 	}
 	_ = s.QueueRepo.LogActivity(0, "grabbed", fmt.Sprintf("Downloading %s: %s", it.Name, title))
+	s.notifyItem("grabbed", notify.Item{Media: "other", Title: it.Name, SizeBytes: size, Release: title, LinkPath: otherLink(it.ID)})
 	s.dispatch.Kick()
 	return id, nil
 }
@@ -436,14 +437,11 @@ func (s *Server) handleDeleteOther(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	if r.URL.Query().Get("deleteFiles") == "true" && it.Path != "" {
-		root := s.otherRoot()
+	deleteFiles := r.URL.Query().Get("deleteFiles") == "true"
+	root := s.otherRoot()
+	if deleteFiles && it.Path != "" {
 		if err := checkRemovable(root, []string{it.Path}); err != nil {
 			writeError(w, http.StatusConflict, err.Error())
-			return
-		}
-		if _, err := s.discardFolder(root, it.Path, it.Name); err != nil {
-			writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}
 	}
@@ -452,6 +450,21 @@ func (s *Server) handleDeleteOther(w http.ResponseWriter, r *http.Request) {
 	if _, err := s.removeDownloadsWhere(func(q queue.Item) bool { return q.OtherID == it.ID }, it.Name); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
+	}
+	// A download that was importing when it was cancelled finishes its import
+	// first, so the item may have files now that it did not have before.
+	if now, err := s.OtherRepo.Get(it.ID); err == nil {
+		it = now
+	}
+	if deleteFiles && it.Path != "" {
+		if err := checkRemovable(root, []string{it.Path}); err != nil {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+		if _, err := s.discardFolder(root, it.Path, it.Name); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 	}
 	if err := s.OtherRepo.Delete(it.ID); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())

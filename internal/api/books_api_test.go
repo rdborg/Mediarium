@@ -97,11 +97,20 @@ func TestEbookSearchAddGrabImport(t *testing.T) {
 		t.Fatalf("searched categories: %v", cats)
 	}
 
+	hook, hookRec := newHookRecorder(t, 200)
+	postJSON[map[string]any](t, client, base+"/api/notifications", map[string]any{
+		"name": "Phone", "type": "webhook", "url": hook.URL, "events": []string{"added", "imported"},
+	}, http.StatusCreated)
+
 	now := postJSON[map[string]any](t, client, bookURL+"/search?format=ebook", nil, http.StatusOK)
 	if now["grabbed"] != float64(1) {
 		t.Fatalf("search now: %v", now)
 	}
 	waitBackground(t, server)
+	// One message when the release is grabbed and one when it is imported.
+	if hookRec.count() != 2 {
+		t.Errorf("want a grabbed and an imported notification, got %d: %v", hookRec.count(), hookRec.bodies)
+	}
 
 	want := filepath.Join(ebooks, "J.R.R. Tolkien", "The Hobbit (1937)", "The Hobbit.epub")
 	if got, err := os.ReadFile(want); err != nil || string(got) != string(articles["e1@x"].content) {

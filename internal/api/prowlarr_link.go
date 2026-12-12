@@ -139,14 +139,17 @@ func (s *Server) syncProwlarr(ctx context.Context) (string, error) {
 		if seen[pid] {
 			continue
 		}
-		delete(links, pid)
 		if _, ok := byID[id]; !ok {
-			continue // removed in Mediarium already
+			delete(links, pid) // removed in Mediarium already
+			continue
 		}
 		if err := s.IndexerRepo.Delete(id); err != nil {
+			// Keep the link, so the next sync tries again instead of leaving
+			// an indexer behind that nothing will ever remove.
 			slog.Warn("prowlarr: remove an indexer", "id", id, "err", err)
 			continue
 		}
+		delete(links, pid)
 		removed++
 	}
 	if err := s.saveProwlarrLinks(links); err != nil {
@@ -219,6 +222,9 @@ func (s *Server) handlePutProwlarr(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if req.Remove {
+		// Wait for a sync in progress, or it would save its links again after this.
+		prowlarrSyncMu.Lock()
+		defer prowlarrSyncMu.Unlock()
 		for _, k := range []string{settings.KeyProwlarrURL, settings.KeyProwlarrLinks, settings.KeyProwlarrResult, settings.KeyProwlarrSync} {
 			_ = s.Settings.Set(k, "", false)
 		}

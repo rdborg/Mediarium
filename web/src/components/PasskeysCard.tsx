@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, isAdmin, type PasskeyList } from '../api'
 import { useAuth } from '../AuthContext'
-import { locale, t } from '../i18n'
+import { locale, st as serverText, t } from '../i18n'
 import { createPasskey, passkeyProblem, passkeysSupported } from '../passkey'
 import { useConfirm } from './ConfirmProvider'
 import Icon from './Icon'
@@ -101,7 +101,7 @@ export default function PasskeysCard() {
       <p style={{ color: 'var(--text-dim)', marginTop: 0 }}>
         {t("Sign in with your fingerprint, face or device PIN instead of typing a password. Mediarium keeps only the public half of each passkey. Add one for every phone, computer or security key you use.")}
       </p>
-      {!list.available && list.reason && <p className="hint">{list.reason}</p>}
+      {!list.available && list.reason && <p className="hint">{serverText(list.reason)}</p>}
       {error && <p className="error-text">{error}</p>}
       {list.keys.length > 0 && (
         <ul className="passkey-list" style={{ listStyle: 'none', padding: 0, margin: '0 0 14px', display: 'grid', gap: 8 }}>

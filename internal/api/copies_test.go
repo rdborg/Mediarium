@@ -180,9 +180,13 @@ func TestSecondCopyOfAShow(t *testing.T) {
 	}
 	// Adding the copy starts looking for it: the grab is for the copy, not
 	// for the main show, and only for its monitored episode.
+	// A grab marks the episode as downloading first and adds the queue entry a
+	// moment later (both under the grab lock, but this test reads without it),
+	// so wait for the entry too instead of counting the queue the instant the
+	// status flips.
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
-		if ep, _ := env.server.MovieRepo.GetEpisode(copyID, 1, 1); ep.Status == library.StatusDownloading {
+		if ep, _ := env.server.MovieRepo.GetEpisode(copyID, 1, 1); ep.Status == library.StatusDownloading && len(env.queued(t)) > 0 {
 			break
 		}
 		time.Sleep(50 * time.Millisecond)

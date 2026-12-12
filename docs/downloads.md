@@ -1,6 +1,6 @@
 # Downloads
 
-How Mediarium's built-in downloaders use your network and disk: the torrent port, seeding, debrid services and external download clients, what happens to downloaded files after they're imported, the clean-up, and what removing a title deletes.
+How Mediarium's built-in downloaders use your network and disk. This page covers the torrent port, seeding (sharing a finished torrent with other people), debrid services (paid services that download torrents for you), external download clients, what happens to downloaded files after they're imported, the clean-up, and what removing a title deletes.
 
 ![The Usenet page under Downloading: the Download from Usenet switch, the built-in downloader, the Add your Usenet provider button and how old a post may be](images/settings-usenet.png)
 
@@ -16,14 +16,18 @@ Settings > Downloading has four pages: **Usenet**, **Torrents**, **VPN and proxy
 
 - **Where to download from** (Download rules): **Usenet and torrents**, **Usenet only** or **Torrents only** for every movie and show. You can change it for a single title when you add it or on its page. When a Usenet release and a torrent release are equally good, Usenet wins. Choosing Usenet only also switches the torrent client off.
 - **Downloads at the same time** (Download rules): how many downloads run together (1 to 500). See [below](#downloads-at-the-same-time-the-download-line).
-- **Usenet (NZB)** (Usenet page): the built-in downloader needs only your provider's login. **Add your Usenet provider** takes the server address, port, username, password, number of connections and whether to use SSL. Press **Test connection** first. With SSL on, the server needs a certificate a public authority vouches for: a self-signed one is refused, and the test says so in plain words ("The server's certificate isn't trusted ..."), as it does for a certificate made out to another name or one that has expired. **Add server** (or **Save server**) works once the test has passed. Each server has **Test**, **Edit**, **Disable** and **Remove**. A second server (**Add a backup provider**) is used for articles your main one is missing. Priority 0 is the main provider, higher numbers are backups.
-- **Torrents** (Torrents page): the switch **Use the built-in torrent client**, **Client settings** (listen port, seed ratio limit, seed time limit; press **Save**), **Stalled torrents**, **Torrent options** (the router port, new torrents in order, upload limit, categories), a **Debrid service** and **Use your own torrent client**. The Download clients tab in Activity shows the router port and links here.
+- **Usenet (NZB)** (Usenet page): the built-in downloader needs only your provider's login. An NZB is a small file that lists the Usenet articles that make up a release. **Add your Usenet provider** takes the server address, port, username, password, number of connections and whether to use SSL.
+  - Press **Test connection** first. **Add server** (or **Save server**) works once the test has passed.
+  - With SSL on, the server needs a certificate that a public authority vouches for. A self-signed certificate is refused, and so is one made out to another name or one that has expired. The test says so in plain words, for example "The server's certificate isn't trusted ...".
+  - Each server has **Test**, **Edit**, **Disable** and **Remove**.
+  - A second server (**Add a backup provider**) is used for articles your main one is missing. Priority 0 is the main provider. Higher numbers are backups.
+- **Torrents** (Torrents page): the switch **Download from torrents**, **Client settings** (listen port, seed ratio limit, seed time limit; press **Save**), **Stalled torrents**, **Torrent options** (the router port, new torrents in order, upload limit, categories), a **Debrid service** and **Use your own torrent client**. The Download clients tab in Activity shows the router port and links here.
 
 ## Torrent port (58264)
 
 All torrents run in one built-in engine that listens on **port 58264, TCP and UDP**. The port is in the range never assigned to any service (49152 to 65535), so it's unlikely to clash with anything else, and it's easy to remember next to the web interface's 8264.
 
-- **It's optional.** Torrents download without it, because Mediarium connects out to peers either way. Publishing the port lets other peers connect **to you** too. That finds more peers (faster downloads, fewer stalled torrents) and lets you seed properly.
+- **It's optional.** Torrents download without it, because Mediarium connects out to peers (the other people sharing the torrent) either way. Publishing the port lets other peers connect **to you** too. That finds more peers (faster downloads, fewer stalled torrents) and lets you seed properly.
 - **Docker:** the compose files in this repository publish it for you:
   ```yaml
   ports:
@@ -33,14 +37,14 @@ All torrents run in one built-in engine that listens on **port 58264, TCP and UD
   ```
   With `docker run`, add `-p 58264:58264/tcp -p 58264:58264/udp`. Keep the same number on both sides of the colon.
 - **Router:** for peers on the internet to reach you, the port has to be open on your router. Mediarium asks the router to do it with UPnP and then NAT-PMP, and the torrent client card says what came of it (see [Opening the port on your router](#opening-the-port-on-your-router)). If no router answers, forward port 58264 (TCP and UDP) to the machine running Mediarium yourself, as you would for any torrent client.
-- **Changing it:** Settings > Downloading > Torrents > Client settings > Listen port (stored as `torrent.listen_port`). If you change it, publish the new number instead (for example `51413:51413/tcp` and `/udp`). `0` means 58264 (the box says "0 = the default, 58264"). Installs that had saved `0` (which used to mean "any port") now use 58264. A port you saved yourself is kept.
+- **Changing it:** **Settings > Downloading > Torrents > Client settings > Listen port** (stored as `torrent.listen_port`). If you change it, publish the new number instead (for example `51413:51413/tcp` and `/udp`). `0` means 58264 (the box says "0 = the default, 58264"). Installs that had saved `0` (which used to mean "any port") now use 58264. A port you saved yourself is kept.
 - **If the port is taken** by another program on the same machine, the engine falls back to a port the system picks and says so in the log. `GET /api/downloads/status` then reports the port in use as `torrent.activePort`.
-- **Is it working?** The Client card says so in plain words: whether the port is open right now, and whether another peer has connected to you yet. The same facts are in `GET /api/downloads/status` (`torrent.listenPort`, `torrent.listening`, `torrent.activePort`, `torrent.activeTorrents`, `torrent.incomingSeen` and `torrent.lastIncomingAt`). The engine only listens while a torrent is downloading or seeding, and a peer only connects when it wants a torrent you have. So "not seen yet" right after starting is normal. If it still says that after a while of seeding, the port is probably not reachable: it isn't published, it isn't forwarded, or a firewall is blocking it.
+- **Is it working?** The Client card says so in plain words: whether the port is open right now, and whether another peer has connected to you yet. The same facts are in `GET /api/downloads/status` (`torrent.listenPort`, `torrent.listening`, `torrent.activePort`, `torrent.activeTorrents`, `torrent.incomingSeen` and `torrent.lastIncomingAt`). The engine only listens while a torrent is downloading or seeding, and a peer only connects when it wants a torrent you have. So "not seen yet" right after starting is normal. If it still says that after a while of seeding, the port is probably not reachable. Either it isn't published, it isn't forwarded, or a firewall is blocking it.
 - **While a VPN is connected** (Settings > Downloading > VPN and proxy; see [vpn.md](./vpn.md)), torrent traffic only goes out through the tunnel and nothing listens on the host at all, so no incoming connection is ever seen. That's expected, and the port card says "Not used while your VPN is on".
 
 ### UDP trackers and DHT
 
-While a VPN is connected, **UDP trackers and DHT through the VPN** (Settings > Downloading > VPN and proxy, `vpn.discover_through_tunnel`) is off until you turn it on. The setup wizard offers the same switch, and after an update it is listed in What's new.
+DHT is a way to find peers without a tracker. While a VPN is connected, **UDP trackers and DHT through the VPN** (**Settings > Downloading > VPN and proxy**, `vpn.discover_through_tunnel`) is off until you turn it on. The setup wizard offers the same switch, and after an update it is listed in What's new.
 
 - **Off:** announces to `udp://` trackers and DHT queries are skipped. HTTP trackers still work, which is why a torrent that lists only UDP trackers stays at 0 B/s until the VPN is disconnected.
 - **On:** those announces and DHT queries leave through the tunnel, so peers and trackers see the VPN address. The tracker and DHT names are looked up through the VPN's DNS, not on your home connection. The connection needs DNS servers (the same field as for indexers). If a name cannot be looked up that way, or the tunnel cannot open its UDP socket, nothing is sent from your home address.
@@ -93,7 +97,15 @@ A category files torrents in a folder of their own. Under **Categories** in the 
 
 ### Seeding rules for one indexer
 
-Private trackers have their own rules. On **Settings > Finding releases > Indexers & Search**, a torrent indexer has **Seeding rules**: **Seed until ratio** and **or for hours**. A torrent from that indexer stops seeding at the first of the two that is reached. With an [external download client](#how-a-download-goes), the limits are sent to the client when the torrent is added and the client enforces them. An empty box follows the global limit (`torrent.seed_ratio_limit` and `torrent.seed_time_limit_h`). `0` means don't seed at all, even when the global limit would let it. To have no limit of that kind even when the global one has a limit, type `unlimited` (the API holds it as `-1`). A rule applies to torrents that start downloading after you save it. Mediarium remembers which indexer a release came from when it is grabbed, whether you picked it in a search or the feed check or a scheduled search did. A torrent that came from no indexer (a magnet link you pasted, or a search too old to remember), or from one without a rule, uses the global limit.
+Private trackers have their own rules. On **Settings > Finding releases > Indexers & Search**, a torrent indexer has **Seeding rules**: **Seed until ratio** and **or for hours**. (The ratio is how much you uploaded divided by the size of the torrent.) A torrent from that indexer stops seeding at the first of the two that is reached.
+
+- With an [external download client](#how-a-download-goes), the limits are sent to the client when the torrent is added, and the client enforces them.
+- An empty box follows the global limit (`torrent.seed_ratio_limit` and `torrent.seed_time_limit_h`).
+- `0` means don't seed at all, even when the global limit would let it.
+- To have no limit of that kind even when the global one has a limit, type `unlimited` (the API holds it as `-1`).
+- A rule applies to torrents that start downloading after you save it.
+
+Mediarium remembers which indexer a release came from when it is grabbed, whether you picked it in a search or the feed check or a scheduled search did. A torrent that came from no indexer (a magnet link you pasted, or a search too old to remember), or from one without a rule, uses the global limit.
 
 ### Opening the port on your router
 
@@ -144,9 +156,9 @@ Only what you change is checked, so a value an older version saved never stops y
 
 ## Debrid services (Real-Debrid, TorBox, Premiumize)
 
-Instead of downloading torrents here, Mediarium can hand them to a debrid service. The service downloads the torrent on its own servers, and Mediarium then downloads the finished files from it over https into the download's folder, where unpacking and import work as for any other download.
+Instead of downloading torrents itself, Mediarium can hand them to a debrid service. This is a paid service that downloads the torrent on its own servers. Mediarium then downloads the finished files from it over https into the download's folder, where unpacking and import work as for any other download.
 
-- **Set up:** Settings > Downloading > Torrents > **Debrid service**. Pick **Real-Debrid**, **TorBox** or **Premiumize**, paste your API key (Real-Debrid: real-debrid.com/apitoken; TorBox: torbox.app/settings; Premiumize: premiumize.me/account), press **Test** to see the account and when its premium ends, then **Save**. Most downloads need a premium account.
+- **Set up:** **Settings > Downloading > Torrents > Debrid service**. Pick **Real-Debrid**, **TorBox** or **Premiumize**, paste your API key (Real-Debrid: real-debrid.com/apitoken; TorBox: torbox.app/settings; Premiumize: premiumize.me/account), press **Test** to see the account and when its premium ends, then **Save**. Most downloads need a premium account.
 - **The built-in torrent client can stay off.** Torrent sites are still searched while a debrid service is set, and torrent releases go to the service. No torrent traffic leaves your home, nothing is seeded from here, and the VPN for torrents isn't needed for them. Seeding settings don't apply.
 - **Progress:** the first half of the bar is the service downloading the torrent, the second half is Mediarium bringing the files home. A download that was paused or interrupted carries on where it stopped, also after a restart, without adding the torrent to the service again.
 - **A link that runs out part way.** The download links from a service are only good for a few hours (TorBox's for about three), so a very big file can outlive its link. When a link is refused (HTTP 401, 403, 404 or 410), the service is busy, or the connection drops half way, Mediarium keeps the part it has, asks the service for a fresh link to the same file and carries on from the bytes already on disk with an HTTP Range request. The queue says so, for example "The link ran out, asked TorBox for a new one and carried on from 3.2 GB". If the server turns out to ignore Range and sends the whole file again, that file starts over from the beginning. A fresh link is asked for up to three times in a row without getting any further, with a pause that grows each time; a try that brings more bytes home starts the count again. This works the same for Real-Debrid, TorBox and Premiumize.
@@ -158,7 +170,7 @@ Instead of downloading torrents here, Mediarium can hand them to a debrid servic
 
 ### Premiumize
 
-Premiumize works like the other two, with a few differences worth knowing.
+Premiumize works like the other two, with a few differences.
 
 - **Where to find the API key:** sign in at premiumize.me and open [premiumize.me/account](https://www.premiumize.me/account). The key is on that page. Paste it into the **API key** box. It is stored encrypted, like the other keys.
 - **What the Test button does:** it asks Premiumize for your account (`/account/info`) and shows your customer number, the date your premium ends and how much of this month's fair-use limit is used. A wrong key is reported as such. A free account is accepted by the test, but Premiumize refuses most downloads on it.
@@ -201,7 +213,7 @@ Press **Test** to check the address and login (it shows the client's version), t
 
 ### qBittorrent
 
-Use the address and login of qBittorrent's Web UI (Tools > Options > Web UI). Mediarium needs to see qBittorrent's download folder: mount the same folder into both containers. Mounting one parent folder (for example `/data`) into both, with the same path inside each, means no path mapping is needed and imports can use hardlinks instead of copies.
+Use the address and login of qBittorrent's Web UI (**Tools > Options > Web UI** in qBittorrent). Mediarium needs to see qBittorrent's download folder, so mount the same folder into both containers. If you mount one parent folder (for example `/data`) into both, with the same path inside each, you need no path mapping. Imports can then use hardlinks instead of copies. A hardlink is a second name for the same file on the disk, so it uses no extra space.
 
 ### Transmission
 
@@ -239,7 +251,14 @@ A download the client saved at `/downloads/Movie.2024.1080p` is then looked for 
 - Afterwards the download's own folder is cleaned up as usual. That removes only the links and what was unpacked, never the client's files.
 - **When I stop or remove a download, remove it from the client too** is on by default (`downloadclient.remove_on_stop`, `removeOnStop` in `PUT /api/download-client`). When you stop a download in Activity, remove it from the list, remove its movie or show, or press **Blocklist & search again**, Mediarium also removes the torrent from the client, with what it downloaded, so you don't have to clean up there by hand. It only touches a torrent that Mediarium sent itself (it has the tag `mediarium-q12` for that download), and only one that hasn't finished downloading. A torrent that has finished stays and keeps seeding, a download that was already imported is never touched, and a torrent that was in the client before Mediarium sent it is left alone. **Blocklist & search again** removes the torrent even when it had finished, since that release is thrown away. Pausing never removes anything. If the client is down or no longer has the torrent, the download is removed from Mediarium anyway and nothing is shown; the reason goes in the log. Switch the option off to keep every torrent in the client when you stop or remove a download.
 - **Remove from the client after import** is off by default, so the torrent keeps seeding as long as the client wants it to. Switch it on to have the torrent removed once it's in your library. Its files go with it, unless they are symlinks (the library's links still need them) or the torrent was already in the client before Mediarium sent it.
-- **Seeding limits are sent to the client.** When Mediarium adds a torrent it also gives that torrent its seeding limits: the global ones (`torrent.seed_ratio_limit`, `torrent.seed_time_limit_h`) or, for a torrent from an indexer with [seeding rules](#seeding-rules-for-one-indexer), that indexer's. The client then enforces them itself. In qBittorrent they are the torrent's own share limits (ratio and seeding time in minutes), which you can see under the torrent's right-click menu, **Limit share ratio...**. Mediarium sends them in the add call and again with `setShareLimits` on the torrent's hash, so qBittorrent 4 and 5 both take them. A rule with only hours sends "no ratio limit" next to the time, so the time limit is enforced whatever ratio limit qBittorrent has itself. A kind that is empty is sent as "no limit"; with both empty Mediarium sends nothing and the client keeps its own defaults. A limit of `0` (don't seed) is sent as ratio `0`, so the client stops the torrent as soon as it has finished; what it does then (pause or remove) is its own setting. Transmission only gets the ratio, because it has no total seeding time (its idle limit is something different). RDT-Client, Decypharr and other programs that copy the qBittorrent API may ignore the limits; that never fails the download.
+- **Seeding limits are sent to the client.** When Mediarium adds a torrent, it also gives that torrent its seeding limits. These are the global ones (`torrent.seed_ratio_limit`, `torrent.seed_time_limit_h`) or, for a torrent from an indexer with [seeding rules](#seeding-rules-for-one-indexer), that indexer's. The client then enforces them itself.
+  - In qBittorrent they are the torrent's own share limits (ratio and seeding time in minutes). You can see them in the torrent's right-click menu under **Limit share ratio...**.
+  - Mediarium sends them in the add call and again with `setShareLimits` on the torrent's hash, so qBittorrent 4 and 5 both take them.
+  - A rule with only hours sends "no ratio limit" next to the time, so the time limit is enforced whatever ratio limit qBittorrent has itself.
+  - A kind that is empty is sent as "no limit". With both empty, Mediarium sends nothing and the client keeps its own defaults.
+  - A limit of `0` (don't seed) is sent as ratio `0`, so the client stops the torrent as soon as it has finished. What it does then (pause or remove) is its own setting.
+  - Transmission only gets the ratio, because it has no total seeding time. (Its idle limit is something different.)
+  - RDT-Client, Decypharr and other programs that copy the qBittorrent API may ignore the limits. That never fails the download.
 - **What happens when the limit is reached is the client's choice.** In qBittorrent that is a global setting, and Mediarium doesn't change it: to have qBittorrent remove the torrent (or pause it, or stop it) at the limit, set it in qBittorrent under Options > BitTorrent > Seeding Limits, **then** (pause, stop or remove torrent). This is separate from **Remove from the client after import**, which removes the torrent as soon as it is in your library, whatever its limits are. Limits are set when the torrent is added; changing a rule later doesn't change torrents already in the client.
 - The VPN settings for the built-in torrent client don't apply: the client handles its own traffic.
 
@@ -301,9 +320,11 @@ A finished torrent is imported straight away and keeps seeding in the background
 
 ## Downloads at the same time (the download line)
 
-Downloads run in a line. **Downloads at the same time** (Settings > Downloading > Download rules, saved as `downloads.concurrent`) is a number from 1 to 500 and starts at **1**, the safest choice. Usenet and torrents share the number, so 1 means one download in total. A high number is for a [download client](#download-clients-qbittorrent-transmission-rdt-client-decypharr) such as qBittorrent, which can run a hundred torrents side by side the way it did for Radarr and Sonarr. The built-in downloaders keep their own limit however high the number is: built-in Usenet downloads run at most as many at once as your provider allows connections (never fewer than 5, never more than 50), and built-in torrents at most 20. The rest wait in line. With the built-in clients more downloads at once mostly share the same bandwidth anyway, so a handful is usually enough.
+Downloads run in a line. **Downloads at the same time** (**Settings > Downloading > Download rules**, saved as `downloads.concurrent`) is a number from 1 to 500 and starts at **1**, the safest choice. Usenet and torrents share the number, so 1 means one download in total. A high number is for a [download client](#download-clients-qbittorrent-transmission-rdt-client-decypharr) such as qBittorrent, which can run a hundred torrents side by side, as it did for Radarr and Sonarr.
 
-- **A download keeps its place for the whole trip:** downloading, repairing (PAR2), unpacking and moving into your library. When it's done, or fails, the next one in line starts. A failed download waits in Activity to retry and doesn't stop the line.
+The built-in downloaders keep their own limit, however high the number is. Built-in Usenet downloads run at most as many at once as your provider allows connections (never fewer than 5, never more than 50). Built-in torrents run at most 20 at once. The rest wait in line. With the built-in clients, more downloads at once mostly share the same bandwidth anyway, so a handful is usually enough.
+
+- **A download keeps its place for the whole trip:** downloading, repairing, unpacking and moving into your library. (Repairing uses PAR2 files, which are extra files posted with a release so that missing pieces can be rebuilt.) When it's done, or fails, the next one in line starts. A failed download waits in Activity to retry and doesn't stop the line.
 - **Releases that cannot be finished stop early:** Usenet posts lose articles over time. If articles are missing on all your servers and the release has no PAR2 repair files, or too few to rebuild what is gone, Mediarium stops at once instead of downloading the rest. The release goes on the blocklist and, when automation is on, the next-best release is tried. The reason shows in Activity and in Logs and errors as "Parts of a download are missing". A second Usenet provider from a different company often has the missing pieces.
 - **Damaged articles are fetched again:** an article whose checksum doesn't match what it says was damaged on the way, so it is asked from your next Usenet server, and counts as missing when no server has a good copy.
 - **One connection failing is not the end:** when a connection to your last (or only) Usenet server keeps failing while the others work, it waits a little and tries again. The download only fails when every connection to the server is failing.
@@ -327,7 +348,7 @@ Tick **Start newer releases first** (under **Downloads at the same time**) and, 
 
 ### Resume after a restart
 
-Tick **Resume interrupted downloads after a restart** (Settings > Downloading > Download rules; on by default) and downloads that were running when Mediarium stopped carry on by themselves when it starts again. See [Activity: after a restart](./activity.md#after-a-restart) for what is and isn't resumed.
+Tick **Resume interrupted downloads after a restart** (**Settings > Downloading > Download rules**; on by default) and downloads that were running when Mediarium stopped carry on by themselves when it starts again. See [Activity: after a restart](./activity.md#after-a-restart) for what is and isn't resumed.
 
 ### Limits on the automatic searches
 
@@ -339,7 +360,7 @@ The automatic search and the RSS check only add to the line, so a big library ca
 
 ### Usenet retention
 
-Usenet providers only keep posts for a while (most between 1,000 and 5,000 days). **Leave out Usenet posts older than** takes the number of days your provider keeps them (it's on the provider's site). It is **off** (no limit) until you choose a number.
+Usenet providers only keep posts for a while, most of them between 1,000 and 5,000 days. This is called retention. **Leave out Usenet posts older than** takes the number of days your provider keeps posts. You find it on the provider's site. It is **off** (no limit) until you choose a number.
 
 - The automatic searches, the RSS check and the search after adding a title skip a Usenet post older than that, using the date the indexer says it was posted. Their note in the title's activity says how many were left out: `older than your Usenet retention of 1000 days`.
 - In the list of releases you get from **Choose release**, the post stays visible with a reason beside it, `Posted 1500 days ago, longer than your Usenet retention of 1000 days`. You can still grab it by hand, in case your provider keeps more than you set.
@@ -402,9 +423,9 @@ Things to know:
 
 ## Stalled torrents
 
-A torrent that gets no data at all for 2 hours counts as stalled: usually no one is sharing it any more. In a download client (qBittorrent and the like) or on a debrid service the wait is 6 hours. Mediarium stops it, puts the release on the blocklist and, when automation is on, looks for another release, the same as for a broken Usenet post. Activity shows the reason.
+A torrent that gets no data at all for 2 hours counts as stalled. Usually this means no one is sharing it any more. In a download client (qBittorrent and the like) or on a debrid service, the wait is 6 hours. Mediarium stops the torrent and puts the release on the blocklist. When automation is on, it also looks for another release, as it does for a broken Usenet post. Activity shows the reason.
 
-A magnet link first needs a peer to send the torrent's details (its file list). In the built-in client, a magnet whose details don't arrive within 10 minutes is treated the same way: dead, blocklisted, and the next release is tried. It no longer holds its place in the line for good.
+A magnet link first needs a peer to send the torrent's details (its file list). In the built-in client, a magnet whose details don't arrive within 10 minutes is treated the same way: it counts as dead, goes on the blocklist, and the next release is tried. It no longer holds its place in the line for good.
 
 **The reason says what was tried.** The message in Activity is not just "nobody answered". For example: "No metadata after 10 minutes: no peer sent the torrent's details (0 of 3 trackers answered, 1 peer found, 0 connected). The VPN was on and connected. Try the same torrent with the VPN off, to see if the VPN is the problem." It gives:
 
@@ -412,7 +433,7 @@ A magnet link first needs a peer to send the torrent's details (its file list). 
 - how the traffic left your computer: through the VPN (connected, or not answering), through your proxy, or with the VPN off;
 - a hint that fits. "Try the same torrent with the VPN off" is only given when a VPN really was on. A link with no trackers at all says so: with a VPN or proxy DHT is off, so there was no way to find peers, and another release is the answer. If the VPN itself wasn't answering, it points to the **Test** button on the VPN page ([VPN protection](./vpn.md#is-traffic-really-flowing)).
 
-With **Detailed logging** on (Settings > System > Logs and errors), the log also gets which trackers answered or failed (their host only), the peer counts and how far a magnet link got, one line a minute while it waits for its details and one every five minutes while it downloads.
+With **Detailed logging** on (**Settings > System > Logs and errors**), the log also gets which trackers answered or failed (their host only), the peer counts and how far a magnet link got, one line a minute while it waits for its details and one every five minutes while it downloads.
 
 Not every stop is the release's fault, and those never go on the blocklist: a disk that refuses the data (full, or not writable) stops the torrent at once with that reason, and when the VPN connection a torrent runs through is replaced or closed (another server chosen, or Disconnect pressed), the torrent is stopped with "the VPN connection changed". Press **Retry** to carry on through the current connection.
 

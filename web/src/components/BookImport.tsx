@@ -30,10 +30,13 @@ export default function BookImport({ format, folder, onDone }: { format: BookFor
   useEffect(() => {
     if (!busy) return
     const timer = setInterval(() => {
-      void api.bookImportStatus().then((s) => {
-        setSt(s)
-        if (s.phase !== 'running') onDone()
-      })
+      void api
+        .bookImportStatus()
+        .then((s) => {
+          setSt(s)
+          if (s.phase !== 'running') onDone()
+        })
+        .catch(() => undefined)
     }, 1500)
     return () => clearInterval(timer)
   }, [busy, onDone])

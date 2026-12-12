@@ -1,15 +1,15 @@
 # IRC announce
 
-Many torrent trackers, private and public, post every new release in an IRC channel a few seconds after it is uploaded. **IRC announce** lets Mediarium sit in that channel, read each announcement and download a release you want straight away. Without it, a new release is found at the next RSS check or search, which can be many minutes later. On a busy tracker, the first seconds are when a release has the most seeders.
+Many torrent trackers (sites that list torrents), private and public, post every new release in an IRC channel (a chat room) a few seconds after it is uploaded. **IRC announce** lets Mediarium sit in that channel, read each announcement and download a release you want straight away. Without it, a new release is found at the next RSS check (a regular look at an indexer's feed of new releases) or search, which can be many minutes later. On a busy tracker, the first seconds are when a release has the most seeders.
 
 You'll find it under **Settings > Finding releases > Indexers & Search**, in the **IRC announce** card below the indexer cards. **It's off until you add a connection and switch it on.** Nothing connects to IRC before that.
 
 ## What you need
 
 - An account on the tracker, and its page about IRC. Most trackers explain the network, the channel, the bot that posts and any invite step in their wiki or help pages.
-- A **nick** for Mediarium on that network. Many networks only let a registered nick in. You register it once, with an IRC program of your own, following the tracker's instructions.
-- Whatever key the tracker gives you for downloads (a passkey, an RSS key, an auth key). It goes into the form and is stored encrypted.
-- Torrents switched on (Settings > Downloading > Torrents), and a movie or show in your library that you want.
+- A **nick** (a chat user name) for Mediarium on that network. Many networks only let a registered nick in. You register it once, with an IRC program of your own, following the tracker's instructions.
+- The key the tracker gives you for downloads (a passkey, an RSS key or an auth key). You type it into the form, and it is stored encrypted.
+- Torrents switched on (**Settings > Downloading > Torrents**), and a movie or show in your library that you want.
 
 ## What it does with an announcement
 
@@ -17,7 +17,14 @@ An announcement is only ever **checked against your library**. Mediarium never a
 
 1. It reads the line with the template you chose (see below) and gets the release name, size and the other details.
 2. It looks for a **monitored** movie or show with that name in your library. If there's none, the announcement is skipped.
-3. It applies the same rules as the automatic searches and the RSS check: the title and year must match, the release must suit the quality profile (quality, size, language, rejected words), it must not be on the blocklist, the movie must be released, and the title must be **missing** or have a **better version** to gain. The size limits (**Settings > Finding releases > Quality > Size limits**) and the delay profile apply as well: a release outside the size table is skipped, and a release the delay profile holds back is skipped for now, with the time it is let through written in the log. When that time comes, Mediarium searches the title again by itself. A season pack is only taken when the whole season is missing. A release that would repeat what you already have, or one that is only a little different, is skipped.
+3. It applies the same rules as the automatic searches and the RSS check:
+   - The title and year must match.
+   - The release must suit the quality profile (quality, size, language, rejected words).
+   - It must not be on the blocklist.
+   - The movie must be released.
+   - The title must be **missing**, or the release must be a **better version** than what you have.
+
+   The size limits (**Settings > Finding releases > Quality > Size limits**) and the delay profile apply too. A release outside the size table is skipped. A release the delay profile holds back is skipped for now, and the log says when it will be let through. When that time comes, Mediarium searches for the title again by itself. A season pack is only taken when the whole season is missing. A release that repeats what you already have, or is only a little different, is skipped.
 4. If it passes, the release goes into the download line like any automatic download. It waits behind anything you started yourself, and the usual limits apply (at most 10 automatic downloads an hour, at most 10 waiting).
 
 The same release is never grabbed twice, even if two bots announce it or it is announced again. If the grab fails, that release is not retried.
@@ -39,22 +46,22 @@ Press **Add a connection** and pick the **announcement style** that looks like t
 |---|---|
 | **Name** | Anything you like. |
 | **IRC server** and **Port** | From the tracker's IRC page. 6697 with the secure connection is the usual. |
-| **Use a secure connection (TLS)** | Leave on. **Accept a certificate that can't be checked** is only for a server with a self-signed or expired certificate, and it lets someone in between read your password. |
+| **Use a secure connection (TLS)** | Leave on. It encrypts the traffic. **Accept a certificate that can't be checked** is only for a server with a self-signed or expired certificate. It lets someone in between read your password. |
 | **Nick** | The registered nick for the bot, for example `yourname_bot`. |
-| **Sign-in** | **NickServ** (a message to NickServ after connecting), **SASL** (signing in while connecting, the better choice when the network offers it) or **No sign-in**. Add the account name only if it isn't the nick. |
+| **Sign-in** | **NickServ** (a message to the network's NickServ service after connecting), **SASL** (signing in while connecting, the better choice when the network offers it) or **No sign-in**. Add the account name only if it isn't the nick. |
 | **Invite command** | Some trackers only let you into the channel after you message their bot with a key, for example `BotName announce YOURKEY`. Write the bot's nick, then the message. Separate several with commas. `/sleep 5` waits five seconds. The key in it is stored encrypted. |
 | **Channel to join** | For example `#announce`, one per line. If the channel has a password, add it after the name. |
 | **Bot that posts the announcements** | The nick of the bot. **Only lines from these nicks are read.** Anyone else in the channel is ignored. |
 | **The tracker's web address** | For example `https://tracker.example.org`. Your key is only ever sent to this address. |
-| **Only freeleech releases** | Skips anything the announcement doesn't mark as freeleech. |
+| **Only freeleech releases** | Skips anything the announcement doesn't mark as freeleech (a download that doesn't count against your ratio). |
 
 New connections are saved **off**. Switch one on from its card. The card then says **Connecting**, **Connected, joining the channel** and **Listening**, and tells you what went wrong if it can't. **Show the log** lists the last 50 announcements and what became of each: **Grabbed**, **Skipped** (with the reason in words), **Seen before**, **Not read** (the line didn't fit the template) or **Failed**. Mediarium waits longer before trying again after each failed attempt, and a wrong password or a ban is retried only every 15 minutes, because networks ban bots that keep knocking.
 
-The connection goes through your **proxy** if you set one up for indexers (Settings > Downloading > VPN and proxy). The built-in VPN is for torrent traffic and isn't used for IRC.
+The connection goes through your **proxy** if you set one up for indexers (**Settings > Downloading > VPN and proxy**). The built-in VPN is for torrent traffic and isn't used for IRC.
 
 ## Announcement styles
 
-The built-in styles are written for four common formats. Their patterns follow the way four trackers' announcements are described in the public, MIT-licensed indexer definitions of [autobrr](https://github.com/autobrr/autobrr), which people use for the same job: IPTorrents, TorrentLeech, HDBits and BroadcasTheNet. They are offered as plain styles so you can pick by the shape of the line, and the server, channel and bot names are left for you to fill in from your tracker's own pages. Mediarium doesn't include, recommend or endorse any tracker, and each tracker has its own rules about IRC bots. Read them.
+The built-in styles cover four common formats. Their patterns follow the way four trackers' announcements are described in the public, MIT-licensed indexer definitions of [autobrr](https://github.com/autobrr/autobrr), which people use for the same job: IPTorrents, TorrentLeech, HDBits and BroadcasTheNet. They are offered as plain styles, so you pick by the shape of the line. You fill in the server, channel and bot names from your tracker's own pages. Mediarium doesn't include, recommend or endorse any tracker, and each tracker has its own rules about IRC bots. Read them.
 
 | Style | The line looks like | Keys it needs |
 |---|---|---|
@@ -69,7 +76,7 @@ Your tracker's lines may differ a little from these. Use **Try it** (below) and 
 
 A template has **patterns**, a **download address** and a **size unit**.
 
-**Patterns** are regular expressions, one per line. Name the parts you want to read with `(?P<name>...)`:
+**Patterns** are regular expressions (text patterns that pick parts out of a line), one per line. Name the parts you want to read with `(?P<name>...)`:
 
 | Name | Meaning |
 |---|---|
@@ -101,11 +108,11 @@ Paste a line (or all the lines of one announcement, in order) into **Try it** an
 
 - **Only the bots you named are read.** Anyone else in the channel can type anything and it is ignored.
 - **Nothing from an announcement is ever sent back** to the IRC server or put into an address that carries a key. The announcement only supplies the release name, the numbers and the text shown in the log.
-- Colour codes, bold, other control characters and invisible text are stripped before a line is read. Lines are cut at a fixed length, and a bot that posts hundreds of lines a second is slowed down, so memory stays small.
+- Colour codes, bold, other control characters and invisible text are removed before a line is read. Lines are cut at a fixed length, and a bot that posts hundreds of lines a second is slowed down, so memory use stays small.
 - **Passwords, the invite command, channel passwords and keys are stored encrypted**, are never sent back to your browser (the page only says whether one is saved) and are never written to the log. If you change the IRC server or the tracker's address, you have to type them again, so a saved secret can't be redirected somewhere new.
 - **IRC servers must be on the internet.** Addresses on your own network or the machine itself are refused.
 - An announcement can only make Mediarium download something that is **already in your library, monitored and wanted**.
-- Turn on safe mode (`MEDIARIUM_PAUSE_AUTOMATION`) and no IRC connection starts.
+- If you turn on safe mode (`MEDIARIUM_PAUSE_AUTOMATION`), no IRC connection starts.
 
 ## Limits
 

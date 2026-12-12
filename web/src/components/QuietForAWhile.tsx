@@ -3,6 +3,7 @@ import { api, type QuietState } from '../api'
 import Icon from './Icon'
 import { useToast } from './Toast'
 import { locale, t, tx } from '../i18n'
+import { useLive } from '../useLive'
 
 // Minutes from now until 8:00 the next morning, in this browser's time.
 function untilMorning(): number {
@@ -21,9 +22,8 @@ export default function QuietForAWhile() {
   const load = useCallback(() => api.getQuiet().then(setState).catch(() => undefined), [])
   useEffect(() => {
     void load()
-    const timer = window.setInterval(() => void load(), 60000)
-    return () => window.clearInterval(timer)
   }, [load])
+  useLive(load, 60000)
 
   async function set(minutes: number) {
     setBusy(true)

@@ -15,8 +15,8 @@ Notifications tell you when something happens: a download started or finished, a
 
 | Method | What it needs |
 |---|---|
-| Email | The outgoing (SMTP) server of your email account, a login if it needs one, a "from" and a "to" address. Gmail and Outlook need an app password. The **From name** box sets the name emails show as coming from (Mediarium unless you change it). |
-| ntfy | A topic name, nothing else. Free push messages to your phone; use your own ntfy server if you have one. |
+| Email | The outgoing (SMTP, the standard mail-sending protocol) server of your email account, a login if it needs one, a "from" and a "to" address. Gmail and Outlook need an app password. The **From name** box sets the name emails show as coming from (Mediarium unless you change it). |
+| ntfy | A topic name, nothing else. Free push messages to your phone. Use your own ntfy server if you have one. |
 | Gotify | The address of your Gotify server and an application token. |
 | Pushover | Your user key and an application token from pushover.net. |
 | Slack | An incoming-webhook address from a Slack app. |
@@ -26,18 +26,18 @@ Notifications tell you when something happens: a download started or finished, a
 | Home Assistant | The address of Home Assistant and a long-lived access token (for a notify service), or a webhook ID (to start an automation). See [Home Assistant](#home-assistant). |
 | Apprise | The address of an Apprise API server, and either the service addresses to send to or the key of a configuration saved on that server. See [Apprise](#apprise). |
 | Push to this device | Notifications straight to the phone or computer you're using, from the browser itself. No app or account needed. See [Push to this device](#push-to-this-device). |
-| Webhook | Any address; Mediarium sends it a small JSON message, for your own automations. You can write your own JSON body with `{{event}}`, `{{title}}`, `{{message}}`, `{{at}}` and the release details listed [below](#what-a-message-looks-like). |
+| Webhook | Any web address. Mediarium sends it a small JSON message (structured text a program can read), for your own automations. You can write your own JSON body with `{{event}}`, `{{title}}`, `{{message}}`, `{{at}}` and the release details listed [below](#what-a-message-looks-like). |
 
 ### Matrix
 
-Mediarium posts into one room as an account you choose. A separate account for it is tidiest.
+Mediarium posts into one room as an account you choose. A separate account just for Mediarium is the tidiest choice.
 
 1. Make the account (or use your own) and join it to the room.
 2. **Access token:** in Element, Settings > Help & About > Advanced > Access Token. Anyone who has it can act as that account, so treat it like a password. Mediarium stores it encrypted and never shows it again.
 3. **Room ID:** in the room's settings, Advanced, copy the internal room ID. It starts with `!`, like `!abcdefg:example.org`. A room alias that starts with `#` does not work.
 4. **Homeserver address:** the server your account lives on, for example `https://matrix.org`.
 
-Messages are sent as normal text with the details in bold, so your phone makes a sound for them (a "notice" would stay silent with the usual settings). Mediarium does not do end-to-end encryption, so in an encrypted room its messages show up marked as not encrypted. A room without encryption is the simplest choice.
+Messages are sent as normal text with the details in bold, so your phone makes a sound for them (a Matrix "notice" would stay silent with the usual settings). Mediarium does not do end-to-end encryption. In an encrypted room its messages show up marked as not encrypted. A room without encryption is the simplest choice.
 
 ### Home Assistant
 
@@ -50,7 +50,7 @@ If both are filled in, the webhook is used. The webhook ID and the token are sto
 
 ### Apprise
 
-[Apprise](https://github.com/caronc/apprise-api) is a small server that can send a message to dozens of services (Teams, Signal, Mastodon, SMS gateways and many more). Mediarium talks to its API; Apprise does the rest.
+[Apprise](https://github.com/caronc/apprise-api) is a small server that can send a message to dozens of services (Teams, Signal, Mastodon, SMS gateways and many more). Mediarium talks to its API and Apprise does the rest.
 
 - **Apprise API address:** where your Apprise API server runs, for example `http://apprise:8000`. If it asks for a login, fill in the username and password too.
 - **Either** the **Service addresses**: one or more Apprise addresses such as `discord://webhook_id/token`, separated by commas. They contain tokens, so they are stored encrypted. Mediarium sends them with every message (Apprise's "stateless" mode). **Or** the **Configuration key** of a configuration you saved on the Apprise server; then the services come from there. Use one or the other, not both. Saved values can't be cleared by leaving a box empty, so to switch from addresses to a key (or back), remove the notification and add it again.
@@ -58,7 +58,7 @@ If both are filled in, the webhook is used. The webhook ID and the token are sto
 
 If Apprise cannot reach one of its services it answers with an error (424) and the test says so; the details are in the Apprise log.
 
-All three go through Mediarium's usual address check, like the other methods. They also have the **Send a test** log and the choice of events.
+Matrix, Home Assistant and Apprise go through Mediarium's usual address check, like the other methods. They also have the **Send a test** log and the choice of events.
 
 ### Webhook headers
 
@@ -88,7 +88,7 @@ The last line is the result: `Done: accepted by the server`, or the reason it fa
 
 ## What a message looks like
 
-Every message has a clear subject and the same details, made from one template, so an email, a Discord message and a phone push say the same thing:
+Every message has a subject and the same details, made from one template. An email, a Discord message and a phone push all say the same thing:
 
 | Event | Subject |
 |---|---|
@@ -148,7 +148,7 @@ Tick **TRaSH Guides sync applied** to hear when the update of your TRaSH custom 
 
 Push sends notifications to a phone or computer through its own browser, like a regular app does. Nothing is installed and no account is needed.
 
-1. Open Mediarium **on the device** that should get the notifications, at its secure address (https). Browsers only allow push on secure pages, or at `localhost` on the server itself. If you open Mediarium at `http://192.168.x.x:8264`, put it behind a reverse proxy with https first.
+1. Open Mediarium **on the device** that should get the notifications, at its secure address (https). Browsers only allow push on secure pages, or at `localhost` on the server itself. If you open Mediarium at `http://192.168.x.x:8264`, first put it behind a reverse proxy (a web server in front of Mediarium that adds https).
 2. **iPhone and iPad** (iOS 16.4 or later): tap Share > **Add to Home Screen**, then open Mediarium from the new icon. Push only works from there, not in Safari itself.
 3. Go to Settings > Media servers and apps > Notifications, choose **Push to this device**, press **Allow notifications on this device** and allow it when the browser asks. The name is filled in with the kind of device, such as "iPhone"; change it if you like.
 4. Pick when it should tell you, press **Send a test**, then **Add**.
@@ -171,7 +171,7 @@ It is off until you choose a day. On the Notifications page, under **Weekly summ
 
 ## Connection watch
 
-Every half hour Mediarium checks that your Usenet provider and indexers still accept your login. Usenet providers are logged into every time. Indexers are asked far less often, because many free ones allow only a few requests a day: an indexer is skipped when a search or feed read has worked since the last check, is asked at most once every 6 hours, and is asked with the small capabilities question that indexers answer, not with a search. An indexer that has used up its daily limit isn't asked at all ([Daily limits](./indexers.md#daily-limits)). The **Test** button on an indexer in Settings still does a real search, and **Check now** asks every indexer straight away. If one stops working it notifies you once, and again when it recovers; turn on **Something is wrong** on a notification to get these. **Check now** runs it straight away. The box **Check every … minutes** changes how often (5 or more; 0 turns the checks off), and you press **Save**. Scripts use `monitorIntervalMinutes` in `PUT /api/settings`, stored as `monitor.interval_minutes`.
+Every half hour Mediarium checks that your Usenet provider and indexers still accept your login. It logs in to Usenet providers every time. It asks indexers far less often, because many free ones allow only a few requests a day. An indexer is skipped when a search or feed read has worked since the last check, and is asked at most once every 6 hours. The check is the small "capabilities" question that indexers answer, not a search. An indexer that has used up its daily limit isn't asked at all ([Daily limits](./indexers.md#daily-limits)). The **Test** button on an indexer in Settings still does a real search. **Check now** runs the check straight away and asks every indexer. If one stops working it notifies you once, and again when it recovers. Turn on **Something is wrong** on a notification to get these. The box **Check every … minutes** changes how often (5 or more; 0 turns the checks off), and you press **Save**. Scripts use `monitorIntervalMinutes` in `PUT /api/settings`, stored as `monitor.interval_minutes`.
 
 ## Errors
 

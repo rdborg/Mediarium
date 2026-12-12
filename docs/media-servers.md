@@ -1,13 +1,13 @@
 # Media servers (Plex, Jellyfin, Emby, Silo, Audiobookshelf, Kavita, any other by webhook)
 
-Mediarium downloads and organises your movies and shows; you watch them in Plex, Jellyfin, Emby or Silo. Connecting your media server lets the two work together:
+Mediarium downloads and organises your movies and shows. You watch them in Plex, Jellyfin, Emby or Silo. When you connect your media server, the two work together:
 
 - **New downloads show up straight away.** After each import, Mediarium asks the media server to scan the folder the new file went into, so you don't wait for its next scheduled scan.
 - **Refresh now.** A button that asks the server to scan all of its libraries.
-- **Watch in Plex / Jellyfin / Emby / Silo.** A title's page links straight to the same title on your media server (found by its TMDB id). It is the filled main button at the start of the title's button row, and opens the server in a new tab.
-- **Open Plex / Jellyfin / Emby.** The play button (at the bottom of the sidebar, or in the header on a phone) opens one menu with everything that plays: the **Ebook reader** and **Audiobook player** (Mediarium Books, in its own window), the **Music player** (it takes you to your music library, and shows what is playing), and your media servers; pick a server to open its own web app in a new tab. Only what you have switched on is listed. Each server has its own logo (Plex, Jellyfin, Emby, Audiobookshelf; Kavita, Silo and webhooks have a simple one of ours).
+- **Watch in Plex / Jellyfin / Emby / Silo.** A title's page links to the same title on your media server (found by its TMDB id). It is the filled main button at the start of the title's button row, and it opens the server in a new tab.
+- **Open Plex / Jellyfin / Emby.** The play button (at the bottom of the sidebar, or in the header on a phone) opens one menu with everything that plays. It lists the **Ebook reader** and **Audiobook player** (Mediarium Books, in its own window), the **Music player** (it takes you to your music library and shows what is playing), and your media servers. Pick a server to open its own web app in a new tab. Only what you have switched on is listed. Each server has its own logo (Plex, Jellyfin, Emby, Audiobookshelf). Kavita, Silo and webhooks have a simple one of ours.
 
-Mediarium doesn't convert video, and its only player is the simple in-browser one on a title's Files card. Your media server is still the place to watch.
+Mediarium doesn't convert video. Its only player is the simple in-browser one on a title's Files card. Your media server is still the place to watch.
 
 ## The page
 
@@ -19,30 +19,30 @@ Mediarium doesn't convert video, and its only player is the simple in-browser on
 
 ## Find my media servers
 
-**Find my media servers** is the first choice when you add a server. It looks for Plex, Jellyfin and Emby on your network, so you don't have to know addresses and ports. It takes about ten seconds and does two things at once. The search runs on the machine where Mediarium runs, not in your browser, so your browser doesn't ask for permission to reach the local network.
+**Find my media servers** is the first choice when you add a server. It looks for Plex, Jellyfin and Emby on your network, so you don't need to know addresses and ports. It takes about ten seconds and does two things at once. The search runs on the machine where Mediarium runs, not in your browser, so your browser doesn't ask for permission to reach the local network.
 
-- It **asks the network**: Jellyfin and Emby answer a broadcast on UDP port 7359, and Plex answers its "GDM" discovery on UDP port 32414.
+- It **asks the network**. Jellyfin and Emby answer a broadcast (a message sent to every device on the network) on UDP port 7359. Plex answers its "GDM" discovery on UDP port 32414.
 - It **checks the usual ports** (32400 for Plex, 8096 for Jellyfin and Emby) on every address of a few networks, and asks whatever answers who it is. This needs no sign-in.
 
-When you don't type a network, Mediarium also tries the machine's default gateway and the names `host.docker.internal`, `host.containers.internal`, `jellyfin`, `plex` and `emby`. In Docker that reaches the computer Docker runs on (where a published Plex or Jellyfin port answers) and servers on the same Docker network.
+When you don't type a network, Mediarium also tries the machine's default gateway and the names `host.docker.internal`, `host.containers.internal`, `jellyfin`, `plex` and `emby`. In Docker, this reaches the computer Docker runs on (where a published Plex or Jellyfin port answers) and servers on the same Docker network.
 
-The networks checked are the ones Mediarium itself is on (Docker's own networks last, so they don't crowd out your home network), plus the most common home networks (`192.168.0.x`, `192.168.1.x`, `10.0.0.x`, `10.0.1.x`, `172.16.0.x`). You can type your own instead, for example `192.168.50.0/24` or a single address like `192.168.50.10`: up to 8 networks, each at most 256 addresses (`/24`). Only private networks are ever checked (`10.x.x.x`, `172.16.x.x` to `172.31.x.x`, `192.168.x.x`, and `100.64.x.x` to `100.127.x.x`, which Tailscale uses); anything else is refused, so the search can never be pointed at the internet.
+The networks checked are the ones Mediarium itself is on (Docker's own networks last, so they don't crowd out your home network), plus the most common home networks (`192.168.0.x`, `192.168.1.x`, `10.0.0.x`, `10.0.1.x`, `172.16.0.x`). You can type your own instead, for example `192.168.50.0/24` or a single address like `192.168.50.10`. You can enter up to 8 networks, each with at most 256 addresses (`/24`). Only private networks are ever checked (`10.x.x.x`, `172.16.x.x` to `172.31.x.x`, `192.168.x.x`, and `100.64.x.x` to `100.127.x.x`, which Tailscale uses). Anything else is refused, so the search can never be pointed at the internet.
 
-Each server found shows its type, name, address and version, and whether it is **already added**. Press **Connect** on one to sign in to it (see below); the address is filled in for you.
+Each server found shows its type, name, address and version, and whether it is **already added**. Press **Connect** on one to sign in to it (see below). The address is filled in for you.
 
 ### Why the broadcast may find nothing in Docker
 
-Broadcasts only reach devices on the same network. With Docker's default **bridge** network, Mediarium sits on a small private network inside your computer, and broadcasts from it don't reach your home network. The port check still works, as long as you search the right network: if your home network is `192.168.50.x`, type `192.168.50.0/24` and search again. The Docker network itself (usually `172.17.0.x`) is always included, which finds a media server running directly on the same computer (at `172.17.0.1`).
+Broadcasts only reach devices on the same network. With Docker's default **bridge** network, Mediarium sits on a small private network inside your computer, and its broadcasts don't reach your home network. The port check still works, as long as you search the right network. If your home network is `192.168.50.x`, type `192.168.50.0/24` and search again. The Docker network itself (usually `172.17.0.x`) is always included. That finds a media server running directly on the same computer (at `172.17.0.1`).
 
 What works where:
 
 | Where Mediarium runs | Broadcast | Port check |
 | --- | --- | --- |
-| Directly on the machine (Windows, macOS, Linux) | Yes | Yes |
+| Directly on a Linux machine | Yes | Yes |
 | Docker with `network_mode: host` (Linux), or a macvlan network | Yes | Yes |
 | Docker's default bridge network | Only servers in containers on the same Docker network | Yes for the Docker network, the computer Docker runs on and any home network you type. Not for a home network you don't type (only the common ones are tried) |
 
-If nothing is found, the page says so and why. In Docker's default network it suggests typing your home network, adding the server by its address, or using host networking. There is an **Add one by its address** button that takes you to the forms. Details in [Adding a server](#adding-a-server).
+If nothing is found, the page says so and why. On Docker's default network it suggests typing your home network, adding the server by its address, or using host networking (the container shares the computer's network). The **Add one by its address** button takes you to the forms. Details in [Adding a server](#adding-a-server).
 
 ## Sign in with Plex
 
@@ -52,7 +52,7 @@ The easiest way to add Plex, and the one other Plex apps use:
 2. Sign in to your Plex account there (if you aren't already) and approve **Mediarium**.
 3. Back in Mediarium, your Plex servers are listed: the ones you own, and ones shared with you. Press **Add** on the one that holds your library.
 
-Mediarium tries the server's local addresses first and uses the first one that answers; if the address you picked doesn't answer, it tries the others. It saves that server's own access token (encrypted), not your Plex account's. Your account token is kept in memory only while you choose, is never saved, and is forgotten after 30 minutes. The sign-in expires after 30 minutes too, so just start again.
+Mediarium tries the server's local addresses first and uses the first one that answers. If the address you picked doesn't answer, it tries the others. It saves that server's own access token (encrypted), not your Plex account's. Your account token is kept in memory only while you choose, is never saved, and is forgotten after 30 minutes. The sign-in expires after 30 minutes too. If it does, start again.
 
 Mediarium needs to reach `plex.tv` for this. Adding a server shared with you works, but Plex only lets the owner's token rescan libraries, so **Refresh after every download** won't work on a shared server.
 
@@ -64,15 +64,15 @@ Quick Connect lets you sign Mediarium in to Jellyfin without typing a password i
 2. In a Jellyfin app or web page where you are signed in as an administrator, open your user menu, then **Quick Connect**, and enter the code.
 3. Mediarium notices within a few seconds and adds the server.
 
-The code is valid for 10 minutes. Quick Connect has to be switched on in Jellyfin: **Dashboard, General, Quick Connect**. If it is off, Mediarium says so; switch it on, or use a username and password instead. Quick Connect is a Jellyfin feature; Emby doesn't have it.
+The code is valid for 10 minutes. Quick Connect has to be switched on in Jellyfin: **Dashboard, General, Quick Connect**. If it is off, Mediarium says so. Switch it on, or use a username and password instead. Quick Connect is a Jellyfin feature. Emby doesn't have it.
 
 ## Username and password (Jellyfin and Emby)
 
 Enter the server's address and your Jellyfin or Emby username and password, then choose **Sign in to Jellyfin** (or **Sign in to Emby**). Mediarium signs in once, gets an access token from the server and saves that (encrypted). The password is sent only to your media server, and is never saved or written to the log.
 
-Use an **administrator** account: Mediarium needs one to ask the server to rescan its libraries, and says so if the account isn't one. "Wrong username or password" means just that; "Could not reach ..." means the address or port is wrong or the server is off.
+Use an **administrator** account. Mediarium needs one to ask the server to rescan its libraries, and says so if the account isn't one. "Wrong username or password" means just that. "Could not reach ..." means the address or port is wrong, or the server is off.
 
-Signing in again to a server that is already added (by any of these methods) updates its address and token instead of adding it twice, which is also how to fix a token that stopped working.
+If you sign in again to a server that is already added (by any of these methods), Mediarium updates its address and token instead of adding it twice. This is also how you fix a token that stopped working.
 
 ## Adding a server
 
@@ -123,14 +123,14 @@ Press **Test** (it lists Silo's libraries), then **Add**. What you get:
 - **New downloads show up straight away.** After each import Mediarium asks Silo to scan just the new folder. A folder outside all of Silo's libraries gets a scan of every library instead, as with Jellyfin; add a folder mapping so that doesn't happen. A book is only sent when one of Silo's libraries holds its folder.
 - **Watch in Silo** on movie and show pages. Silo files a movie under its TMDB id and a show under its TheTVDB id (or TMDB id, or IMDb id, when it has no TheTVDB one), so Mediarium looks it up by the same ids.
 - **Refresh now** scans all of Silo's libraries.
-- **Old and new Silo builds.** Current Silo builds moved their API from `/api/v1` to `/api/v2` and answer the old one with 410 Gone. Mediarium tries the new API first and falls back to the old one for older builds, and remembers which one your server answers on until Mediarium restarts. Test, the scans and **Refresh now** work on both. **Watch in Silo** still uses the old lookup (the new one needs a profile and its title ids are not documented), so on a current build the button is simply not shown until that is sorted out.
+- **Old and new Silo builds.** Current Silo builds moved their API from `/api/v1` to `/api/v2` and answer the old one with 410 Gone. Mediarium tries the new API first and falls back to the old one for older builds. It remembers which one your server answers on until Mediarium restarts. Test, the scans and **Refresh now** work on both. **Watch in Silo** still uses the old lookup (the new one needs a profile and its title ids are not documented). On a current build the button is not shown for now.
 - Tags as collections and **What's been watched** aren't available for Silo.
 
-Silo also watches its folders for changes by itself (real-time monitoring), so new files usually appear even without Mediarium telling it. Connecting it adds the links and a scan you can count on when monitoring is off or your folders are on a network share.
+Silo also watches its folders for changes by itself (real-time monitoring), so new files usually appear even without Mediarium telling it. Connecting it adds the links, and a scan you can count on when monitoring is off or your folders are on a network share.
 
 ## Audiobookshelf and Kavita (books)
 
-While ebooks or audiobooks are switched on, the list of servers also offers **Audiobookshelf** (for listening to audiobooks, with phone apps) and **Kavita** (for reading ebooks and comics in the browser). Both are free and run in their own container next to Mediarium. Mediarium doesn't play or show books itself: these apps do that, and Mediarium keeps them filled.
+While ebooks or audiobooks are switched on, the list of servers also offers **Audiobookshelf** (for listening to audiobooks, with phone apps) and **Kavita** (for reading ebooks and comics in the browser). Both are free and run in their own container next to Mediarium. Mediarium doesn't play or show books itself. These apps do that, and Mediarium keeps them filled.
 
 To connect one, pick it, type its address and paste a key:
 
@@ -150,7 +150,7 @@ Plex, Jellyfin and Emby are told about a new book only when one of their librari
 
 ## Any other server: Webhook
 
-For a media server or tool Mediarium has no support of its own for, pick **Webhook**. After each download Mediarium sends its address a small JSON message naming the folders that changed. It's batched and path-mapped like the scans of Plex, Jellyfin and Emby, so a season pack sends one message, not one per episode.
+For a media server or tool that Mediarium has no support for, pick **Webhook**. A webhook is a web address that Mediarium calls when something happens. After each download Mediarium sends that address a small JSON message naming the folders that changed. Messages are batched and path-mapped like the scans of Plex, Jellyfin and Emby, so a season pack sends one message, not one per episode.
 
 ```json
 {
@@ -171,7 +171,7 @@ Any answer from 200 to 299 counts as success; 401, 403 and 404 get their own mes
 
 ## Path mapping
 
-Mediarium tells the media server *which folder* changed, using the folder's name as Mediarium sees it. If your media server sees the same files under a different name, it won't recognise the folder. Path mapping (called **Folder mapping** in the app) translates the name.
+Mediarium tells the media server *which folder* changed, using the folder's path as Mediarium sees it. If your media server sees the same files under a different path, it won't recognise the folder. Path mapping (called **Folder mapping** in the app) translates the path.
 
 Example: in Docker, Mediarium has your movies at `/movies`, but Plex has the same drive at `/data/movies`. Add one mapping:
 
@@ -196,7 +196,7 @@ If Plex can't match the folder to any library, Mediarium scans all of Plex's mov
 
 ## Pause downloads while someone is watching
 
-If your internet is slow, a download can make the picture stutter. On the media servers page (once you have a Plex, Jellyfin or Emby server) the **While someone is watching** switch pauses downloads whenever someone is watching, and lets them carry on afterwards.
+If your internet is slow, a download can make the picture stutter. Once you have a Plex, Jellyfin or Emby server, the media servers page has a **While someone is watching** switch. It pauses downloads whenever someone is watching and lets them carry on afterwards.
 
 - Every half minute Mediarium asks each Plex, Jellyfin and Emby server whether anyone is watching. A paused stream counts as watching. Silo, Audiobookshelf, Kavita and webhook servers aren't asked.
 - While someone is watching, running downloads and downloads waiting in line are paused. Downloads that are only being unpacked and imported are left to finish: they use no internet.
@@ -207,7 +207,7 @@ If your internet is slow, a download can make the picture stutter. On the media 
 
 ## NFO and artwork files
 
-Kodi, Jellyfin and Emby read small files that sit next to your videos: an **NFO file** with the title, plot, cast and the ids of the title on TMDB, IMDb and TheTVDB, and pictures for the poster and the background. Mediarium can write them. It is **off by default**, and you choose it separately for movies and for TV shows under **Settings > Library and files > Folders > NFO and artwork files**: one switch for the NFO files and one for the artwork, for each kind. Nothing changes for an install until you switch something on.
+Kodi, Jellyfin and Emby read small files that sit next to your videos. An **NFO file** holds the title, plot, cast and the ids of the title on TMDB, IMDb and TheTVDB. Other files are pictures for the poster and the background. Mediarium can write them. It is **off by default**, and you choose it separately for movies and for TV shows under **Settings > Library and files > Folders > NFO and artwork files**: one switch for the NFO files and one for the artwork, for each kind. Nothing changes for an install until you switch something on.
 
 What is written:
 

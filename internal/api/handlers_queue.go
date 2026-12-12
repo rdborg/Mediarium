@@ -15,7 +15,6 @@ import (
 	"github.com/rdborg/mediarium/internal/books"
 	"github.com/rdborg/mediarium/internal/indexers"
 	"github.com/rdborg/mediarium/internal/origin"
-	"github.com/rdborg/mediarium/internal/parser"
 	"github.com/rdborg/mediarium/internal/plainerror"
 	"github.com/rdborg/mediarium/internal/quality"
 	"github.com/rdborg/mediarium/internal/queue"
@@ -243,7 +242,7 @@ func (s *Server) handleListQueue(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if it.AlbumID == 0 && it.BookID == 0 && it.OtherID == 0 {
-			rel := parser.Parse(it.ReleaseTitle)
+			rel := parseRelease(it.ReleaseTitle)
 			p.Resolution, p.Source, p.Codec = rel.Resolution, rel.Source, rel.Codec
 			p.Language = quality.FitLanguage(rel, preferred).Label
 		}
@@ -558,9 +557,9 @@ func (s *Server) blocklistQueueItem(item queue.Item, itemOnly bool) error {
 	s.dropBlocklistedItem(item)
 	switch {
 	case item.MovieID > 0:
-		go s.searchMovieInBackground(item.MovieID)
+		s.background(func() { s.searchMovieInBackground(item.MovieID) })
 	case item.SeriesID > 0:
-		go s.searchSeriesInBackground(item.SeriesID)
+		s.background(func() { s.searchSeriesInBackground(item.SeriesID) })
 	case item.AlbumID > 0:
 		s.background(func() { s.retryAlbum(item.AlbumID) })
 	case item.BookID > 0:

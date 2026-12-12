@@ -3,6 +3,7 @@ import { api, type OtherItem } from '../api'
 import { formatBytes } from '../format'
 import { t } from '../i18n'
 import { looseIncludes } from '../looseText'
+import { useLive } from '../useLive'
 import { useConfirm } from './ConfirmProvider'
 import { describeState } from './state'
 import Icon from './Icon'
@@ -34,11 +35,7 @@ export default function OtherLibrary({ switcher, admin }: { switcher: ReactNode;
   }, [load])
   // While a download is running the list keeps itself fresh.
   const busy = !!items?.some((i) => i.active)
-  useEffect(() => {
-    if (!busy) return
-    const timer = window.setInterval(load, 4000)
-    return () => window.clearInterval(timer)
-  }, [busy, load])
+  useLive(load, 4000, busy)
 
   const shown = useMemo(() => (items ?? []).filter((i) => looseIncludes(i.name, text)), [items, text])
 

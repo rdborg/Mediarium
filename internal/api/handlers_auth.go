@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"log"
@@ -183,6 +184,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	// Typed names have their own prefix, so a name like "code:1" cannot land on
 	// the key that guards another account's code step.
 	userKey = nameGuessKey(typedName)
+	logName := s.loggableName(typedName)
 	if !byUser.Reserve(userKey) {
 		writeError(w, http.StatusTooManyRequests, "Too many sign-in attempts. Wait a few minutes and try again.")
 		return
@@ -213,7 +215,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 				// password". A name with a password here gets the same answer, and the try
 				// counts, so the sign-in form can't be used to find out which names exist.
 				ipHeld, userHeld = false, false // the tries stay counted
-				slog.Warn("auth: failed sign-in, password sign-in is off", "user", typedName, "ip", ip)
+				slog.Warn("auth: failed sign-in, password sign-in is off", "user", logName, "ip", ip)
 				waitOutFailure(r.Context(), started)
 				writeError(w, http.StatusUnauthorized, "Wrong username or password.")
 				return
@@ -226,22 +228,22 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, auth.ErrInvalidCredentials), errors.Is(err, ldapauth.ErrInvalidCredentials), errors.Is(err, ldapauth.ErrAmbiguous):
 		ipHeld, userHeld = false, false // the tries stay counted
-		slog.Warn("auth: failed sign-in", "user", typedName, "ip", ip, "method", method)
+		slog.Warn("auth: failed sign-in", "user", logName, "ip", ip, "method", method)
 		if dirOn {
 			waitOutFailure(r.Context(), started)
 		}
 		writeError(w, http.StatusUnauthorized, "Wrong username or password.")
 		return
 	case errors.Is(err, auth.ErrAccountDisabled):
-		slog.Warn("auth: sign-in refused, the account is turned off", "user", typedName, "ip", ip)
+		slog.Warn("auth: sign-in refused, the account is turned off", "user", logName, "ip", ip)
 		writeError(w, http.StatusForbidden, disabledMessage)
 		return
 	case errors.Is(err, errNoAccountHere):
-		slog.Warn("auth: directory sign-in refused, no account here and none is made automatically", "user", typedName, "ip", ip)
+		slog.Warn("auth: directory sign-in refused, no account here and none is made automatically", "user", logName, "ip", ip)
 		writeError(w, http.StatusForbidden, "That worked, but there is no account for you here yet. Ask an administrator to add one.")
 		return
 	case errors.Is(err, auth.ErrUsernameTaken):
-		slog.Warn("auth: directory sign-in refused, the user name is taken by another account", "user", typedName, "ip", ip)
+		slog.Warn("auth: directory sign-in refused, the user name is taken by another account", "user", logName, "ip", ip)
 		writeError(w, http.StatusConflict, "An account with your username already exists here and isn't linked to the directory. Ask an administrator.")
 		return
 	case errors.Is(err, ldapauth.ErrUnavailable):
@@ -260,7 +262,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	st, err := s.Auth.TwoStepOf(user.ID)
 	if err != nil {
 		// Not knowing whether a second step is due is no reason to skip it.
-		slog.Error("auth: sign-in refused, could not read the two-step state", "user", typedName, "err", err)
+		slog.Error("auth: sign-in refused, could not read the two-step state", "user", logName, "err", err)
 		writeError(w, http.StatusInternalServerError, "Couldn't sign you in. Try again.")
 		return
 	}
@@ -572,4 +574,19 @@ func (s *Server) handleRevokeAPIKey(w http.ResponseWriter, r *http.Request) {
 	}
 	s.auditAccount(r, fmt.Sprintf("An API key (number %d) of account %q was revoked", id, user.Username))
 	writeJSON(w, http.StatusOK, nil)
+}
+
+// loggableName is what the log may say about a typed sign-in name. A name that
+// belongs to an account is safe to write down. Anything else might be a
+// password typed into the wrong box, so only its length and a short
+// fingerprint are kept: enough to tell repeated tries apart.
+func (s *Server) loggableName(typed string) string {
+	if typed == "" {
+		return "(empty)"
+	}
+	if _, err := s.Auth.UserByName(typed); err == nil {
+		return typed
+	}
+	sum := sha256.Sum256([]byte(typed))
+	return fmt.Sprintf("unknown(len=%d,id=%x)", len(typed), sum[:3])
 }

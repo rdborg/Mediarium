@@ -8,6 +8,35 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+## [4.1.5] - 2026-12-12
+
+### Added
+- **Backups now include your custom indexer definitions and the album covers you uploaded.** They go into the backup zip and are put back by a restore (up to 200 MB; the folders they replace are kept in the `before-restore` folder). Backups made earlier restore as before and leave those folders alone. The `scripts` folder is still not part of a backup, on purpose: copy it by hand.
+
+### Changed
+- **Books in the add panel open their page.** The cover and title of a search result now link to the book's page, so you can read about a book before adding it. (Idea from LunchboxLingo, website form.)
+- **Plainer documentation.** Rewrote the documentation in plainer English.
+- **A little faster to open.** The two main fonts now start loading with the page instead of after the styles, and the server lets the browser keep them for a week. Pages that refresh themselves while something runs (import lists, other items, the quiet-for-a-while card) now stop while the tab is in the background.
+- **Activity page and Downloads list answer faster on a big install.** The Activity page (and its search box) no longer reads through every per-title history line to find the lines it shows: with 100,000 lines of history it went from about 95 ms to 1 ms, and a search from several seconds to a couple of milliseconds. The Downloads list now remembers what it read from each release name, so the page that refreshes every few seconds costs a sixth of what it did (about 50 ms down to 9 ms for 400 downloads).
+
+### Fixed
+- **"Coming up" on the dashboard is in date order.** Episodes whose air time moves them to another day on your clock could sit out of order in the list. The list is now sorted by the day shown. (Reported through the website form.)
+- **The image picks up the zlib 1.4 security fix.** The final image now runs `apk upgrade`, so Alpine fixes that are newer than the base image tag are included (CVE-2026-4738). Thanks to the person who reported it privately through GitHub.
+- **A code-scanning warning in the notification settings** (a size calculation CodeQL flagged) is gone.
+- **The notification settings are translated.**
+- **The "passkeys aren't switched on" note on the Security page is translated.** It showed in English in every other language.
+- **Discover no longer shows empty Movies and TV shows headings before a TMDB key is added.** The note about adding the key is all that shows.
+- **Removing a book with its files no longer leaves a download running.** A running download of the book is now cancelled first (as for movies, shows and albums), and the book's files are only deleted after both formats have passed the safety check, so a refusal can no longer come after the ebook is already gone. The same order now applies to an Other item.
+- **Removing an artist with its files also takes an album that finished importing at that moment.** The album folders are looked up again after the downloads are cancelled.
+- **An album on several discs, numbered straight through (CD2 starting at 13), is matched on import** even when the file names differ from the track titles.
+- **A Prowlarr indexer that could not be removed is tried again at the next sync,** instead of being forgotten and left behind. Unlinking Prowlarr now waits for a sync in progress.
+- **Movies carry `movieFileId`,** as Radarr's own list does.
+- **Book and Other downloads now send the "Added" notification.** Movies, shows and albums already told your notification targets when a release was sent to download. Books, audiobooks and Other items never did, so a target set to "Added" stayed silent for them.
+- **A show or film called "Sample" is no longer skipped on import.** A file with the word "sample" in its name was always taken for a release sample. Now it is only skipped when it is small (or sits in a Sample folder).
+- **Wrong sign-in tries no longer write what was typed into the log.** If the name typed does not belong to an account (a password typed into the name box, say), the log keeps only its length and a short fingerprint.
+- **Book series addresses with ".." are refused.**
+- **Removing a title no longer half-works.** When removing a movie or show together with its files was refused (its files sit outside your library folder), its second copies had already been removed by then. The check now comes first, so a refused removal leaves everything as it was. The same goes for a second copy whose own file is refused: the other copies stay too.
+
 ## [4.1.4] - 2026-12-06
 
 ### Added

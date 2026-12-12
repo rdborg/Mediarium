@@ -2,7 +2,7 @@
 
 **Settings > System > Logs and errors** lists the things that went wrong, in plain words, with what to try. Only administrators can open it.
 
-It's not a copy of the log file. Normal activity (a movie was added, a download finished) is in [Activity](activity.md). This page keeps only real problems, such as a download that failed, a Usenet provider that refused the login, an indexer that said "too many requests" or a disk that's full.
+It is not a copy of the log file. Normal activity (a movie was added, a download finished) is in [Activity](activity.md). This page keeps only real problems. Examples are a download that failed, a Usenet provider that refused the login, an indexer that said "too many requests" and a disk that is full.
 
 ## What is recorded
 
@@ -19,9 +19,9 @@ It's not a copy of the log file. Normal activity (a movie was added, a download 
 | Notifications | a message could not be delivered |
 | Updates and system | a check for updates or an update failed, Mediarium restarted itself |
 
-If the database is busy with a long write when a problem happens, the problem waits and is saved a few seconds later (it tries up to five times), so a busy moment does not lose it.
+If the database is busy with a long write when a problem happens, the problem waits and is saved a few seconds later. It tries up to five times, so a busy moment does not lose it.
 
-Every kind has a fixed name (a code, such as `usenet.too_many_connections`). The names, what each one means and what to try are in the [list of problem codes](reference/problem-codes.md).
+Every kind of problem has a fixed code, such as `usenet.too_many_connections`. The [list of problem codes](reference/problem-codes.md) says what each one means and what to try.
 
 ## The page
 
@@ -31,11 +31,11 @@ Every kind has a fixed name (a code, such as `usenet.too_many_connections`). The
 
 - **Cards** at the top count errors and warnings today (since midnight) and in the last 7 days. An error is something that failed and didn't fix itself. A warning is something that went wrong but Mediarium worked around, or that may pass by itself.
 - **Filters** narrow the list by level, by part of the app, by time (a preset or your own dates), by words (**Search the log** looks in the message, the technical detail and the name of the movie or show) and to **Only unread**. **Clear filters** puts them back.
-- **Each problem** is a card with the level, the part of the app, a plain title, when it last happened, how many times, the movie or show it was about and the download (links). A red **New** tag stays until you mark it as read. On a wide screen the cards sit three across, on a medium one two across, and on a phone one under the other.
-- **Open a card** (the arrow at its top right) to see **What happened**, **What to try** (with a button to the settings page where it can be fixed) and **Technical detail** (with a **Copy** button). Activity and the title pages use plain words. The exact error text is here. A problem the page has no help for yet shows its own message and the detail.
-- **Mark as read** on a card clears its **New** tag. **Mark all as read** at the top clears every unread problem that matches the filters you set (all of them when no filter is on), not only the ones on screen. It asks first and says how many it will mark.
+- **Each problem** is a card with the level, the part of the app, a plain title, when it last happened, how many times, the movie or show it was about and the download (links). A red **New** tag stays until you mark it as read. On a wide screen the cards sit three across. On a medium screen they sit two across. On a phone they sit one under the other.
+- **Open a card** (the arrow at its top right) to see **What happened**, **What to try** (with a button to the settings page where it can be fixed) and **Technical detail** (with a **Copy** button). Activity and the title pages use plain words. The exact error text is here. If the page has no help for a problem yet, it shows the problem's own message and the detail.
+- **Mark as read** on a card clears its **New** tag. **Mark all as read** at the top clears every unread problem that matches your filters, not only the ones on screen. With no filter on, it clears all of them. It asks first and says how many it will mark.
 - The page loads 30 problems at a time and says how many there are in all ("Showing 30 of 412"). **Show 30 more** adds the next 30. The cards at the top always count everything, and marking a problem as read doesn't move the list.
-- The page stays up to date while it's open.
+- The page updates by itself while it is open.
 
 The same problem happening again within 10 minutes is counted on the same row ("14 times, last 2 minutes ago") instead of adding a new one. When it is about a movie, show or album, the same problem for that title is also counted on one row for 24 hours, even when a different download caused it. A different indexer, server or title gets its own row.
 
@@ -47,19 +47,24 @@ The same problem happening again within 10 minutes is counted on the same row ("
 ## Copy for support and the log file
 
 - **Copy for support** copies the report you attach to a support request: version, database, setup warnings, the latest problems from this page and the last 500 lines of the log.
-- **Download log file** saves the problems as a plain text file. It holds every problem that matches your filters, not only the ones loaded on the page, so to save everything, clear the filters first.
+- **Download log file** saves the problems as a plain text file. It holds every problem that matches your filters, not only the ones loaded on the page. To save everything, clear the filters first.
 
-Passwords, API keys and tokens are taken out before anything is stored, so what you copy or download is safe to send. To send it straight from Mediarium, use the bug button at the bottom of the sidebar ([Report a problem or share an idea](report-a-problem.md)).
+Mediarium takes passwords, API keys and tokens out before it stores anything, so what you copy or download is safe to send. To send it straight from Mediarium, use the bug button at the bottom of the sidebar ([Report a problem or share an idea](report-a-problem.md)).
 
 ## Messages about errors
 
-Switch on **Tell me when an error happens** at the bottom of the page to get a message too. It goes to the places you set up under [Notifications](notifications.md) that have **Something is wrong** ticked. Only errors are sent, not warnings. A problem that repeats is sent once (again after 10 quiet minutes), and an indexer or Usenet server the connection check already told you about isn't sent a second time. The setting is `notify.on_problems`.
+Switch on **Tell me when an error happens** at the bottom of the page to get a message too. It goes to the places you set up under [Notifications](notifications.md) that have **Something is wrong** ticked. Only errors are sent, not warnings. A problem that repeats is sent once, and again after 10 quiet minutes. If the connection check already told you about an indexer or Usenet server, you are not told a second time. The setting is `notify.on_problems`.
 
 ## Detailed logging
 
-**Detailed logging**, at the bottom of the page, makes Mediarium write more to its log. With it on, the log also gets the small details it normally leaves out, such as what an app like nzb360 asked for when one of its cards stays empty, and how torrents are doing in finding peers (which trackers answered, how many peers were found and connected, how far a magnet link got; one line a minute while a magnet link waits and one every five minutes while a torrent downloads). It is meant for finding a problem together with someone who is helping you. Switch it on, repeat what went wrong, press **Copy for support** (the log lines are in what it copies), and switch it off again. It writes a lot, so the recent lines fill up fast.
+**Detailed logging**, at the bottom of the page, makes Mediarium write more to its log. With it on, the log also gets small details it normally leaves out. Two examples:
 
-The switch works at once, with no restart, and it stays on after a restart until you switch it off. Only administrators can change it. Passwords, API keys and tokens are taken out of the extra lines like any others. The setting is `log.debug`.
+- What an app like nzb360 asked for, when one of its cards stays empty.
+- How torrents are doing at finding peers: which trackers answered, how many peers were found and connected, and how far a magnet link got. This is one line a minute while a magnet link waits and one every five minutes while a torrent downloads.
+
+Use it when you are tracking down a problem with someone who is helping you. Switch it on, repeat what went wrong, press **Copy for support** (the log lines are in what it copies), and switch it off again. It writes a lot, so the recent lines fill up fast.
+
+The switch works at once, with no restart. It stays on after a restart until you switch it off. Only administrators can change it. Passwords, API keys and tokens are taken out of the extra lines like any others. The setting is `log.debug`.
 
 ## How long problems are kept
 
@@ -67,15 +72,15 @@ Problems are kept for **30 days**, and at most 2000 of them. A shorter history t
 
 ## "Mediarium is slow to answer right now"
 
-A small yellow notice in the bottom right corner, over the page (it never pushes the page down). It appears when Mediarium itself takes more than 10 seconds to answer the page, for example while a big download is being unpacked or a library import is running, and only once that has lasted a few seconds, so one slow answer doesn't make it flash. It stays while the slowness lasts and goes away by itself a moment after answers come back at normal speed. **Try again** reloads the page. Nothing needs doing; if it stays for a long time, check the server isn't out of memory or disk space (**Settings > System**).
+This is a small yellow notice in the bottom right corner. It sits over the page and never pushes the page down. It appears when Mediarium itself takes more than 10 seconds to answer the page, for example while a big download is being unpacked or a library import is running. It waits until the slowness has lasted a few seconds, so one slow answer doesn't make it flash. It stays while the slowness lasts and goes away by itself a moment after answers are quick again. **Try again** reloads the page. You don't need to do anything. If it stays for a long time, check that the server isn't out of memory or disk space (**Settings > System**).
 
-Lists that come from outside services don't raise it: Discover (TMDB, MusicBrainz, Open Library), the search box, release searches on your indexers, subtitles and media server links. Those show their own loading placeholders, and if one of the services doesn't answer at all, the message names it ("Open Library is slow to answer right now") instead of blaming Mediarium.
+Lists that come from outside services don't raise it: Discover (TMDB, MusicBrainz, Open Library), the search box, release searches on your indexers, subtitles and media server links. Those show their own loading placeholders. If one of the services doesn't answer at all, the message names it ("Open Library is slow to answer right now") instead of blaming Mediarium.
 
 ## Examples
 
-**"Too many connections to your Usenet provider."** Your provider allows only so many connections at once for one login. If another program such as SABnzbd uses the same account, stop it, or lower the number of connections in **Settings > Downloading > Usenet**. Mediarium lowers the number itself while the provider complains, so downloads keep going, just slower.
+**"Too many connections to your Usenet provider."** Your provider allows only so many connections at once for one login. If another program such as SABnzbd uses the same account, stop it, or lower the number of connections in **Settings > Downloading > Usenet**. While the provider complains, Mediarium lowers the number by itself. Downloads keep going, only slower.
 
-**"Could not get a file from an indexer."** A download was chosen, but the indexer didn't hand over the file that starts it (the NZB or torrent). This is filed under **Indexers**, not Usenet, because your Usenet provider was never asked. Use **Test** on the indexer. If it works, retry the download in **Activity**.
+**"Could not get a file from an indexer."** A download was chosen, but the indexer didn't hand over the file that starts it (the NZB or torrent file). This is filed under **Indexers**, not Usenet, because your Usenet provider was never asked. Use **Test** on the indexer. If it works, retry the download in **Activity**.
 
 **"The disk is full."** Free some space, or run **Clean up now** on **Settings > System > Server**. Then open **Activity** and retry the download. A Usenet release or a built-in torrent that is bigger than the free space is refused before it starts ("there is not enough free disk space in the downloads folder for this release"), and Mediarium tries it again by itself later.
 

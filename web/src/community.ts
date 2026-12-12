@@ -93,6 +93,7 @@ export function helpers(): Helper[] {
     { name: 'nar10z', where: 'GitHub', href: github('nar10z'), ideas: [t('Season packs on Russian trackers')] },
     { name: 'brezinajn', where: 'GitHub', href: github('brezinajn'), ideas: [t('The compatible queue lists ignoring the movie and show filters')] },
     { name: 'scarzxx', where: 'GitHub', href: github('scarzxx'), ideas: [t('The indexer Test that found nothing on TreZzoR')] },
+    { name: 'LunchboxLingo', where: 'In-app report', href: '', ideas: [t("Opening a book's page before adding it")] },
     { name: 'Marco', where: 'In-app report', href: '', ideas: [t('Filing books in a folder per series, under the author'), t('Sorting the book library by series')] },
   ]
 }

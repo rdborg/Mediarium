@@ -30,7 +30,7 @@ import (
 )
 
 // dirs are the packages whose sentences reach the screen.
-var dirs = []string{"internal/api", "internal/indexers", "internal/problems", "internal/health", "internal/plainerror", "internal/inputcheck", "internal/vpn", "internal/library", "internal/store", "internal/ytdlp"}
+var dirs = []string{"internal/api", "internal/indexers", "internal/problems", "internal/health", "internal/plainerror", "internal/inputcheck", "internal/vpn", "internal/library", "internal/store", "internal/ytdlp", "internal/notify"}
 
 // out is the file the list is written to.
 const out = "web/src/serverText.json"
@@ -81,6 +81,10 @@ func main() {
 			if d == "internal/api" && (strings.HasPrefix(name, "mcp") || strings.HasPrefix(name, "compat_")) {
 				continue
 			}
+			// In the notification package only the form catalog (types.go) is shown.
+			if d == "internal/notify" && name != "types.go" {
+				continue
+			}
 			scan(filepath.Join(*root, d, name), found)
 		}
 	}
@@ -122,8 +126,9 @@ func scan(path string, found map[string]bool) {
 	if err != nil {
 		fatal(err)
 	}
-	skip := map[*ast.BasicLit]bool{}  // literals that are for the log, not for the screen
-	shown := map[*ast.BasicLit]bool{} // literals that are always for the screen
+	skip := map[*ast.BasicLit]bool{}   // literals that are for the log, not for the screen
+	shown := map[*ast.BasicLit]bool{}  // literals that are always for the screen
+	forced := map[*ast.BasicLit]bool{} // form labels and help texts: kept even when short or with an address in them
 	ast.Inspect(file, func(n ast.Node) bool {
 		// A piece of a sentence joined with + is not a sentence of its own.
 		if bin, ok := n.(*ast.BinaryExpr); ok && bin.Op == token.ADD {
@@ -141,6 +146,29 @@ func scan(path string, found map[string]bool) {
 						for _, el := range lit.Elts {
 							if row, ok := el.(*ast.CompositeLit); ok && pos < len(row.Elts) {
 								markLiterals(row.Elts[pos], shown)
+							}
+						}
+					}
+				}
+			}
+		}
+		// The notification form catalog: a field's label and help, a choice's label.
+		// The rows of []Field{...} and []Option{...} leave out their type name.
+		if lit, ok := n.(*ast.CompositeLit); ok {
+			if arr, ok := lit.Type.(*ast.ArrayType); ok {
+				if id, ok := arr.Elt.(*ast.Ident); ok && (id.Name == "Field" || id.Name == "Option") {
+					for _, el := range lit.Elts {
+						row, ok := el.(*ast.CompositeLit)
+						if !ok {
+							continue
+						}
+						for i, f := range row.Elts {
+							if kv, ok := f.(*ast.KeyValueExpr); ok {
+								if key, ok := kv.Key.(*ast.Ident); ok && id.Name == "Field" && (key.Name == "Label" || key.Name == "Help") {
+									markLiterals(kv.Value, forced)
+								}
+							} else if id.Name == "Option" && i == 1 {
+								markLiterals(f, forced)
 							}
 						}
 					}
@@ -192,6 +220,12 @@ func scan(path string, found map[string]bool) {
 		}
 		s, err := strconv.Unquote(lit.Value)
 		if err != nil {
+			return true
+		}
+		if forced[lit] {
+			if text, ok := format(s); ok {
+				found[text] = true
+			}
 			return true
 		}
 		if text, ok := template(s, shown[lit]); ok {
@@ -255,6 +289,17 @@ func template(s string, shown bool) (string, bool) {
 		return "", false
 	}
 	return text, true
+}
+
+// format is template without the checks that the text reads like a sentence:
+// for a text already known to be shown (a form label), only the format verbs
+// become {0}, {1} ...
+func format(s string) (string, bool) {
+	s = strings.TrimSpace(s)
+	if s == "" || strings.Contains(s, "%") {
+		return "", false
+	}
+	return s, true
 }
 
 // looksLikeCode drops the sentences of a comment-like or developer text.

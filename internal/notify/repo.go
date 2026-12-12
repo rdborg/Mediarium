@@ -67,7 +67,7 @@ func (t Target) Subscribed(kind string) bool {
 
 // withAliases returns t with Config and the legacy alias fields in agreement.
 func (t Target) withAliases() Target {
-	cfg := make(map[string]string, len(t.Config)+3)
+	cfg := make(map[string]string, len(t.Config))
 	for k, v := range t.Config {
 		cfg[k] = v
 	}

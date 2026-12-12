@@ -148,7 +148,12 @@ func FindVideoFiles(dir string, opts ...FindOption) ([]string, error) {
 			rel = filepath.Base(path)
 		}
 		if isSample(rel) {
-			return nil
+			// A "sample" folder is always a sample. A file that only has the word
+			// in its name is one when it is small: a show called "Sample" has
+			// episodes of normal size.
+			if inSampleFolder(rel) || sizeOf(path, info, links) < sampleMaxBytes {
+				return nil
+			}
 		}
 		files = append(files, path)
 		return nil
@@ -164,13 +169,35 @@ func FindVideoFiles(dir string, opts ...FindOption) ([]string, error) {
 // name ("show.s01e01.sample.mkv"), not inside another word.
 var sampleWord = regexp.MustCompile(`(?i)(?:^|[^a-z])samples?(?:[^a-z]|$)`)
 
-func isSample(path string) bool {
+// sampleMaxBytes is the size above which a file named "sample" is taken for a
+// real episode or film, not a clip (release samples run to a minute or two, up to a few hundred MB for 4K).
+const sampleMaxBytes = 400 << 20
+
+// inSampleFolder reports whether a folder in the path is called "sample".
+func inSampleFolder(path string) bool {
 	parts := strings.Split(filepath.ToSlash(path), "/")
 	for _, dir := range parts[:len(parts)-1] {
 		if d := strings.ToLower(dir); d == "sample" || d == "samples" {
 			return true
 		}
 	}
+	return false
+}
+
+// sizeOf is the size of the file the walk found at path, following a link
+// when links are followed.
+func sizeOf(path string, info os.FileInfo, links bool) int64 {
+	if fi := fileInfo(path, info, links); fi != nil {
+		return fi.Size()
+	}
+	return 0
+}
+
+func isSample(path string) bool {
+	if inSampleFolder(path) {
+		return true
+	}
+	parts := strings.Split(filepath.ToSlash(path), "/")
 	return sampleWord.MatchString(parts[len(parts)-1])
 }
 

@@ -257,7 +257,7 @@ func (s *Server) arrHistoryRecords(app arrApp, r *http.Request) ([]arrHistoryRec
 		if wantDownload != "" && !strings.EqualFold(wantDownload, downloadID) {
 			continue
 		}
-		rel := parser.Parse(it.ReleaseTitle)
+		rel := parseRelease(it.ReleaseTitle)
 		q := arrQualityModelOf(app, quality.Classify(rel))
 		added := parseArrStored(it.AddedAt)
 		done := parseArrStored(it.CompletedAt)

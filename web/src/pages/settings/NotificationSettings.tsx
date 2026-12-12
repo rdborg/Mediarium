@@ -166,7 +166,7 @@ function fieldProblem(type: string, f: NotifyField, s: FormState, stored: boolea
   const v = raw.trim()
   if (!v) {
     if (stored) return null
-    return f.required ? (NEEDED[`${type}.${f.name}`] ?? t('Fill in the {field}.', { field: f.label.toLowerCase() })) : null
+    return f.required ? (NEEDED[`${type}.${f.name}`] ?? t('Fill in the {field}.', { field: st(f.label).toLowerCase() })) : null
   }
   switch (f.name) {
     case 'host':
@@ -202,7 +202,7 @@ function fieldProblem(type: string, f: NotifyField, s: FormState, stored: boolea
     }
   }
   if (f.kind === 'push') return null
-  if (f.kind === 'number') return check.numberRange(v, f.label, { min: 1, max: 65535 })
+  if (f.kind === 'number') return check.numberRange(v, st(f.label), { min: 1, max: 65535 })
   // Apprise addresses are a list with commas or spaces in it, not one key.
   if (f.kind === 'password' && f.name !== 'urls') return check.apiKey(v)
   return null
@@ -239,7 +239,7 @@ function HeadersEditor({ field, rows, onChange, v }: { field: NotifyField; rows:
   const setRow = (i: number, patch: Partial<HeaderRow>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
   return (
     <div className="header-editor">
-      <span>{field.label}</span>
+      <span>{st(field.label)}</span>
       {rows.map((r, i) => (
         <div className="header-row" key={i}>
           <input aria-label={t('Header name')} placeholder={t('Header name')} value={r.name} readOnly={r.saved} autoComplete="off" onChange={(e) => setRow(i, { name: e.target.value })} />
@@ -262,7 +262,7 @@ function HeadersEditor({ field, rows, onChange, v }: { field: NotifyField; rows:
         </button>
       </div>
       <FieldError v={v} name="headers" />
-      {field.help && <small className="field-help">{field.help}</small>}
+      {field.help && <small className="field-help">{st(field.help)}</small>}
     </div>
   )
 }
@@ -299,7 +299,7 @@ function MethodForm({
           return (
             <label key={f.name}>
               <span>
-                {f.label}
+                {st(f.label)}
                 {f.required && !isStored && <span className="req-star" aria-hidden="true"> *</span>}
               </span>
               {f.kind === 'push' ? (
@@ -312,7 +312,7 @@ function MethodForm({
                 <select value={valueOf(f, state)} onChange={(e) => setValue(f.name)(e.target.value)} {...v.bind(f.name)}>
                   {f.options?.map((o) => (
                     <option key={o.value} value={o.value}>
-                      {o.label}
+                      {st(o.label)}
                     </option>
                   ))}
                 </select>
@@ -321,14 +321,14 @@ function MethodForm({
                   type={f.kind === 'password' ? 'password' : 'text'}
                   inputMode={f.kind === 'number' ? 'numeric' : undefined}
                   value={text}
-                  placeholder={isStored ? t('Saved. Leave empty to keep it.') : f.placeholder}
+                  placeholder={isStored ? t('Saved. Leave empty to keep it.') : st(f.placeholder)}
                   autoComplete="off"
                   onChange={(e) => setValue(f.name)(e.target.value)}
                   {...v.bind(f.name, text, f.kind === 'password' ? undefined : setValue(f.name))}
                 />
               )}
               <FieldError v={v} name={f.name} />
-              {f.help && <small className="field-help">{f.help}</small>}
+              {f.help && <small className="field-help">{st(f.help)}</small>}
             </label>
           )
         })}

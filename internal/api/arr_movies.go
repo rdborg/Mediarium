@@ -49,6 +49,7 @@ type arrMovie struct {
 	Website             string         `json:"website"`
 	Year                int            `json:"year"`
 	HasFile             bool           `json:"hasFile"`
+	MovieFileID         int64          `json:"movieFileId"`
 	YouTubeTrailerID    string         `json:"youTubeTrailerId"`
 	Studio              string         `json:"studio"`
 	Path                string         `json:"path,omitempty"`
@@ -131,6 +132,7 @@ func (s *Server) toArrMovie(m library.Movie, c arrMovieContext) arrMovie {
 			fileAdded = fi.ModTime().UTC().Format("2006-01-02T15:04:05Z")
 		}
 		out.SizeOnDisk = size
+		out.MovieFileID = m.ID
 		out.MovieFile = &arrMovieFile{
 			ID: m.ID, MovieID: m.ID, RelativePath: filepath.Base(m.FilePath), Path: m.FilePath, Size: size,
 			DateAdded: fileAdded, Quality: arrQualityModelOf(arrRadarr, quality.Tier(m.Quality)), Languages: []arrLanguage{arrEnglish},

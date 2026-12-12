@@ -9,6 +9,7 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 ## [Unreleased]
 
 ### Fixed
+- **Security scan findings in the libraries Mediarium is built with.** The build now uses Go 1.26.12, `golang.org/x/net` v0.64.0 and `github.com/beevik/etree` v1.7.1. The scan had reported excess work and memory use in the web stack (GO-2026-7052, GO-2026-7051, GO-2026-7049, GO-2026-7039, GO-2026-7037) and crashes or injection while reading ebook XML (GO-2026-6817, GO-2026-6816, GO-2026-6815, GO-2026-6814).
 - **A magnet with a tracker the client cannot announce to no longer fails the whole download.** Some sites put a PHP list of trackers in one `tr` value, or a tracker with a scheme the client does not speak (for example `wss://`). That used to crash the download (`unknown scheme`) and the next one in the queue had to wait for a slot that looked stuck. The real tracker addresses are used, and one that cannot be announced to is left out, so the torrent still starts.
 
 ## [4.1.4] - 2026-12-06

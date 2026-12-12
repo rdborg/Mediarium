@@ -77,3 +77,12 @@ Not available: manual imports and renaming (an empty list is answered), deleted 
 ## For scripts
 
 The endpoints are Radarr's and Sonarr's API v3 and Lidarr's API v1 under the prefixes above, for example `GET /radarr/api/v3/movie` or `POST /sonarr/api/v3/command` with `{"name": "SeriesSearch", "seriesId": 3}`. Commands run one after another in the background, so a long list never holds up a search you start yourself; one command may name at most 200 movies, episodes or albums, and when 20 commands are already waiting a new one is turned away until they have run. They follow the shapes of the real apps closely enough for the apps listed here. For anything else, Mediarium's own API ([reference/api.md](./reference/api.md)) covers more and is the one to build on.
+
+## Seerr and Overseerr clients (such as Wholphin)
+
+Mediarium also answers Seerr's `/api/v1` endpoints, so Seerr-compatible TV and mobile clients such as Wholphin can browse Discover, check what is already in your library, and request movies or individual TV seasons directly without running a separate Overseerr or Jellyseerr server.
+
+- **Server address**: your Mediarium address (`http://192.168.1.20:8264`, or with your `URL_BASE` prefix).
+- Clients can authenticate using either:
+- Username and password via the Seerr Local or Jellyfin sign-in screen (/api/v1/auth/local or /api/v1/auth/jellyfin), using any active Mediarium account that does not have two-step verification enabled; or
+- A Mediarium API key sent in the X-Api-Key HTTP header (for clients/plugins like Moonfin or SeerrFin that configure an API key).

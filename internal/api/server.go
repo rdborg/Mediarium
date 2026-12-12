@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/rdborg/mediarium/internal/announce"
+	"github.com/rdborg/mediarium/internal/appapi"
 	"github.com/rdborg/mediarium/internal/auth"
 	"github.com/rdborg/mediarium/internal/blocklist"
 	"github.com/rdborg/mediarium/internal/books"
@@ -464,6 +465,7 @@ func (s *Server) Routes() http.Handler {
 	s.mcp.table = routes
 	s.selfAPI = routes
 	public.HandleFunc("/api/mcp", s.handleMCP)
+	public.Handle("/api/v1/", s.busyGuard(noStore(gzipJSON(appapi.NewSeerrHandler(serverSeerrBridge{s: s})))))
 	public.Handle("/api/", s.signedIn(routes))
 
 	root := http.NewServeMux()

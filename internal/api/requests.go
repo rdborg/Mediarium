@@ -425,6 +425,22 @@ func (s *Server) handleApproveRequest(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	if req.Kind == "tv" {
+		var sp struct {
+			TMDBID  int   `json:"tmdbId"`
+			Seasons []int `json:"seasons"`
+		}
+		if json.Unmarshal([]byte(req.Payload), &sp) == nil && sp.TMDBID > 0 && len(sp.Seasons) > 0 {
+			if sr, ok, err := s.MovieRepo.GetSeriesByTMDBID(sp.TMDBID); err == nil && ok {
+				for _, sn := range sp.Seasons {
+					if sn > 0 {
+						_ = s.MovieRepo.SetSeasonMonitored(sr.ID, sn, true)
+					}
+				}
+				s.background(func() { s.searchSeriesInBackground(sr.ID) })
+			}
+		}
+	}
 	label := requestLabel(req)
 	_ = s.QueueRepo.LogActivity(0, "added", fmt.Sprintf("Request for %s approved%s", label, byline))
 	s.tellPerson(req.RequestedBy, "Your request was approved: "+label, label+" was approved. You'll get another message when it's ready to watch.", requestPath(req))

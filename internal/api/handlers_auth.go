@@ -144,19 +144,32 @@ type loginRequest struct {
 }
 
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
-	// Failures are counted per caller address (the real one: see
-	// httpsec.Proxies.ClientIP) and per account name from all addresses.
-	//
-	// A try is counted before the password is checked (the check takes a
-	// quarter of a second, and a burst of parallel requests would all be let
-	// through before the first failure was written down). It is given back
-	// unless the credentials turn out to be wrong.
+	var req loginRequest
+	r.Body = http.MaxBytesReader(w, r.Body, maxPublicBody)
+	if err := decodeJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "Couldn't read that request. Reload the page and try again.")
+		return
+	}
+	user, method, ipKey, ok := s.authenticateCredentials(w, r, req.Username, req.Password, true)
+	if !ok {
+		return
+	}
+	s.LoginLimiter.RecordSuccess(ipKey)
+	s.finishSignInVia(w, r, user, method, nil)
+}
+
+// authenticateCredentials runs the shared sign-in checks (rate limiter, directory
+// vs local sign-in, account status, and two-step verification) for both the web
+// login endpoint and external client compatibility sign-ins. When allowTwoStep is
+// false, accounts with two-step verification enabled are refused instead of
+// starting a challenge flow.
+func (s *Server) authenticateCredentials(w http.ResponseWriter, r *http.Request, rawUsername, password string, allowTwoStep bool) (*auth.User, string, string, bool) {
 	started := time.Now()
 	ip := s.clientIP(r)
 	ipKey := httpsec.LimitKey(ip)
 	if !s.LoginLimiter.Reserve(ipKey) {
 		writeError(w, http.StatusTooManyRequests, "Too many sign-in attempts. Wait a few minutes and try again.")
-		return
+		return nil, "", "", false
 	}
 	byUser := s.sec().byUser
 	var userKey string
@@ -170,28 +183,17 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 
-	var req loginRequest
-	r.Body = http.MaxBytesReader(w, r.Body, maxPublicBody)
-	if err := decodeJSON(r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, "Couldn't read that request. Reload the page and try again.")
-		return
-	}
-	typedName := strings.ToLower(strings.TrimSpace(req.Username))
+	typedName := strings.ToLower(strings.TrimSpace(rawUsername))
 	if len(typedName) > 128 {
 		typedName = typedName[:128]
 	}
-	// Typed names have their own prefix, so a name like "code:1" cannot land on
-	// the key that guards another account's code step.
 	userKey = nameGuessKey(typedName)
 	if !byUser.Reserve(userKey) {
 		writeError(w, http.StatusTooManyRequests, "Too many sign-in attempts. Wait a few minutes and try again.")
-		return
+		return nil, "", "", false
 	}
 	userHeld = true
-	// A name that belongs to an account with a password here, or to no account
-	// at all while the directory is off, is a password sign-in. A directory
-	// account, or a name nobody here has while the directory is on, goes to the
-	// directory. A person with a password here is never handed to the directory.
+
 	var (
 		user   *auth.User
 		err    error
@@ -200,76 +202,73 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	dirCfg, dirOn := s.ldapActive()
 	viaDirectory := false
 	if dirOn {
-		known, knownErr := s.Auth.UserByName(strings.TrimSpace(req.Username))
+		known, knownErr := s.Auth.UserByName(strings.TrimSpace(rawUsername))
 		viaDirectory = knownErr != nil || known.Source == auth.SourceLDAP
 	}
 	if viaDirectory {
 		method = auth.MethodLDAP
-		user, err = s.directorySignIn(r.Context(), dirCfg, strings.TrimSpace(req.Username), req.Password)
+		user, err = s.directorySignIn(r.Context(), dirCfg, strings.TrimSpace(rawUsername), password)
 	} else {
 		if !s.localSignInOn() {
 			if dirOn {
-				// The directory is on, so names unknown here are answered "wrong username or
-				// password". A name with a password here gets the same answer, and the try
-				// counts, so the sign-in form can't be used to find out which names exist.
-				ipHeld, userHeld = false, false // the tries stay counted
+				ipHeld, userHeld = false, false
 				slog.Warn("auth: failed sign-in, password sign-in is off", "user", typedName, "ip", ip)
 				waitOutFailure(r.Context(), started)
 				writeError(w, http.StatusUnauthorized, "Wrong username or password.")
-				return
+				return nil, "", "", false
 			}
 			writeError(w, http.StatusForbidden, localOffMessage)
-			return
+			return nil, "", "", false
 		}
-		user, err = s.Auth.Authenticate(req.Username, req.Password)
+		user, err = s.Auth.Authenticate(rawUsername, password)
 	}
 	switch {
 	case errors.Is(err, auth.ErrInvalidCredentials), errors.Is(err, ldapauth.ErrInvalidCredentials), errors.Is(err, ldapauth.ErrAmbiguous):
-		ipHeld, userHeld = false, false // the tries stay counted
+		ipHeld, userHeld = false, false
 		slog.Warn("auth: failed sign-in", "user", typedName, "ip", ip, "method", method)
 		if dirOn {
 			waitOutFailure(r.Context(), started)
 		}
 		writeError(w, http.StatusUnauthorized, "Wrong username or password.")
-		return
+		return nil, "", "", false
 	case errors.Is(err, auth.ErrAccountDisabled):
 		slog.Warn("auth: sign-in refused, the account is turned off", "user", typedName, "ip", ip)
 		writeError(w, http.StatusForbidden, disabledMessage)
-		return
+		return nil, "", "", false
 	case errors.Is(err, errNoAccountHere):
 		slog.Warn("auth: directory sign-in refused, no account here and none is made automatically", "user", typedName, "ip", ip)
 		writeError(w, http.StatusForbidden, "That worked, but there is no account for you here yet. Ask an administrator to add one.")
-		return
+		return nil, "", "", false
 	case errors.Is(err, auth.ErrUsernameTaken):
 		slog.Warn("auth: directory sign-in refused, the user name is taken by another account", "user", typedName, "ip", ip)
 		writeError(w, http.StatusConflict, "An account with your username already exists here and isn't linked to the directory. Ask an administrator.")
-		return
+		return nil, "", "", false
 	case errors.Is(err, ldapauth.ErrUnavailable):
 		slog.Error("auth: the directory could not be used for a sign-in", "err", err)
 		writeError(w, http.StatusBadGateway, "The directory couldn't be reached. Try again in a moment, or ask an administrator.")
-		return
+		return nil, "", "", false
 	case err != nil:
-		log.Printf("api: login: %v", err)
+		slog.Error("api: login failed", "err", err)
 		writeError(w, http.StatusInternalServerError, "Couldn't sign you in. Try again.")
-		return
+		return nil, "", "", false
 	}
-	// With two-step sign-in on, the password alone isn't enough: the app
-	// code comes next (two_step.go). The failures counted against this
-	// address are kept until that code is right, so a right password can't be
-	// used to wipe the count of wrong codes.
+
 	st, err := s.Auth.TwoStepOf(user.ID)
 	if err != nil {
-		// Not knowing whether a second step is due is no reason to skip it.
 		slog.Error("auth: sign-in refused, could not read the two-step state", "user", typedName, "err", err)
 		writeError(w, http.StatusInternalServerError, "Couldn't sign you in. Try again.")
-		return
+		return nil, "", "", false
 	}
 	if st.Enabled {
-		s.askForCode(w, user)
-		return
+		if allowTwoStep {
+			s.askForCode(w, user)
+		} else {
+			slog.Warn("auth: external sign-in refused, two-step verification is enabled", "user", typedName, "ip", ip)
+			writeError(w, http.StatusForbidden, "Two-step sign-in is enabled on this account. Use an API key instead.")
+		}
+		return nil, "", "", false
 	}
-	s.LoginLimiter.RecordSuccess(ipKey)
-	s.finishSignInVia(w, r, user, method, nil)
+	return user, method, ipKey, true
 }
 
 // failedSignInFloor is the least time a wrong sign-in takes when the directory

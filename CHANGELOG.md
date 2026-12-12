@@ -8,6 +8,9 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Fixed
+- **A magnet with a tracker the client cannot announce to no longer fails the whole download.** Some sites put a PHP list of trackers in one `tr` value, or a tracker with a scheme the client does not speak (for example `wss://`). That used to crash the download (`unknown scheme`) and the next one in the queue had to wait for a slot that looked stuck. The real tracker addresses are used, and one that cannot be announced to is left out, so the torrent still starts.
+
 ## [4.1.4] - 2026-12-06
 
 ### Added

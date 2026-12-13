@@ -377,6 +377,20 @@ A show that follows only new episodes is not searched from its first season:
 
 For scripts: `POST /api/series/{id}/monitor-mode` with `{"mode": "all"}`, `"future"` or `"none"` answers with how many episodes stopped (`stopped`) and started (`started`) being monitored. Add `"dryRun": true` to only count.
 
+### Rolling window: keep a few episodes ahead of what you watch
+
+If your disk is small, you can tell a show to keep only the next few episodes. Open the show's page and choose a number under **Keep ahead** (1, 2, 3, 5, 10 or 20 episodes). It is **Off** until you choose one.
+
+With it on, Mediarium looks at the furthest episode you have watched. The next episodes after it, as many as you chose, stay monitored and are downloaded when they are missing. Every other episode that has no file yet stops being monitored. When you watch more, the window moves forward and the next episodes are monitored and searched for. Episodes that haven't aired yet count too, so a weekly show never misses its new episode.
+
+- **It needs watch data.** Switch on **What's been watched** (Settings > Media servers and apps > Media servers) and have Plex, Jellyfin or Emby connected. Mediarium reads it every six hours, and **Read now** reads it at once. Without it the setting is saved but does nothing, and the show's page says why. The same is true for a show where no episode has been played yet, so a show you chose to follow only from now on is not pulled back to its first episode.
+- **Nothing is ever deleted.** Only the monitored flag changes. An episode that already has a file, or is downloading, is never changed, wherever it is in the show. Specials are left alone.
+- **Season packs.** A pack is only taken when every missing episode of the season is monitored, so a season cut by the window is fetched one episode at a time. A season that fits fully inside the window can still be taken as a pack. A show set to wait for the whole season keeps waiting before it grabs its episodes.
+- **Monitor modes.** While the window is on, it decides what is monitored. **Which episodes to monitor** is refused until you set **Keep ahead** back to **Off**. If you tick an episode by hand, the next check puts it back to what the window says.
+- **Turning it off** leaves every episode as it is. Use **Which episodes to monitor** to monitor more.
+
+For scripts: `GET` or `PUT /api/series/{id}/rolling-window` with `{"episodes": 5}` (0 = off, up to 100) answers `{"episodes", "active", "note"}`; `note` says why it does nothing right now. The show's JSON has `rollingWindow`.
+
 ### Does "All episodes" download what I already have?
 
 No. Monitoring an episode only means Mediarium looks after it. It searches for episodes that have no file yet, and for new ones as they air. An episode that already has a file isn't downloaded again just because it is monitored, so "All episodes" is the right choice for a big show where a few episodes are missing.
@@ -400,11 +414,29 @@ A show counts as monitored when its Monitored switch is on, and the switch is th
 
 ## Disk space
 
-A show's page shows **Size on disk** among the facts at the top, and each season's header shows what that season's files take (the grey tag next to the count, for example 38.4 GB). A movie's page shows the size of its file in the same place. The Library has a **Largest on disk** sort, and the line at the end of the status chips adds up the tab you are on (**Movies: 1.4 TB** or **Shows: 2.4 TB**); with a filter on it says **Shown: 310.2 GB of 2.4 TB**. The sizes are what the files weigh on the disk now, read when you open the page and kept for a short while, so a big library stays quick.
+A show's page shows **Size on disk** among the facts at the top, and each season's row shows what that season's files take (next to the status, for example 38.4 GB). A movie's page shows the size of its file in the same place. The Library has a **Largest on disk** sort, and the line at the end of the status chips adds up the tab you are on (**Movies: 1.4 TB** or **Shows: 2.4 TB**); with a filter on it says **Shown: 310.2 GB of 2.4 TB**. The sizes are what the files weigh on the disk now, read when you open the page and kept for a short while, so a big library stays quick.
 
 ## Seasons on a show's page
 
 By default the show's page opens with only the season that needs attention (the latest with missing episodes, or else the latest). **Seasons on this page**, above the episodes, changes that for this browser: **Collapsed** (every season folded), **Latest season open** (the default) or **All open**. **Open all** and **Close all** next to it change the page right away. The choice is remembered in this browser only.
+
+## The top of a title's page
+
+The buttons you use most are right under the name and the rating chips: **Watch** (when a media server has the title), the search, and **Choose a release**. The summary, the facts and the links come after them. The things you do rarely are in one **Manage** menu, each with a short line under it: **Replace with a smaller version**, **Rescan files**, **Unlink file**, **Delete file** and **Remove** on a movie; **Search for the complete series**, **Choose a release for the whole series**, **Refresh episodes**, **Rescan files** and **Remove** on a show.
+
+The tag next to the name says what you can watch, the same words as the title's card in the Library: **Downloaded**, **Partial 110/212**, **Downloading 43%**, **Pending**, **Paused** or **Failed**. What the show is monitoring ("Monitoring: all episodes") is written under the **Monitored** switch.
+
+An account that has to ask for titles sees **Request** instead of **Add to library**. Once the request is sent, the page says **Requested by you · waiting for approval** and the button becomes **Cancel request**.
+
+The cast is listed once, in the **Cast** card. The backdrop behind the text is darkened on the left, so the text stays easy to read on a bright picture.
+
+## Seasons and episodes in a list
+
+Each season has one row: its name, a bar (what you have, and what has aired), the count, one status word, the size, **Monitored** and the actions. The status word is **Complete**, **Missing 4**, **Airing**, **Not aired yet** or **Not monitored**. Only a season with monitored episodes that have aired and are not downloaded counts as missing. **Find missing** shows only then. **Delete files** is in the season's `...` menu, so a red button is not repeated on every line.
+
+On an episode's row, **Choose a release** and **Subtitles** stay in view. **Link a file**, **Unlink file** and **Delete file** are in its `...` menu. An episode that has not aired yet does not offer **Link a file**. Air dates are written in your language, like the dates on a movie's page. An episode counts as aired once its exact air time has passed.
+
+In **Files** and **Files on disk**, many small pictures (artwork and the preview frames for scrubbing) are folded into one row, **Artwork and previews**. The **Second copies** card appears once a folder for second copies is set. The daily subtitle allowance is shown only when a subtitle is missing or you searched for one.
 
 ## Specials
 

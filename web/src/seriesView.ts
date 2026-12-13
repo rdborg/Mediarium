@@ -65,6 +65,37 @@ export function monitoringSummary(showMonitored: boolean, episodes: MonitorEpiso
   return make('some', t('Monitoring: some episodes'))
 }
 
+export interface SeasonEpisode {
+  status: string
+  monitored: boolean
+  airDate?: string
+  airAt?: string
+}
+
+export type SeasonStatusKind = 'complete' | 'missing' | 'airing' | 'unaired' | 'off' | 'empty'
+
+export interface SeasonStatus {
+  kind: SeasonStatusKind
+  // One word or two for the season row ("Complete", "Missing 4").
+  text: string
+  // Monitored episodes that have aired and are not downloaded.
+  missing: number
+}
+
+// seasonStatus gives a season row its one status word. Amber ("missing") is
+// only for episodes that are monitored, have aired and are not downloaded;
+// a season that has not started, or whose gaps nobody asked for, says so.
+export function seasonStatus(eps: SeasonEpisode[], hasAired: (e: SeasonEpisode) => boolean): SeasonStatus {
+  if (eps.length === 0) return { kind: 'empty', text: '', missing: 0 }
+  const aired = eps.filter(hasAired)
+  if (aired.length === 0) return { kind: 'unaired', text: t('Not aired yet'), missing: 0 }
+  const missing = aired.filter((e) => e.status === 'missing' && e.monitored).length
+  if (missing > 0) return { kind: 'missing', text: t('Missing {n}', { n: missing }), missing }
+  if (aired.some((e) => e.status === 'missing')) return { kind: 'off', text: t('Not monitored'), missing: 0 }
+  if (aired.length < eps.length) return { kind: 'airing', text: t('Airing'), missing: 0 }
+  return { kind: 'complete', text: t('Complete'), missing: 0 }
+}
+
 // How the seasons of a show's page start: all folded, only the one that needs
 // attention (the latest with missing episodes, else the latest) open, or all open.
 export type SeasonsOpen = 'collapsed' | 'latest' | 'all'

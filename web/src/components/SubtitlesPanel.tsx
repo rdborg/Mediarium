@@ -94,12 +94,14 @@ export default function SubtitlesPanel({ kind, id }: { kind: 'movie' | 'episode'
       </button>
     </th>
   )
+  // The daily allowance only matters when a search could be needed: a subtitle is missing, or one was searched for.
+  const needsSearch = results !== null || searching || (slots.length > 0 ? slots.some((sl) => !sl.present && !sl.embedded) : languages.some((l) => !present.includes(l) && !embedded.includes(l)))
   const sourceName = (r: SubtitleResult) => subtitleSite(r) || t('Add-on')
 
   return (
     <div>
-      <QuotaNote quota={quota} />
-      <NoSourceNote quota={quota} />
+      {needsSearch && <QuotaNote quota={quota} />}
+      {needsSearch && <NoSourceNote quota={quota} />}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
         {slots.length > 0
           ? slots.map((sl) => (

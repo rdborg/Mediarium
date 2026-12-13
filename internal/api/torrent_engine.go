@@ -65,6 +65,7 @@ type torrentJob struct {
 	t       *torrent.Torrent
 	ctl     *torrentclient.Control // file selection, order and speed limits; nil until the torrent is added
 	stopped bool
+	lib     libraryState // seeding from the library (see torrent_library.go)
 }
 
 // start registers a torrent download for queueID saved in dir, on the

@@ -26,7 +26,8 @@ import (
 // in the wanted languages are kept (library.Movie.AltTitles), the indexers are
 // asked for each of them besides the main title, and a release named by one of
 // them is taken for the title. Nothing of this happens while English is the
-// only audio language wanted.
+// only audio language wanted and no language is chosen under "Also search
+// titles in" (search.languages).
 
 const (
 	titleNamesInterval = 20 * time.Minute
@@ -102,6 +103,20 @@ func (s *Server) audioLanguageList() string {
 	return strings.Join(quality.ParseLanguages(s.preferredLanguage()), ",")
 }
 
+// mergeLanguageLists joins two language lists, the first one's languages
+// first, each language once.
+func mergeLanguageLists(first, second string) string {
+	return strings.Join(quality.ParseLanguages(first+","+second), ",")
+}
+
+// titleLanguageList is the languages other titles are picked for: the audio
+// languages and then the ones chosen under "Also search titles in", so a
+// person who listens in English can still have titles in their own language
+// searched for.
+func (s *Server) titleLanguageList() string {
+	return mergeLanguageLists(s.audioLanguageList(), s.searchLanguages())
+}
+
 // refreshTitleNames asks TMDB for a title's other names, keeps the few that
 // match the wanted languages and saves them. It returns the kept names.
 func (s *Server) refreshTitleNames(ctx context.Context, kind string, tmdbID int, english, list string) ([]string, error) {
@@ -163,7 +178,7 @@ func withMainSpelling(title string, names []string) []string {
 
 // languageTitlesFor is altTitlesFor without the main title's other spelling.
 func (s *Server) languageTitlesFor(ctx context.Context, kind string, tmdbID int, english string, loaded []string) []string {
-	list := s.audioLanguageList()
+	list := s.titleLanguageList()
 	if tmdbID == 0 || !wantsOtherLanguage(list) {
 		return nil
 	}
@@ -191,7 +206,7 @@ func (s *Server) languageTitlesFor(ctx context.Context, kind string, tmdbID int,
 // refreshOtherTitles picks a title's other names again, for when the title is
 // refreshed from TMDB. A problem is only logged: the names saved before stay.
 func (s *Server) refreshOtherTitles(ctx context.Context, kind string, tmdbID int, english string) {
-	list := s.audioLanguageList()
+	list := s.titleLanguageList()
 	if tmdbID == 0 || !wantsOtherLanguage(list) {
 		return
 	}
@@ -330,7 +345,7 @@ func matchedOtherTitle(releaseTitle, mainTitle string, alts []string) string {
 // that have none picked yet (or were picked for other audio languages, or long
 // ago), a few at a time, so searching them later needs no wait for TMDB.
 func (s *Server) titleNamesJob(ctx context.Context) {
-	list := s.audioLanguageList()
+	list := s.titleLanguageList()
 	if !wantsOtherLanguage(list) || !s.TMDB().HasAPIKey() {
 		return
 	}

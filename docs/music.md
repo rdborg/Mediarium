@@ -162,7 +162,7 @@ Wanted albums are searched on the same schedule as movies and shows (see [Automa
 
 An artist is either **followed** or not (`monitored` on the artist). Following decides one thing: whether releases that come out **later** are picked up. While the music module is on, Mediarium checks the releases of each followed artist every 12 hours. A new album is added and monitored, so it is searched for as soon as it is out. An announced album that now has a release date gets that date. If you unfollow an artist, this stops. **It never changes the monitored switch of any album already listed.** Those switches still decide, one album at a time, what is searched for. So the monitored albums of an unfollowed artist are still wanted.
 
-Administrators can change it, and the quality profile, with `PUT /api/music/artists/{id}` and `{monitored?: bool, profileId?: number, filter?: {types, hideSecondary, hideBootlegs}, useLibraryFilter?: bool}` (`profileId` 0 puts the artist back on the default profile; a field left out changes nothing). `filter` is this artist's own choice of what to list and add (see [Choosing what to show](#choosing-what-to-show)) and `useLibraryFilter: true` takes it back. The answer is the artist with its albums, like `GET /api/music/artists/{id}`.
+Administrators can change it, and the quality profile, with `PUT /api/music/artists/{id}` and `{monitored?: bool, profileId?: number, filter?: {types, hideSecondary, hideBootlegs}, useLibraryFilter?: bool, folderName?: string}` (`profileId` 0 puts the artist back on the default profile; a field left out changes nothing). `filter` is this artist's own choice of what to list and add (see [Choosing what to show](#choosing-what-to-show)) and `useLibraryFilter: true` takes it back. The answer is the artist with its albums, like `GET /api/music/artists/{id}`.
 
 ## Quality
 
@@ -193,6 +193,7 @@ Plex, Jellyfin and Navidrome all read this layout.
 
 - A name too long for a folder is shortened, and the year is kept.
 - Two artists with the same name get the second one's disambiguation or the start of its id after the name (`Blue Ruin (US punk)`).
+- You can name an artist's folder yourself. See "Giving an artist its own folder" below.
 - A new single or EP always gets `[Single]` or `[EP]` after the title (`Sinnerman [Single] (1965)`). This makes it easy to tell from the album of the same name, and their files never end up in one folder. Albums have no tag.
 - Only imports from now on are named this way. Folders that already exist keep their names, and a single imported earlier stays where it is.
 - Files are hardlinked from the downloads folder when both are on the same disk (no extra space). Otherwise they are copied.
@@ -365,10 +366,20 @@ If there is no cover, the answer is a plain 404, and Mediarium does not look aga
 
 When an album is imported after a download and its folder has no `cover.jpg`, `folder.jpg` or `cover.png`, Mediarium saves the cover there as `cover.jpg` (`cover.png` for a PNG), so Plex, Jellyfin and Navidrome show it too. **An existing cover is never replaced**, and a cover file already in the album folder is also what the cover routes serve. Scanning an existing collection writes nothing into your folders.
 
+### Giving an artist its own folder
+
+By default an artist's folder is named after the artist. Two artists can have the same name (two bands called Ankor, say), and then they would share one folder. To keep them apart, an administrator can set a **folder name** on the artist's page, under **Folder on disk**. Type a name such as `Ankor (Death Metal)` and press **Save folder name**. The page shows the full folder that new downloads will go to. Leave the field empty to go back to the artist's name.
+
+- When you add an artist whose name is already in your library, and the music database gives a note to tell the two apart (the disambiguation), the new artist starts with the folder name `Name (note)`. The artist that was there first keeps its folder. If there is no note, nothing changes, and the album folders are told apart as described above.
+- A folder name can't contain `/` or `\`, and can't be `.` or `..`. Characters that are not allowed in a folder name are cleaned the same way as in other folder names.
+- Saving a folder name **does not move any file**. Albums that are already in your library stay where they are. The new name is used for downloads and imports from now on.
+- When you scan an existing collection (see below), a folder whose name is an artist's folder name (capital letters do not matter) is matched to that artist first, before the name is looked up. So a folder you named `Ankor (Death Metal)` by hand is attached to the right Ankor.
+
 ## Importing an existing collection
 
 If your music is already in the music folder as `Artist/Album/tracks` (a year in the album folder name helps: `Album (1997)`, `1997 - Album`), an administrator can have Mediarium find it. `POST /api/music/import/scan` reads the folder in the background and looks every artist and album up in the music database by name (and year). It registers what matches **where it is**. No file is moved, renamed or changed.
 
+- A folder whose name is an artist's own folder name (see "Giving an artist its own folder") belongs to that artist, whatever the tags say.
 - A matched artist is added to the library with its albums, EPs and singles. Only the albums found in your folder are monitored, so nothing else starts to download.
 - A matched album is marked downloaded, its folder recorded and each track linked to its file.
 - The tags of the files say who and what an album is (the artist, album and year that most of its files agree on), so a folder with a wrong or odd name is still found. Folder names are used when the files have no tags, and as a second try when the tags find nothing in the music database.
@@ -420,7 +431,7 @@ Album, artist and release information, cover art, and the popular and new-releas
 | POST | `/api/music/artists` | `{mbid, monitor?: "all"\|"future"\|"none", profileId?, searchNow?}` | 201 artist with `albums` |
 | GET | `/api/music/artists` | | `[artist]` |
 | GET | `/api/music/artists/{id}` | | artist with `albums` |
-| PUT | `/api/music/artists/{id}` | `{monitored?, profileId?, filter?, useLibraryFilter?}` | the artist with `albums`; admin only |
+| PUT | `/api/music/artists/{id}` | `{monitored?, profileId?, filter?, useLibraryFilter?, folderName?}` | the artist with `albums` (and `folderName`, `folderPath`); admin only |
 | GET | `/api/music/artists/{id}/discography` | | what the artist's filter leaves out: `{filter, hidden: [{mbid, title, type, releaseDate, secondaryTypes, hiddenBy}], library: [{albumId, mbid, hiddenBy}], counts: {reason: n}, checking}`. `hidden` and `counts` are releases that are not in the library; `library` names the albums that are, which the page leaves out of its list because they have no files (an album with files is never named); `hiddenBy` is `album`, `ep`, `single`, a kind (`live`, `remix`, ...) or `bootleg`; `checking` counts releases the bootleg test has not looked at yet |
 | POST | `/api/music/artists/{id}/albums` | `{mbid}` | 201 album: adds one release the filter left out, monitored; needs the manage permission |
 | GET | `/api/music/filters` | | `{filter: {types, hideSecondary, hideBootlegs}, defaults, studio, secondaryTypes: [{key, name}]}` |

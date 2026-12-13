@@ -15,12 +15,14 @@ interface Props {
   onPick: (id: string) => void
   disabled?: boolean
   title?: string
+  // Only the icon shows (three dots by default); the label is still its accessible name.
+  iconOnly?: boolean
 }
 
 // A button that opens a short list of things to do, in the same style as the
 // filter dropdowns. Unlike a select it has no current value: picking a choice
 // does it at once. Keyboard: arrows move, Enter or Space picks, Escape closes.
-export default function ActionMenu({ label, icon, choices, onPick, disabled, title }: Props) {
+export default function ActionMenu({ label, icon, choices, onPick, disabled, title, iconOnly }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const [alignRight, setAlignRight] = useState(false)
@@ -77,7 +79,7 @@ export default function ActionMenu({ label, icon, choices, onPick, disabled, tit
   }
 
   return (
-    <div className={`dropdown action-menu${open ? ' open' : ''}`} ref={root}>
+    <div className={`dropdown action-menu${open ? ' open' : ''}${iconOnly ? ' icon-only' : ''}`} ref={root}>
       <button
         type="button"
         className="dropdown-btn"
@@ -88,8 +90,9 @@ export default function ActionMenu({ label, icon, choices, onPick, disabled, tit
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={id}
+        aria-label={iconOnly ? label : undefined}
       >
-        {icon && <Icon name={icon} size={16} />}
+        {(icon || iconOnly) && <Icon name={icon ?? 'more'} size={16} />}
         <span>{label}</span>
         <Icon name="chevron-down" size={15} />
       </button>

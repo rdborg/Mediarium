@@ -59,8 +59,8 @@ func (s *Server) albumFolderOnDisk(artist music.Artist, album music.Album) (path
 		candidates = append(candidates, album.Path)
 	} else {
 		clean := music.Sanitizer(s.musicSanitizer())
-		made := music.AlbumPath(root, artist.Name, album.Title, album.Year(), clean)
-		if typed := music.AlbumPath(root, artist.Name, music.FolderTitle(album.Title, album.Type), album.Year(), clean); typed != made {
+		made := music.AlbumPath(root, artist.FolderBase(), album.Title, album.Year(), clean)
+		if typed := music.AlbumPath(root, artist.FolderBase(), music.FolderTitle(album.Title, album.Type), album.Year(), clean); typed != made {
 			candidates = append(candidates, typed)
 		}
 		candidates = append(candidates, made)

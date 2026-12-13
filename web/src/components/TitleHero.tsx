@@ -8,7 +8,6 @@ import { pictureSrcSet } from '../base'
 import Icon from './Icon'
 import TrailerDialog from './TrailerDialog'
 import { PosterFallback } from './PosterCard'
-import { PeopleLinks } from './TitlePreview'
 
 export interface HeroInfo {
   kind: 'movie' | 'tv'
@@ -392,6 +391,8 @@ export default function TitleHero({ info, status, actions, children }: { info: H
           ))}
         </div>
 
+        {actions && <div className="title-actions">{actions}</div>}
+
         {info.overview && <p className="title-overview">{info.overview}</p>}
 
         {facts.length > 0 && (
@@ -457,14 +458,7 @@ export default function TitleHero({ info, status, actions, children }: { info: H
           </div>
         )}
 
-        {info.cast && info.cast.length > 0 && (
-          <p className="title-cast">
-            <strong>{t('Starring')}</strong> <PeopleLinks people={info.cast.slice(0, 6)} />
-          </p>
-        )}
-
         {trailerOpen !== null && trailers[trailerOpen] && <TrailerDialog name={`${info.title} · ${trailerNames[trailerOpen]}`} videoKey={trailers[trailerOpen].key} watchUrl={trailers[trailerOpen].url} onClose={() => setTrailerOpen(null)} />}
-        {actions && <div className="title-actions">{actions}</div>}
         {children}
       </div>
     </section>

@@ -172,6 +172,7 @@ func (s *Server) syncWatched(ctx context.Context) (watchedStatus, error) {
 	if err := s.MovieRepo.ReplaceWatched(rows); err != nil {
 		return st, err
 	}
+	s.applyAllRollingWindows()
 	st.LastSync = time.Now().UTC().Format(time.RFC3339)
 	if len(problems) == 0 {
 		st.LastFullSync = st.LastSync

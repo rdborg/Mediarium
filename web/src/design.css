@@ -1594,6 +1594,11 @@ fieldset.group .card, fieldset.group table { max-width: 100%; }
 .btn-danger-solid { background: var(--danger); border-color: var(--danger); color: var(--on-danger); font-weight: 600; }
 .btn-danger-solid:hover { filter: brightness(1.08); }
 .confirm-break { overflow-wrap: anywhere; }
+.replace-compare { margin: 0 0 12px; overflow-x: auto; }
+.replace-compare table { border-collapse: collapse; width: 100%; font-size: 0.9em; }
+.replace-compare th, .replace-compare td { padding: 4px 12px 4px 0; text-align: left; white-space: nowrap; font-weight: normal; border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.25)); }
+.replace-compare thead th, .replace-compare tbody th { color: var(--text-muted, inherit); opacity: 0.8; }
+.replace-compare-why { margin: 8px 0 0; text-wrap: balance; }
 .confirm-option { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
 .confirm-option input { margin-top: 3px; width: auto; }
 .confirm-option span { display: grid; gap: 2px; }

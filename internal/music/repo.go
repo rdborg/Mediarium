@@ -43,6 +43,9 @@ type Artist struct {
 	ProfileID      int64 // 0 = the default profile
 	AddedAt        string
 	AddedBy        int64 // account that added it; 0 = unknown
+	// FolderName is the artist's folder under the music folder when it is not
+	// simply the name ("" = named after the artist). See FolderBase.
+	FolderName string
 	// Origin is how the artist came into the library: by a person, a request, a
 	// library folder scan... (only Kind and Name are kept; the person is
 	// AddedBy). The zero value is an artist from before this was recorded.
@@ -120,11 +123,11 @@ func nullID(id int64) any {
 	return id
 }
 
-const artistColumns = `id, mbid, name, sort_name, disambiguation, monitored, monitor_new, COALESCE(profile_id, 0), added_at, COALESCE(added_by, 0), origin_kind, origin_name`
+const artistColumns = `id, mbid, name, sort_name, disambiguation, monitored, monitor_new, COALESCE(profile_id, 0), added_at, COALESCE(added_by, 0), origin_kind, origin_name, folder_name`
 
 func scanArtist(row interface{ Scan(...any) error }) (Artist, error) {
 	var a Artist
-	err := row.Scan(&a.ID, &a.MBID, &a.Name, &a.SortName, &a.Disambiguation, &a.Monitored, &a.MonitorNew, &a.ProfileID, &a.AddedAt, &a.AddedBy, &a.Origin.Kind, &a.Origin.Name)
+	err := row.Scan(&a.ID, &a.MBID, &a.Name, &a.SortName, &a.Disambiguation, &a.Monitored, &a.MonitorNew, &a.ProfileID, &a.AddedAt, &a.AddedBy, &a.Origin.Kind, &a.Origin.Name, &a.FolderName)
 	return a, err
 }
 
@@ -151,8 +154,8 @@ func (r *Repo) AddArtist(a Artist, albums []Album) (Artist, []Album, error) {
 		return Artist{}, nil, ErrArtistExists
 	}
 	how := a.Origin.Clean()
-	res, err := tx.Exec(`INSERT INTO artists (mbid, name, sort_name, disambiguation, monitored, monitor_new, profile_id, added_by, origin_kind, origin_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		a.MBID, a.Name, a.SortName, a.Disambiguation, a.Monitored, a.MonitorNew, nullID(a.ProfileID), nullID(a.AddedBy), how.Kind, how.Name)
+	res, err := tx.Exec(`INSERT INTO artists (mbid, name, sort_name, disambiguation, monitored, monitor_new, profile_id, added_by, origin_kind, origin_name, folder_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		a.MBID, a.Name, a.SortName, a.Disambiguation, a.Monitored, a.MonitorNew, nullID(a.ProfileID), nullID(a.AddedBy), how.Kind, how.Name, a.FolderName)
 	if err != nil {
 		return Artist{}, nil, fmt.Errorf("insert artist %s: %w", a.Name, err)
 	}
@@ -221,7 +224,7 @@ func (r *Repo) GetArtistByMBID(mbid string) (Artist, bool, error) {
 
 // ListArtists lists every artist with album counts, by sort name.
 func (r *Repo) ListArtists() ([]ArtistSummary, error) {
-	rows, err := r.db.Query(`SELECT a.id, a.mbid, a.name, a.sort_name, a.disambiguation, a.monitored, a.monitor_new, COALESCE(a.profile_id, 0), a.added_at, COALESCE(a.added_by, 0), a.origin_kind, a.origin_name,
+	rows, err := r.db.Query(`SELECT a.id, a.mbid, a.name, a.sort_name, a.disambiguation, a.monitored, a.monitor_new, COALESCE(a.profile_id, 0), a.added_at, COALESCE(a.added_by, 0), a.origin_kind, a.origin_name, a.folder_name,
 		(SELECT COUNT(*) FROM albums WHERE artist_id = a.id),
 		(SELECT COUNT(*) FROM albums WHERE artist_id = a.id AND monitored = 1),
 		(SELECT COUNT(*) FROM albums WHERE artist_id = a.id AND status = 'downloaded')
@@ -234,13 +237,43 @@ func (r *Repo) ListArtists() ([]ArtistSummary, error) {
 	for rows.Next() {
 		var s ArtistSummary
 		a := &s.Artist
-		if err := rows.Scan(&a.ID, &a.MBID, &a.Name, &a.SortName, &a.Disambiguation, &a.Monitored, &a.MonitorNew, &a.ProfileID, &a.AddedAt, &a.AddedBy, &a.Origin.Kind, &a.Origin.Name,
+		if err := rows.Scan(&a.ID, &a.MBID, &a.Name, &a.SortName, &a.Disambiguation, &a.Monitored, &a.MonitorNew, &a.ProfileID, &a.AddedAt, &a.AddedBy, &a.Origin.Kind, &a.Origin.Name, &a.FolderName,
 			&s.Albums, &s.Monitored, &s.Downloaded); err != nil {
 			return nil, fmt.Errorf("scan artist: %w", err)
 		}
 		out = append(out, s)
 	}
 	return out, rows.Err()
+}
+
+// SetArtistFolderName sets the artist's folder name ("" = named after the
+// artist). It moves no file: albums keep the folder they have.
+func (r *Repo) SetArtistFolderName(id int64, name string) error {
+	res, err := r.db.Exec(`UPDATE artists SET folder_name = ? WHERE id = ?`, name, id)
+	if err != nil {
+		return fmt.Errorf("set folder name of artist %d: %w", id, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return fmt.Errorf("set folder name of artist %d: %w", id, sql.ErrNoRows)
+	}
+	return nil
+}
+
+// GetArtistByFolderName finds the artist whose own folder name is name
+// (case-insensitive, exact). With several, the oldest wins.
+func (r *Repo) GetArtistByFolderName(name string) (Artist, bool, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return Artist{}, false, nil
+	}
+	a, err := scanArtist(r.db.QueryRow(`SELECT `+artistColumns+` FROM artists WHERE folder_name != '' AND folder_name = ? COLLATE NOCASE ORDER BY id LIMIT 1`, name))
+	if errors.Is(err, sql.ErrNoRows) {
+		return Artist{}, false, nil
+	}
+	if err != nil {
+		return Artist{}, false, fmt.Errorf("get artist by folder %q: %w", name, err)
+	}
+	return a, true, nil
 }
 
 // SetArtistMonitored switches an artist's monitoring.

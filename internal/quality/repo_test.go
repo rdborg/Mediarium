@@ -110,3 +110,22 @@ func TestRepoCRUDAndSeeding(t *testing.T) {
 		t.Fatalf("delete: %v", err)
 	}
 }
+
+func TestRepoKeepsScoreBeforeSubQuality(t *testing.T) {
+	repo := newRepo(t)
+	p, err := repo.Create(quality.Profile{Name: "Scored", Allowed: []quality.Tier{quality.TierBluray1080p}, Cutoff: quality.TierBluray1080p, ScoreBeforeSubQuality: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := repo.Get(p.ID)
+	if err != nil || !got.ScoreBeforeSubQuality {
+		t.Fatalf("saved profile: %+v, err %v; want the setting kept", got, err)
+	}
+	got.ScoreBeforeSubQuality = false
+	if _, err := repo.Update(got); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := repo.Get(p.ID); again.ScoreBeforeSubQuality {
+		t.Error("setting still on after it was switched off")
+	}
+}

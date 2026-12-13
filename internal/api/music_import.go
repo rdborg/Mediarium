@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"sync"
 	"time"
 
@@ -433,6 +434,29 @@ func (s *Server) resolveScanArtist(ctx context.Context, cache map[string]*scanAr
 	return sa
 }
 
+// scanArtistByFolder returns the library artist whose own folder name is the
+// scanned folder's name (exact, ignoring case), or nil when there is none.
+func (s *Server) scanArtistByFolder(cache map[string]*scanArtist, folderName string) *scanArtist {
+	artist, ok, err := s.MusicRepo.GetArtistByFolderName(folderName)
+	if err != nil || !ok {
+		return nil
+	}
+	key := "folder:" + strconv.FormatInt(artist.ID, 10)
+	if sa, ok := cache[key]; ok {
+		return sa
+	}
+	albums, err := s.MusicRepo.ListAlbums(artist.ID)
+	if err != nil {
+		return nil
+	}
+	sa := &scanArtist{artist: artist, albums: albums}
+	for _, a := range albums {
+		sa.cands = append(sa.cands, music.AlbumCandidate{Title: a.Title, Year: a.Year(), Type: a.Type})
+	}
+	cache[key] = sa
+	return sa
+}
+
 // albumTitlesOf lists the album names of a MusicBrainz artist: from the
 // library when the artist is already in it, otherwise from the music
 // database. An artist that can't be listed has none.
@@ -503,7 +527,13 @@ func (s *Server) matchScannedArtist(ctx context.Context, job *musicScanJob, fold
 
 		var sa *scanArtist
 		var errs []string
+		// A folder an artist has been given by name belongs to that artist,
+		// whatever the tags say: this is how two bands of one name are told apart.
+		sa = s.scanArtistByFolder(cache, folder.Name)
 		for _, name := range scanNames(tags.Artist, folder.Name) {
+			if sa != nil {
+				break
+			}
 			cand := s.resolveScanArtist(ctx, cache, name, userID, hints)
 			if cand.err == "" {
 				sa = cand

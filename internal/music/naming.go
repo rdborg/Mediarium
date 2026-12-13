@@ -1,6 +1,7 @@
 package music
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -29,6 +30,36 @@ func (s Sanitizer) apply(v string) string {
 		return v
 	}
 	return s(v)
+}
+
+// FolderBase is the name the artist's folder is made from: its own folder
+// name when one is set, else the artist's name.
+func (a Artist) FolderBase() string {
+	if n := strings.TrimSpace(a.FolderName); n != "" {
+		return n
+	}
+	return a.Name
+}
+
+// CleanFolderName checks a folder name typed for an artist. "" is fine (the
+// folder is named after the artist). A name with a path separator, or "." or
+// "..", is refused; anything else is cleaned like every other folder name.
+func CleanFolderName(name string, clean Sanitizer) (string, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return "", nil
+	}
+	if strings.ContainsAny(name, `/\`) {
+		return "", errors.New("A folder name can't contain a slash or a backslash.")
+	}
+	if name == "." || name == ".." {
+		return "", errors.New("That isn't a usable folder name.")
+	}
+	out := strings.TrimSpace(clean.apply(name))
+	if out == "" || out == "." || out == ".." {
+		return "", errors.New("That isn't a usable folder name.")
+	}
+	return out, nil
 }
 
 // ArtistFolder is the artist's folder name.
@@ -137,7 +168,7 @@ func UniqueAlbumPath(root string, artist Artist, album Album, taken []Album, cle
 		}
 		return Album{}, false
 	}
-	artistName, albumTitle := artist.Name, album.Title
+	artistName, albumTitle := artist.FolderBase(), album.Title
 	if typed := FolderTitle(albumTitle, album.Type); album.Path == "" {
 		albumTitle = typed
 	} else if typed != albumTitle && strings.EqualFold(filepath.Clean(album.Path), filepath.Clean(AlbumPath(root, artistName, typed, year, clean))) {

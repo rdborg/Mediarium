@@ -873,7 +873,7 @@ small, .hint { line-height: 1.5; }
    The stub is printed paper (cream, dark ink) so a movie reads as a ticket
    at a glance. A row of punched holes marks the tear line, and on hover the
    ticket tears for real: both edges go jagged and the stub hinges away. */
-:root { --paper-top: #f5ead0; --paper-bottom: #e8d6ad; --ink: #2a2113; --ink-dim: #6a5734; --ink-kind: #8a5600; }
+:root { --paper-top: #f5ead0; --paper-bottom: #e8d6ad; --ink: #2a2113; --ink-dim: #6a5734; --ink-kind: #7a4b00; }
 .pcard.kind-movie { filter: drop-shadow(0 0 0.6px var(--rim-strong)) drop-shadow(0 14px 16px var(--lift)); }
 .pcard.kind-movie .pcard-art { clip-path: polygon(0 0, 100% 0, 100.00% 100%, 95.83% 100%, 91.67% 100%, 87.50% 100%, 83.33% 100%, 79.17% 100%, 75.00% 100%, 70.83% 100%, 66.67% 100%, 62.50% 100%, 58.33% 100%, 54.17% 100%, 50.00% 100%, 45.83% 100%, 41.67% 100%, 37.50% 100%, 33.33% 100%, 29.17% 100%, 25.00% 100%, 20.83% 100%, 16.67% 100%, 12.50% 100%, 8.33% 100%, 4.17% 100%, 0.00% 100%); transition: clip-path 0.45s var(--ease-out); }
 .pcard.kind-movie .pcard-body {

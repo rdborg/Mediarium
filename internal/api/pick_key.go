@@ -10,8 +10,10 @@ import (
 // the language first (a release with no language tag or only English before
 // one that adds another language, whatever their quality), then the quality
 // tier (its rank in the profile's own order, so the qualities of a group tie
-// and are told apart by the built-in order), then the profile's preferred-term score. Equal keys are settled by
-// preferOver (indexer priority, protocol, then a cached release).
+// and are told apart by the built-in order), then the profile's preferred-term
+// score. A profile with ScoreBeforeSubQuality swaps those last two: inside one
+// quality group the score comes first and the built-in order only settles
+// equal scores. Equal keys are settled by preferOver (indexer priority, protocol, then a cached release).
 //
 // cached sits between the tier and the score, and is only ever non-zero when
 // the person allowed "a lower score for a cached release": a cached release
@@ -24,6 +26,10 @@ import (
 // preferOver). A release whose seeders are not known is never counted as dead.
 type pickKey struct {
 	alive, language, tier, sub, cached, score int
+	// lateSub is the built-in quality rank when the profile counts the score
+	// first (ScoreBeforeSubQuality): it then sits after the score instead of
+	// in sub, which stays 0.
+	lateSub int
 }
 
 // above reports whether k beats other.
@@ -43,7 +49,10 @@ func (k pickKey) above(other pickKey) bool {
 	if k.cached != other.cached {
 		return k.cached > other.cached
 	}
-	return k.score > other.score
+	if k.score != other.score {
+		return k.score > other.score
+	}
+	return k.lateSub > other.lateSub
 }
 
 // picker takes the best of the releases handed to it, one call to add for
@@ -110,6 +119,9 @@ func (p *picker) best() (int, bool) {
 // keyFor is the pickKey of a release that profile accepts.
 func keyFor(profile quality.Profile, rel parser.Release, res *indexers.Result) pickKey {
 	k := pickKey{alive: 1, language: profile.LanguageRank(rel), tier: profile.TierRank(quality.Classify(rel)), sub: quality.Rank(quality.Classify(rel)), score: profile.ScoreSized(res.Title, res.SizeBytes)}
+	if profile.ScoreBeforeSubQuality {
+		k.lateSub, k.sub = k.sub, 0
+	}
 	if res.SeedersKnown && !res.Cached && res.Seeders <= 0 {
 		k.alive = 0
 	}

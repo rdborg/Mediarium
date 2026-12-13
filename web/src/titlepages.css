@@ -1,0 +1,105 @@
+/* Title pages: hero contrast, action row, season rows, episode rows.
+   Loaded after the other sheets so these small corrections win. */
+
+/* ---- Hero ---------------------------------------------------------------- */
+/* The text column stays over a dark part of the backdrop: nothing shows through
+   until well to the right of it, and what does is dimmed a little. */
+.title-scene img, .title-scene::before, .title-scene::after {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.28) 58%, rgba(0, 0, 0, 0.85) 88%, #000), linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 30%, rgba(0, 0, 0, 0.28) 58%, rgba(0, 0, 0, 0.85) 88%, #000), linear-gradient(180deg, #000 55%, transparent 100%);
+}
+.title-scene img { filter: brightness(0.72); }
+.title-hero .title-year, .title-hero .title-facts dt { color: var(--text-dim); }
+
+/* A tag that does not fit beside the poster wraps instead of being cut off. */
+@media (max-width: 720px) {
+  .title-hero .title-kicker > .state-tag { white-space: normal; border-radius: 14px; text-wrap: balance; }
+}
+
+/* The action row sits right under the chips. A button and its "i" never split. */
+.title-actions { gap: 10px; }
+.btn-tip { display: inline-flex; align-items: center; white-space: nowrap; }
+.title-actions .action-menu { min-width: 0; }
+.title-actions .action-menu .dropdown-btn { min-height: 38px; }
+
+/* ---- Small round help buttons ------------------------------------------- */
+/* The "i" stays 18px; the part you can press is at least 24px, and 44px on a touch screen. */
+button.info-tip, a.info-tip { position: relative; }
+button.info-tip::after, a.info-tip::after { content: ''; position: absolute; inset: -3px; }
+@media (pointer: coarse) {
+  button.info-tip::after, a.info-tip::after { inset: -13px; }
+}
+
+/* ---- Action menu with only the three dots ---------------------------------- */
+.action-menu.icon-only .dropdown-btn { min-width: 32px; width: 32px; min-height: 32px; height: 32px; padding: 0; justify-content: center; }
+.action-menu.icon-only .dropdown-btn > span:not(.sr-only), .action-menu.icon-only .dropdown-btn > svg:last-child { display: none; }
+.action-menu.icon-only .dropdown-btn > svg:first-child { color: var(--text); }
+.action-menu.icon-only .dropdown-btn > svg:first-child path { stroke-width: 3.4; }
+@media (pointer: coarse), (max-width: 720px) {
+  .action-menu.icon-only .dropdown-btn { min-width: 44px; width: 44px; min-height: 44px; height: 44px; }
+}
+
+/* ---- Tick boxes ------------------------------------------------------------- */
+input[type='checkbox'].tick { width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--accent); cursor: pointer; flex: none; }
+input[type='checkbox'].tick:disabled { cursor: default; }
+.tick-label { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; font-size: 0.85rem; color: var(--text-dim); white-space: nowrap; }
+
+/* ---- Season rows ------------------------------------------------------------- */
+.season-head {
+  display: grid; align-items: center; gap: 8px 16px;
+  grid-template-columns: minmax(9rem, 12rem) minmax(6rem, 1fr) 8.5rem 5.5rem 8.5rem auto;
+}
+.season-head h2 { margin: 0; font-size: 1.15rem; }
+.season-head .season-toggle { min-height: 28px; white-space: nowrap; }
+.season-head .sh-tools { display: contents; }
+.season-head .sh-size { color: var(--text-dim); font-size: 0.85rem; white-space: nowrap; }
+.season-head .sh-status { justify-self: start; white-space: nowrap; }
+.season-head .sh-actions { display: flex; align-items: center; gap: 8px; justify-content: flex-end; white-space: nowrap; }
+.season-head .sh-meter { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.season-head .sh-count { font-size: 0.85rem; color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sh-bar { position: relative; flex: 1 1 auto; min-width: 40px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.sh-bar > span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+.sh-bar .sh-aired { background: color-mix(in srgb, var(--text) 18%, transparent); }
+.sh-bar .sh-done { background: var(--hc, var(--accent)); }
+.badge.st-quiet { color: var(--text-dim); }
+.season-toggle { min-height: 24px; font: inherit; font-weight: inherit; }
+.season-head .sh-name { display: flex; align-items: center; min-width: 0; }
+.season-head .sh-name h2 { margin: 0; }
+.season-toggle:hover { color: var(--accent); }
+@media (max-width: 1100px) {
+  .season-head { grid-template-columns: minmax(8rem, 11rem) minmax(5rem, 1fr) auto; }
+  .season-head .sh-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; grid-column: 1 / -1; }
+  .season-head .sh-actions { margin-left: auto; }
+}
+@media (max-width: 720px) {
+  .season-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .season-head .sh-meter { grid-column: 1 / -1; grid-row: 2; }
+  .season-head .sh-tools { grid-row: 3; }
+  .season-toggle { min-height: 44px; }
+}
+
+/* ---- Episode rows ------------------------------------------------------------ */
+.ep-table td:last-child { white-space: nowrap; }
+.ep-table td:last-child .ep-actions { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.ep-table td:last-child button, .ep-table td:last-child .action-menu .dropdown-btn { min-height: 32px; }
+@media (max-width: 720px) {
+  .ep-table td:last-child button { min-height: 44px; }
+}
+
+/* ---- Files: artwork and previews in one folded row ------------------------------- */
+.file-list li.file-group { display: block; }
+.file-list li.file-group > details > summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.file-list li.file-group > details > ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.file-list li.file-group > details > ul > li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* The same two layouts inside the tablet two-pane view, where the pane is narrower than the window. */
+@container (max-width: 860px) {
+  .season-head { grid-template-columns: minmax(8rem, 11rem) minmax(5rem, 1fr) auto; }
+  .season-head .sh-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; grid-column: 1 / -1; }
+  .season-head .sh-actions { margin-left: auto; }
+}
+@container (max-width: 620px) {
+  .season-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .season-head .sh-meter { grid-column: 1 / -1; grid-row: 2; }
+  .season-head .sh-tools { grid-row: 3; }
+}

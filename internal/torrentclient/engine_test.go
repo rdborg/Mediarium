@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -237,5 +238,35 @@ func TestMagnetWithoutPeersGivesUp(t *testing.T) {
 	}
 	if engine.Torrents() != 0 {
 		t.Fatal("the dead magnet must be removed from the engine")
+	}
+}
+
+// TestMagnetWithAnUnusableTrackerDoesNotCrash proves a magnet whose only
+// tracker value is a PHP-serialized list (or a scheme the engine refuses)
+// is added and then gives up, instead of panicking with "unknown scheme".
+func TestMagnetWithAnUnusableTrackerDoesNotCrash(t *testing.T) {
+	old := mediarium.MetadataTimeout
+	mediarium.MetadataTimeout = 200 * time.Millisecond
+	defer func() { mediarium.MetadataTimeout = old }()
+
+	engine, err := mediarium.New(mediarium.Config{DataDir: t.TempDir(), Tunnel: deadDialer{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer engine.Close()
+	blob := `a:1:{s:45:"udp://tracker.invalid:6969/announce";a:3:{s:5:"seeds";i:1;}}`
+	magnet := "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&tr=" +
+		url.QueryEscape(blob) + "&tr=" + url.QueryEscape("wss://tracker.example/announce")
+	_, err = engine.AddMagnetIn(context.Background(), magnet, t.TempDir())
+	if !errors.Is(err, mediarium.ErrNoMetadata) {
+		t.Fatalf("err = %v, want ErrNoMetadata", err)
+	}
+	var de mediarium.DiagError
+	if !errors.As(err, &de) {
+		t.Fatalf("err = %v, want a DiagError", err)
+	}
+	// The serialized list becomes the one udp tracker. The wss address is left out.
+	if d := de.Diagnosis(); d.TrackersTried != 1 {
+		t.Fatalf("diagnosis = %+v, want the unpacked udp tracker and not the wss one", d)
 	}
 }

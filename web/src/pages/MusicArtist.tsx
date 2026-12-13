@@ -10,6 +10,7 @@ import Cover from '../components/Cover'
 import FilesPanel from '../components/FilesPanel'
 import Icon from '../components/Icon'
 import MusicArtistFilters from '../components/MusicArtistFilters'
+import MusicArtistFolder from '../components/MusicArtistFolder'
 import { leftOutCount, listedAlbums } from '../musicFilter'
 import MusicMenu from '../components/MusicMenu'
 import { useMusicPlayer } from '../components/MusicPlayer'
@@ -402,6 +403,8 @@ function ArtistPage() {
         showLeftOut={showFiltered}
         onShowLeftOut={setShowFiltered}
       />
+
+      {admin && <MusicArtistFolder key={`${artist.id}:${artist.folderName ?? ''}`} artist={artist} onArtist={setArtist} />}
 
       {grouped.length === 0 && leftOut === 0 && (
         <div className="empty-state">

@@ -39,13 +39,18 @@ type musicArtistResultPayload struct {
 
 // musicArtistPayload is an artist in the library.
 type musicArtistPayload struct {
-	ID              int64    `json:"id"`
-	MBID            string   `json:"mbid"`
-	Name            string   `json:"name"`
-	SortName        string   `json:"sortName"`
-	Disambiguation  string   `json:"disambiguation,omitempty"`
-	Monitored       bool     `json:"monitored"`
-	MonitorNew      bool     `json:"monitorNew"`
+	ID             int64  `json:"id"`
+	MBID           string `json:"mbid"`
+	Name           string `json:"name"`
+	SortName       string `json:"sortName"`
+	Disambiguation string `json:"disambiguation,omitempty"`
+	Monitored      bool   `json:"monitored"`
+	MonitorNew     bool   `json:"monitorNew"`
+	// FolderName is the artist's own folder name ("" = named after the artist);
+	// FolderPath is the full folder new downloads go to, "" while the music
+	// folder is not set.
+	FolderName      string   `json:"folderName"`
+	FolderPath      string   `json:"folderPath,omitempty"`
 	ProfileID       int64    `json:"profileId"` // 0 = the default profile
 	ProfileName     string   `json:"profileName"`
 	AddedAt         string   `json:"addedAt"`
@@ -121,8 +126,13 @@ func toMusicAlbumPayload(a music.Album) musicAlbumPayload {
 
 func (s *Server) toMusicArtistPayload(a music.Artist, profiles []music.Profile, who func(int64) *userRef) musicArtistPayload {
 	p, _ := s.resolveMusicProfile(profiles, a.ProfileID)
+	folderPath := ""
+	if root := s.musicRoot(); root != "" {
+		folderPath = filepath.Join(root, music.ArtistFolder(a.FolderBase(), music.Sanitizer(s.musicSanitizer())))
+	}
 	return musicArtistPayload{
 		ID: a.ID, MBID: a.MBID, Name: a.Name, SortName: a.SortName, Disambiguation: a.Disambiguation,
+		FolderName: a.FolderName, FolderPath: folderPath,
 		Monitored: a.Monitored, MonitorNew: a.MonitorNew, ProfileID: a.ProfileID, ProfileName: p.Name,
 		AddedAt: a.AddedAt, AddedBy: who(a.AddedBy), CoverURL: artistCoverURL(a.ID), ImageURL: artistCoverURL(a.ID), Manual: a.Manual(),
 	}
@@ -369,7 +379,8 @@ func (s *Server) addArtistFromMusicBrainz(ctx context.Context, mbid, monitor str
 	}
 	artist, added, err := s.MusicRepo.AddArtist(music.Artist{
 		MBID: a.ID, Name: a.Name, SortName: a.SortName, Disambiguation: a.Disambiguation,
-		Monitored: monitor != monitorNone, MonitorNew: monitor != monitorNone, ProfileID: profileID, AddedBy: userID, Origin: how,
+		FolderName: s.defaultArtistFolder(a.Name, a.Disambiguation),
+		Monitored:  monitor != monitorNone, MonitorNew: monitor != monitorNone, ProfileID: profileID, AddedBy: userID, Origin: how,
 	}, albums)
 	if err == nil && len(later) > 0 {
 		s.background(func() {
@@ -389,6 +400,39 @@ func (s *Server) addArtistFromMusicBrainz(ctx context.Context, mbid, monitor str
 		})
 	}
 	return artist, added, err
+}
+
+// defaultArtistFolder is the folder name a new artist starts with: "" (named
+// after the artist) unless another artist in the library has the same name
+// and MusicBrainz gave a disambiguation, then "Name (disambiguation)".
+func (s *Server) defaultArtistFolder(name, disambiguation string) string {
+	d := strings.TrimSpace(disambiguation)
+	if d == "" {
+		return ""
+	}
+	list, err := s.MusicRepo.ListArtists()
+	if err != nil {
+		return ""
+	}
+	if !sameNameInLibrary(name, list) {
+		return ""
+	}
+	folder, err := music.CleanFolderName(name+" ("+d+")", music.Sanitizer(s.musicSanitizer()))
+	if err != nil {
+		return ""
+	}
+	return folder
+}
+
+// sameNameInLibrary reports whether an artist of that name is in the list.
+func sameNameInLibrary(name string, list []music.ArtistSummary) bool {
+	key := music.NormalizeName(name)
+	for _, o := range list {
+		if music.NormalizeName(o.Name) == key {
+			return true
+		}
+	}
+	return false
 }
 
 func groupIDs(groups []musicbrainz.ReleaseGroup) []string {

@@ -73,6 +73,7 @@ func queueDirID(name string) (int64, bool) {
 // links, never the client's files.
 func (s *Server) cleanupWorkDir(dir string, protocol indexers.Protocol) {
 	if protocol == indexers.ProtocolTorrent && s.torrents.activeDir(dir) {
+		s.repointAfterImport(dir)
 		return
 	}
 	if isClientView(dir) {

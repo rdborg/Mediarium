@@ -122,7 +122,7 @@ The request is made when the client starts and the port is taken off the router 
 
 ### For scripts
 
-Administrators only: `GET` and `PUT /api/downloads/torrent-options` (`sequentialDefault`, `skipJunk`, `packOnlyWanted`, `uploadLimitKB`, `portMapping`, `categories`, `categoryByKind`), `GET` and `PUT /api/queue/{id}/torrent` (`sequential` as `default`, `on` or `off`, `downLimitKB`, `upLimitKB`), `PUT /api/queue/{id}/torrent/files` (`skip`, the list of file paths to leave out), and `GET /api/indexers/seed-rules` with `PUT /api/indexers/{id}/seed-rules` (`ratio`, `hours`; `null` follows the global limit, `0` is don't seed, `-1` is no limit). In `torrent-options`, `uploadLimitKB` is `null` for no limit and `0` for no uploading; send `-1` to clear the limit.
+Administrators only: `GET` and `PUT /api/downloads/torrent-options` (`sequentialDefault`, `skipJunk`, `packOnlyWanted`, `uploadLimitKB`, `portMapping`, `seedFromLibrary`, `categories`, `categoryByKind`), `GET` and `PUT /api/queue/{id}/torrent` (`sequential` as `default`, `on` or `off`, `downLimitKB`, `upLimitKB`), `PUT /api/queue/{id}/torrent/files` (`skip`, the list of file paths to leave out), and `GET /api/indexers/seed-rules` with `PUT /api/indexers/{id}/seed-rules` (`ratio`, `hours`; `null` follows the global limit, `0` is don't seed, `-1` is no limit). In `torrent-options`, `uploadLimitKB` is `null` for no limit and `0` for no uploading; send `-1` to clear the limit.
 
 ## Usenet connections
 
@@ -317,6 +317,31 @@ Music can also come from [Soulseek](https://www.slsknet.org), through your own [
 ## Seeding
 
 A finished torrent is imported straight away and keeps seeding in the background until its **seeding goal** is met: the seed ratio limit (`torrent.seed_ratio_limit`, uploaded divided by size, for example 2.0) or the seed time limit (`torrent.seed_time_limit_h`, hours), whichever comes first. A torrent indexer can have rules of its own, and a torrent from it follows those instead (see [Seeding rules for one indexer](#seeding-rules-for-one-indexer)). With both empty, a torrent seeds until Mediarium stops or torrents are switched off. Empty is the default, and it is what a `0` in an older version became when you updated, so nothing changed for you. A `0` in either box now means **don't seed**: the torrent is stopped as soon as it has downloaded and the files stay for the import (a hardlinked library file is not affected). Some trackers need you to share, and private trackers may ban accounts that don't seed. Seeding doesn't survive a restart. When the goal is met the torrent stops and its data is deleted from the downloads folder (see below).
+
+### Seed from the library
+
+You don't need two copies of a torrent's files to seed. There are two ways to have one.
+
+**Hardlinks (nothing to switch on).** When the downloads folder and the library are on the same drive, Mediarium imports with a hardlink. A hardlink is a second name for the same file on the disk, so the data exists once. The torrent keeps seeding from the downloads folder while the library has its own, renamed name for the same data. When seeding is done, the download's name is removed and the library file stays. This is how it works today, for the built-in client and for qBittorrent, Transmission and the other [download clients](#download-clients-qbittorrent-transmission-rdt-client-decypharr). It needs one thing from you: the downloads folder and the library must be one mount in Docker (for example `/data/downloads` and `/data/media` inside one `/data` mount). Two separate mounts are two drives to Docker, and then every import is a copy.
+
+**Keep seeding from my library (off by default).** If a hardlink is not possible, for example because the library is on another drive, an import is a copy and the data is on disk twice until seeding ends. Switch on **Keep seeding from my library** under **Settings > Downloading > Torrents** (`torrent.seed_from_library`, `seedFromLibrary` in `PUT /api/downloads/torrent-options`) to avoid that. It is only for the built-in torrent client. It applies to torrents you add after you switch it on.
+
+What it does, step by step:
+
+1. The torrent downloads and is imported as always. It seeds while this happens.
+2. When the import is done, Mediarium starts the torrent again, reading the files from where they were imported (renamed or not). Every piece is checked against the torrent first. This reads all the data once, so a big torrent takes a while.
+3. Only if every piece is good, the copies in the downloads folder are deleted. A file that is a hardlink of the library file is left alone. If anything doesn't match, nothing is deleted and the torrent keeps seeding from the downloads folder. The activity list says so.
+4. The torrent keeps seeding under the same [seeding rules](#seeding-rules-for-one-indexer), and the upload counter carries on where it was. Files that were not imported (a `.nfo`, a sample) stay in the downloads folder and are seeded from there until the goal is met.
+5. The torrent never downloads or writes anything again. Every half minute Mediarium checks that each library file it seeds from is still there with the same size and time. If you move, rename, replace, edit or delete one of them (an upgrade replaces the file, for example), the torrent stops seeding and the leftover files in the downloads folder go. Nothing in your library is ever deleted by this.
+
+What it doesn't do:
+
+- Seeding still doesn't survive a restart of Mediarium (see above).
+- A file that was changed after the import by Mediarium itself (tags written to a music file, for example) is no longer the same data, so that torrent keeps seeding from the downloads folder.
+- Files taken out of a RAR or ZIP can't be matched to the torrent, so they are not used.
+- A download that was imported in a way that replaced an older file, or that you imported by hand, isn't re-pointed.
+
+**qBittorrent, Transmission and other clients.** Mediarium doesn't move their files and doesn't change where they seed. qBittorrent can move a whole torrent to another folder, but not file by file to renamed library names, so a safe version of this isn't possible there. Use the hardlink setup above: mount one parent folder into both containers, with the same path inside each, leave **Remove from the client after import** off, and set the share limits in the client. The library file and the seeding file are then the same data.
 
 ## Downloads at the same time (the download line)
 

@@ -38,3 +38,14 @@
   .music-hidden-list li .music-hidden-meta { grid-column: 1; grid-row: 2; }
   .music-hidden-list li .btn-sm { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+.music-artist-folder { margin: 0 0 22px; }
+.music-artist-folder .collapsible-label { white-space: nowrap; }
+.music-artist-folder .collapsible-summary { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.music-artist-folder .collapsible-chevron { flex: none; margin-left: auto; }
+.music-folder-body { display: grid; gap: 10px; }
+.music-folder-text { margin: 0; color: var(--text-dim); font-size: 0.9rem; text-wrap: balance; }
+.music-folder-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.music-folder-row input { flex: 1 1 220px; min-width: 0; }
+.music-folder-path { margin: 0; font-size: 0.88rem; overflow-wrap: anywhere; }
+.music-folder-error { margin: 0; font-size: 0.88rem; color: var(--danger); }

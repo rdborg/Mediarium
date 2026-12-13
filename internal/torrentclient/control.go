@@ -50,6 +50,7 @@ type Control struct {
 	downHeld   bool // the torrent is held back to keep to its download limit
 	upHeld     bool
 	complete   []bool
+	seedOnly   bool // the torrent only seeds: the file choice is remembered but never reaches the engine
 
 	// writeFailed is set when the disk refused data. The engine then stops
 	// downloading and the limits must not start it again.
@@ -85,6 +86,15 @@ func NewControl(t *torrent.Torrent) *Control {
 		t.DisallowDataDownload()
 	})
 	return c
+}
+
+// SeedOnly makes the control leave the engine's file priorities alone for good:
+// the torrent only uploads what it has. It is for a torrent that was pointed at
+// files in the library, where nothing may be downloaded or written any more.
+func (c *Control) SeedOnly() {
+	c.mu.Lock()
+	c.seedOnly = true
+	c.mu.Unlock()
 }
 
 // Files lists the torrent's files with how much of each is downloaded.
@@ -140,6 +150,9 @@ func (c *Control) SetSkipped(paths []string) error {
 // applyFilesLocked gives wanted files normal priority and the others none,
 // which is how the engine decides what to request.
 func (c *Control) applyFilesLocked() {
+	if c.seedOnly {
+		return
+	}
 	for _, f := range c.t.Files() {
 		want := torrent.PiecePriorityNormal
 		if c.skip[f.Path()] {

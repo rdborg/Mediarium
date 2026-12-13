@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import LoadFailed from '../components/LoadFailed'
 import AddDialog from '../components/AddDialog'
+import ActionMenu, { type MenuChoice } from '../components/ActionMenu'
 import Icon from '../components/Icon'
 import InfoTip from '../components/InfoTip'
 import PosterCard from '../components/PosterCard'
@@ -28,6 +29,7 @@ import WatchLinks from '../components/WatchLinks'
 import FolderLine from '../components/FolderLine'
 import { originText } from '../origin'
 import { useOwned } from '../useOwned'
+import { usePendingRequest } from '../usePendingRequest'
 import LocateDialog from '../components/LocateDialog'
 import TitleEvents from '../components/TitleEvents'
 import SearchStatus from '../components/SearchStatus'
@@ -40,7 +42,8 @@ import { useModules } from '../ModulesContext'
 import { formatBytes, qualityText } from '../format'
 import { rescanMessage } from '../rescanMessage'
 import { movieFileToReplace, replaceQuestion } from '../replaceFile'
-import { api, can, isAdmin, type DiscoverMovie, type MovieDetail as MovieDetailData, type SearchResult } from '../api'
+import ReplaceCompare from '../components/ReplaceCompare'
+import { api, can, isAdmin, isViewer, type RequestStatus, type DiscoverMovie, type MovieDetail as MovieDetailData, type SearchResult } from '../api'
 import { useLive } from '../useLive'
 import { useConfirm } from '../components/ConfirmProvider'
 import { removeOption } from '../diskUsage'
@@ -177,6 +180,25 @@ function MoviePage() {
   useEffect(reload, [id])
   // What the library card says about this movie, with the download queue: Downloading 43%, Pending, Paused, Failed.
   const owned = useOwned()
+  // An account that has to ask sees "Request", and a request that is still waiting.
+  const viewer = isViewer(me)
+  const [reqStatus, setReqStatus] = useState<RequestStatus | null>(null)
+  useEffect(() => {
+    if (viewer) return
+    api.requestStatus().then(setReqStatus).catch(() => setReqStatus(null))
+  }, [viewer])
+  const asksToAdd = !!reqStatus?.asksToAdd
+  const { request: pending, reload: reloadRequest } = usePendingRequest('movie', movie?.title, movie?.year, !viewer && !!movie && !movie.libraryId)
+  async function cancelRequest() {
+    if (!pending) return
+    try {
+      await api.deleteRequest(pending.id)
+      toast.success(t('Request cancelled.'))
+      reloadRequest()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e))
+    }
+  }
   // Only a title in the library changes by itself (a download starts, finishes); the details of one that isn't don't need re-reading.
   useLive(() => api.tmdbMovieDetail(id).then((m) => m.tmdbId === id && setMovie(m)).catch(() => undefined), 5000, !!movie?.libraryId)
 
@@ -271,16 +293,21 @@ function MoviePage() {
     if (!libraryId) return
     let replace = replaceFile ?? false
     if (replaceFile === undefined) {
-      const old = movie ? movieFileToReplace({ status: movie.status ?? '', filePath: movie.filePath, quality: movie.quality, sizeBytes: diskBytes }) : null
+      const old = movie ? movieFileToReplace({ status: movie.status ?? '', filePath: movie.filePath, quality: movie.quality, sizeBytes: diskBytes, fileInfo: movie.fileInfo, releaseGroup: movie.releaseGroup }) : null
       if (old) {
         const q = replaceQuestion([old], r)
         const answer = await confirm({
           title: q.title,
-          body: q.lines.map((line) => (
-            <p key={line} className="confirm-break">
-              {line}
-            </p>
-          )),
+          body: (
+            <>
+              <ReplaceCompare file={{ ...old, score: r.currentScore }} release={r} />
+              {q.lines.map((line) => (
+                <p key={line} className="confirm-break">
+                  {line}
+                </p>
+              ))}
+            </>
+          ),
           confirmLabel: t('Replace'),
           cancelLabel: t('Cancel'),
         })
@@ -338,6 +365,22 @@ function MoviePage() {
   const writers = crewWith(movie.crew, 'Writer')
   const stateKey = !inLibrary ? null : movie.status === 'downloaded' ? 'downloaded' : movie.status === 'downloading' ? 'downloading' : monitored === false ? 'added' : 'searching'
   const state = stateKey ? (owned.movies.get(movie.tmdbId)?.state ?? describeState(stateKey)) : null
+  // The things you do rarely, folded into one menu so Watch and the searches stay in front.
+  const hasFile = movie.status === 'downloaded' && !!movie.filePath
+  const manageChoices: MenuChoice[] = [
+    ...(can(me, 'manage') && hasFile ? [{ id: 'smaller', label: t('Replace with a smaller version'), hint: t('For a movie you moved to a lower quality profile, 4K to 1080p say. Looks for a smaller release the profile accepts, downloads it, and only then removes the big file.') }] : []),
+    ...(admin && (hasFile || movie.status === 'missing') ? [{ id: 'rescan', label: t('Rescan files'), hint: movie.filePath ? t('Looks at the file on your disk again: if it was deleted by hand the movie is wanted again, and a renamed file is found.') : t("Looks in the movie's folder for a video file you put there by hand and adds it to the movie.") }] : []),
+    ...(admin && hasFile ? [{ id: 'unlink', label: t('Unlink file'), hint: t('Detach this movie from its file and keep the file on your disk') }] : []),
+    ...(admin && hasFile ? [{ id: 'delete', label: t('Delete file'), hint: t('Delete the file and keep the movie'), danger: true }] : []),
+    ...(admin ? [{ id: 'remove', label: t('Remove'), danger: true }] : []),
+  ]
+  function onManage(id: string) {
+    if (id === 'smaller') void replaceSmaller()
+    else if (id === 'rescan') void rescan()
+    else if (id === 'unlink') void unlinkFile()
+    else if (id === 'delete') void deleteFile()
+    else if (id === 'remove') void onRemove()
+  }
 
   return (
     <div>
@@ -358,77 +401,63 @@ function MoviePage() {
           imdbId: movie.imdbId,
         }}
         status={
-          state && (
+          state ? (
             <span className={`state-tag st-${state.key}`} title={state.hint}>
               <Icon name={state.icon} size={13} /> {state.label}
               {movie.quality ? ` · ${qualityText(movie.quality)}` : ''}
             </span>
-          )
+          ) : pending ? (
+            <span className="state-tag st-pending" title={t('A request for this movie is waiting for an administrator.')}>
+              <Icon name="clock" size={13} /> {pending.requestedBy === me?.id ? t('Requested by you · waiting for approval') : t('Requested by {name} · waiting for approval', { name: pending.requester || '?' })}
+            </span>
+          ) : undefined
         }
         actions={
           inLibrary ? (
             <>
               {movie.status === 'downloaded' && <WatchLinks tmdbId={movie.tmdbId} kind="movie" />}
               {can(me, 'manage') && (
-                <button className={movie.status === 'downloaded' ? 'btn-with-icon' : 'primary btn-with-icon'} onClick={searchNow} disabled={searchingNow || movie.status === 'downloading'}>
-                  <Icon name="search" size={16} /> {searchingNow ? t('Searching…') : movie.status === 'downloaded' ? t('Look for a better copy') : t('Find and download now')}
-                </button>
-              )}
-              {can(me, 'manage') && (
-                <InfoTip
-                  text={
-                    movie.status === 'downloaded'
-                      ? t('Searches your indexers right now for a better release than the file you have. It only looks when "Better versions" is on and the file is below the profile\'s cutoff.')
-                      : t('Searches your indexers right now and starts the best release for the quality profile, even if the movie is not monitored.')
-                  }
-                />
-              )}
-              {can(me, 'manage') && movie.status === 'downloaded' && movie.filePath && (
-                <button className="btn-with-icon" onClick={() => void replaceSmaller()} disabled={shrinking}>
-                  <Icon name="download" size={16} /> {shrinking ? t('Searching…') : t('Replace with a smaller version')}
-                </button>
-              )}
-              {can(me, 'manage') && movie.status === 'downloaded' && movie.filePath && (
-                <InfoTip text={t('For a movie you moved to a lower quality profile, 4K to 1080p say. Looks for a smaller release the profile accepts, downloads it, and only then removes the big file.')} />
+                <span className="btn-tip">
+                  <button className={movie.status === 'downloaded' ? 'btn-with-icon' : 'primary btn-with-icon'} onClick={searchNow} disabled={searchingNow || movie.status === 'downloading'}>
+                    <Icon name="search" size={16} /> {searchingNow ? t('Searching…') : movie.status === 'downloaded' ? t('Look for a better copy') : t('Find and download now')}
+                  </button>
+                  <InfoTip
+                    text={
+                      movie.status === 'downloaded'
+                        ? t('Searches your indexers right now for a better release than the file you have. It only looks when "Better versions" is on and the file is below the profile\'s cutoff.')
+                        : t('Searches your indexers right now and starts the best release for the quality profile, even if the movie is not monitored.')
+                    }
+                  />
+                </span>
               )}
               {can(me, 'releases') && (
-                <button className="btn-with-icon" onClick={() => chooseRelease()} disabled={searching}>
-                  <Icon name="list" size={16} /> {searching ? t('Loading…') : t('Choose a release')}
-                </button>
+                <span className="btn-tip">
+                  <button className="btn-with-icon" onClick={() => chooseRelease()} disabled={searching}>
+                    <Icon name="list" size={16} /> {searching ? t('Loading…') : t('Choose a release')}
+                  </button>
+                  <InfoTip text={t('Lists every release your indexers found for this movie, so you can pick one yourself instead of letting Mediarium choose.')} />
+                </span>
               )}
-              {can(me, 'releases') && <InfoTip text={t('Lists every release your indexers found for this movie, so you can pick one yourself instead of letting Mediarium choose.')} />}
-              {admin && ((movie.status === 'downloaded' && movie.filePath) || movie.status === 'missing') && (
-                <button className="btn-with-icon" onClick={() => void rescan()} disabled={rescanning} title={movie.filePath ? t('Looks at the file on your disk again: if it was deleted by hand the movie is wanted again, and a renamed file is found.') : t("Looks in the movie's folder for a video file you put there by hand and adds it to the movie.")}>
-                  <Icon name="folder" size={16} /> {rescanning ? t('Checking…') : t('Rescan files')}
-                </button>
-              )}
-              {admin && movie.status === 'downloaded' && movie.filePath && (
-                <button className="btn-with-icon" onClick={() => void unlinkFile()} title={t('Detach this movie from its file and keep the file on your disk')}>
-                  <Icon name="folder" size={16} /> {t('Unlink file')}
-                </button>
-              )}
-              {admin && movie.status === 'downloaded' && movie.filePath && (
-                <button className="btn-with-icon danger-ghost" onClick={() => void deleteFile()} title={t('Delete the file and keep the movie')}>
-                  <Icon name="trash" size={16} /> {t('Delete file')}
-                </button>
-              )}
-              {admin && (
-                <button className="btn-with-icon danger-ghost" onClick={onRemove}>
-                  <Icon name="trash" size={16} /> {t('Remove')}
+              {manageChoices.length > 0 && <ActionMenu label={t('Manage')} icon="sliders" choices={manageChoices} onPick={onManage} disabled={rescanning || shrinking} />}
+            </>
+          ) : (
+            <>
+              <button className="primary btn-with-icon big" onClick={() => setAdding(true)} disabled={!!pending}>
+                <Icon name="plus" size={18} /> {asksToAdd ? t('Request') : t('Add to library')}
+              </button>
+              {pending && pending.requestedBy === me?.id && (
+                <button className="btn-with-icon big" onClick={() => void cancelRequest()}>
+                  <Icon name="x" size={18} /> {t('Cancel request')}
                 </button>
               )}
             </>
-          ) : (
-            <button className="primary btn-with-icon big" onClick={() => setAdding(true)}>
-              <Icon name="plus" size={18} /> {t('Add to library')}
-            </button>
           )
         }
       >
         {inLibrary && movie.status === 'missing' && movie.libraryId && <SearchStatus kind="movie" id={movie.libraryId} />}
         {inLibrary && (
           <div className="title-controls">
-            <Switch checked={monitored ?? true} onChange={toggleMonitored} disabled={!can(me, 'manage')} label={<span className="has-tip">{t('Monitored')}<InfoTip text={t('Mediarium keeps searching and downloads a release when one turns up. Switch it off to leave this movie alone; files you already have stay where they are.')} /></span>} description={monitored ?? true ? t('Keeps looking until it finds this movie.') : t('Not looking for this movie. Files you already have stay where they are.')} />
+            <Switch checked={monitored ?? true} onChange={toggleMonitored} disabled={!can(me, 'manage')} label={<span className="has-tip">{t('Monitored')}<InfoTip text={t('Mediarium keeps searching and downloads a release when one turns up. Switch it off to leave this movie alone; files you already have stay where they are.')} /></span>} description={monitored ?? true ? (movie.status === 'downloaded' ? t('Keeps looking for a better copy.') : t('Keeps looking until it finds this movie.')) : t('Not looking for this movie. Files you already have stay where they are.')} />
             <ProfilePicker kind="movie" itemId={movie.libraryId!} onMoved={reload}>
               {movie.libraryId && <TitleTags kind="movie" id={movie.libraryId} />}
             </ProfilePicker>
@@ -466,10 +495,14 @@ function MoviePage() {
       {adding && (
         <AddDialog
           target={{ kind: 'movie', tmdbId: movie.tmdbId, title: movie.title, year: movie.year, posterUrl: movie.posterUrl, overview: movie.overview }}
-          onClose={() => setAdding(false)}
+          onClose={() => {
+            setAdding(false)
+            reloadRequest()
+          }}
           onAdded={() => {
             setAdding(false)
             reload()
+            reloadRequest()
           }}
         />
       )}

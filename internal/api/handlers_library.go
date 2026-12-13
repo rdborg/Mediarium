@@ -110,6 +110,12 @@ type searchResultPayload struct {
 	// Categories are the indexer's category numbers of the release. Only set for
 	// a book search, where the list shows them.
 	Categories []int `json:"categories,omitempty"`
+	// UpgradeNote says why the release counts as an upgrade over the file the
+	// title has now, and CurrentScore is that file's score in the profile. Both
+	// feed the comparison shown before a file is replaced; only set for a
+	// search on a movie that has a file.
+	UpgradeNote  string `json:"upgradeNote,omitempty"`
+	CurrentScore *int   `json:"currentScore,omitempty"`
 }
 
 // toSearchResultPayload builds a search result for the UI. Its download URL

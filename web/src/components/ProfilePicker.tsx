@@ -1,13 +1,16 @@
 import { sortProfiles } from './qualityBlurb'
 import { useEffect, useMemo, useState } from 'react'
 import { defaultProfileFor } from '../profileDefaults'
-import { api, can, isAdmin, type QualityProfile, type SeasonPackChoice, type SourcePref } from '../api'
+import { api, can, isAdmin, type QualityProfile, type RollingWindowState, type SeasonPackChoice, type SourcePref } from '../api'
 import MoveToFolderDialog from './MoveToFolderDialog'
 import { useAuth } from '../AuthContext'
 import { t } from '../i18n'
 import InfoTip from './InfoTip'
 import HelpLink from './HelpLink'
 import { useToast } from './Toast'
+
+// How many episodes the Keep ahead choice offers (a value set elsewhere is added to the list).
+const ROLLING_CHOICES = [1, 2, 3, 5, 10, 20]
 
 const SOURCE_NAME: Record<string, string> = { both: t('Usenet and torrents'), usenet: t('Usenet only'), torrent: t('Torrents only') }
 
@@ -32,6 +35,8 @@ function Picker({ kind, itemId, onMoved, children }: { kind: 'movie' | 'series';
   // Shows only: the show's own choice about season packs, and what the default is.
   const [seasonPack, setSeasonPack] = useState<SeasonPackChoice>('')
   const [defaultPacks, setDefaultPacks] = useState(false)
+  // Shows only: the rolling window (episodes kept ahead of the last one watched, 0 = off).
+  const [rolling, setRolling] = useState<RollingWindowState>({ episodes: 0, active: false })
   // More than one library folder: which one the next files go to ('' = the main one).
   const [folders, setFolders] = useState<string[]>([])
   const [root, setRoot] = useState('')
@@ -57,6 +62,7 @@ function Picker({ kind, itemId, onMoved, children }: { kind: 'movie' | 'series';
       })
       .catch(() => undefined)
     if (kind === 'series') api.getSettings().then((st) => setDefaultPacks(!!st.seasonPacks)).catch(() => undefined)
+    if (kind === 'series') api.seriesRollingWindow(itemId).then(setRolling).catch(() => undefined)
     api
       .libraryFolders()
       .then((f) => setFolders(kind === 'movie' ? f.movies : f.tv))
@@ -147,6 +153,19 @@ function Picker({ kind, itemId, onMoved, children }: { kind: 'movie' | 'series';
     }
   }
 
+  async function chooseRolling(next: number) {
+    const previous = rolling
+    setRolling({ ...rolling, episodes: next })
+    try {
+      const st = await api.setSeriesRollingWindow(itemId, next)
+      setRolling(st)
+      toast.success(next === 0 ? t('Saved: the rolling window is off.') : t('Saved: this show keeps the next {n} episodes ahead of what you have watched.', { n: next }))
+    } catch (e) {
+      setRolling(previous)
+      toast.error(e instanceof Error ? e.message : String(e))
+    }
+  }
+
   if (current === null || profiles.length === 0) return null
   const defaultName = profiles.find((p) => p.id === defaultId)?.name ?? t('default')
 
@@ -200,6 +219,23 @@ function Picker({ kind, itemId, onMoved, children }: { kind: 'movie' | 'series';
             <option value="off">{t('Episode by episode')}</option>
             <option value="wait">{t('Wait for the whole season, then take the pack')}</option>
           </select>
+        </label>
+      )}
+      {kind === 'series' && (
+        <label>
+          <span className="has-tip">
+            {t('Keep ahead')}
+            <InfoTip text={t('Keeps only the next episodes after the last one you watched, and stops looking for the others. It moves forward as you watch. Needs the media server watch reading to be on. Files are never deleted.')} />
+          </span>
+          <select value={rolling.episodes} onChange={(e) => void chooseRolling(Number(e.target.value))}>
+            <option value={0}>{t('Off')}</option>
+            {(ROLLING_CHOICES.includes(rolling.episodes) || rolling.episodes === 0 ? ROLLING_CHOICES : [...ROLLING_CHOICES, rolling.episodes].sort((a, b) => a - b)).map((n) => (
+              <option key={n} value={n}>
+                {n === 1 ? t('1 episode') : t('{n} episodes', { n })}
+              </option>
+            ))}
+          </select>
+          {rolling.episodes > 0 && rolling.note && <small style={{ textWrap: 'balance', maxWidth: '26rem' }}>{rolling.note}</small>}
         </label>
       )}
       {folders.length > 1 && (

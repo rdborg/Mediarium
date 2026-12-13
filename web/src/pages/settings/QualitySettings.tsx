@@ -185,6 +185,53 @@ function LanguageSection() {
   )
 }
 
+// Languages whose titles are searched for besides the audio languages (search.languages).
+function TitleLanguagesSection() {
+  const langs = useAutosaveSetting<string>(
+    (s) => s.searchLanguages ?? '',
+    (v) => ({ searchLanguages: v }),
+    (saved) => (saved ? t('Saved: titles are also searched in {languages}.', { languages: saved.split(',').map((l) => (l === ORIGINAL ? t('Original language') : l)).join(', ') }) : t('Saved: only the audio languages are used for titles.')),
+    '',
+  )
+  const list = langs.value.split(',').map((l) => l.trim()).filter(Boolean)
+  const name = (l: string) => (l === ORIGINAL ? t('Original language of the title') : l)
+  const free = [ORIGINAL, ...AUDIO_LANGUAGES].filter((l) => !list.includes(l))
+  const busy = !langs.loaded || langs.saving
+  const save = (next: string[]) => void langs.change(next.join(','))
+  return (
+    <section className="card">
+      <h2><TipLabel help="quality#releases-named-in-your-language">{t('Also search titles in')}</TipLabel></h2>
+      <p style={{ color: 'var(--text-dim)' }}>
+        {t("A film or show is often posted under its local title. Choose languages here and Mediarium also searches your indexers for the titles TMDB lists in them, such as the Russian name, and takes releases named that way. It uses at most four extra titles for each movie or show. This doesn't change which audio language you want. Empty means English and the audio languages above only.")}
+      </p>
+      {list.length > 0 && (
+        <ol className="lang-order">
+          {list.map((l) => (
+            <li key={l}>
+              <span className="lang-name">{name(l)}</span>
+              <button type="button" className="icon-btn" disabled={busy} onClick={() => save(list.filter((x) => x !== l))} aria-label={t('Remove {name}', { name: name(l) })} title={t('Remove')}>
+                <Icon name="x" size={14} />
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {free.length > 0 && list.length < 6 && (
+        <label className="field" style={{ maxWidth: 320 }}>
+          <span>{t('Add a language')}</span>
+          <Dropdown
+            label={t('Add a language')}
+            value=""
+            options={[{ value: '', label: t('Choose a language') }, ...free.map((l) => ({ value: l, label: name(l) }))]}
+            onChange={(v) => v && save([...list, v])}
+            disabled={busy}
+          />
+        </label>
+      )}
+    </section>
+  )
+}
+
 function AdvancedSection({ value, loaded, saving, change }: { value: boolean; loaded: boolean; saving: boolean; change: (v: boolean) => void }) {
   return (
     <section className="card">
@@ -220,6 +267,7 @@ export default function QualitySettings() {
       <ProfileSimulator />
       {advanced.value && <CustomFormatsSection rev={formatsRev} onChanged={() => setProfilesRev((n) => n + 1)} />}
       <LanguageSection />
+      <TitleLanguagesSection />
       <SizeLimitsCard />
       <MusicProfilesSection />
       <MusicFiltersCard />

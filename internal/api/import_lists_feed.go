@@ -7,6 +7,7 @@ import (
 	"github.com/rdborg/mediarium/internal/announce"
 	"github.com/rdborg/mediarium/internal/importlists"
 	"github.com/rdborg/mediarium/internal/indexers"
+	"github.com/rdborg/mediarium/internal/parser"
 )
 
 // RSS feed lists (#160, mirisbowring). The titles a feed names are added like
@@ -44,12 +45,30 @@ func feedListItems(entries []importlists.FeedEntry, media string) []importlists.
 	return out
 }
 
+// feedGrabEntries are the entries whose release may be downloaded: those of
+// the kinds the list is for, so a "Movies only" list never fetches episodes or
+// season packs for the shows in the library (#250).
+func feedGrabEntries(entries []importlists.FeedEntry, media string) []importlists.FeedEntry {
+	wanted := wantedKinds(media)
+	var out []importlists.FeedEntry
+	for _, e := range entries {
+		kind := "movie"
+		if e.TVDBID > 0 || isTVRelease(parser.Parse(e.Title)) {
+			kind = "tv"
+		}
+		if wanted[kind] {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
 // grabFromFeed offers the feed's releases to the automatic download check. It
 // returns how many were sent to the download line.
 func (s *Server) grabFromFeed(ctx context.Context, l importList, entries []importlists.FeedEntry) int {
 	d := ircDecider{s: s, by: l.origin()}
 	grabbed, checked := 0, 0
-	for _, e := range entries {
+	for _, e := range feedGrabEntries(entries, l.Media) {
 		if ctx.Err() != nil || checked >= maxFeedGrabChecks {
 			break
 		}

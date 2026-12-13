@@ -629,6 +629,13 @@ func (s *Server) processImportList(ctx context.Context, l importList, res *listR
 				continue
 			}
 		}
+		// A title noted on an earlier read (kept because it failed or was
+		// filtered) is checked against the list's kinds too, so editing a list
+		// to "Movies only" stops the shows it had already noted (#250).
+		if !wanted[kind] {
+			res.wrongKind++
+			continue
+		}
 		if s.titleInLibrary(kind, tmdbID) {
 			s.recordSeen(l.ID, ref, kind, tmdbID, it.Title, it.Year, rating, "in-library")
 			res.inLibrary++

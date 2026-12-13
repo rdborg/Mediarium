@@ -163,6 +163,9 @@ func (s *Server) handleMovieSearch(w http.ResponseWriter, r *http.Request) {
 		p.Blocklisted = releaseBlocked(blocked, res, blocklist.Scope{MovieID: m.ID})
 		p.addReasonList(rejectionReasonsSized(res.Title, res.SizeBytes, profile, m.Status == library.StatusDownloaded, m.Quality, m.ReleaseTitle, keeps))
 		p.addReasons("size", sizeReasons(res.Title, res.SizeBytes))
+		if m.Status == library.StatusDownloaded {
+			p.UpgradeNote, p.CurrentScore = upgradeNote(profile, m.Quality, m.ReleaseTitle, res.Title, res.SizeBytes, p.Reasons)
+		}
 		if beforeHome && looksLikeHomeCopy(res.Title) {
 			p.addReasons("release", []string{cinemaCopyWarning})
 		}

@@ -124,6 +124,15 @@ export default function TorrentOptionsPanel({ listenPort, variant = 'activity' }
             description={t('Off by default: a torrent can name any tracker or web seed, and one on your home network or this computer could be used to reach things there. Turn it on only if you run a tracker or web seed at home. Applies when Mediarium restarts.')}
           />
           <Switch
+            checked={opts.seedFromLibrary}
+            disabled={busy}
+            onChange={(on) => void save({ seedFromLibrary: on }, t('Saved. It applies to torrents you add from now on.'))}
+            label={t('Keep seeding from my library')}
+            tip={t('Every piece is checked against the torrent first. If a library file was changed, or you move or delete it, the torrent stops seeding. Nothing in your library is ever deleted.')}
+            learnMore="downloads#seed-from-the-library"
+            description={t('After the import, the torrent seeds from the file in your library and the extra copy in the downloads folder is removed. A hardlinked import already needs no extra space.')}
+          />
+          <Switch
             checked={opts.sequentialDefault}
             disabled={busy}
             onChange={(on) => void save({ sequentialDefault: on }, t('Saved.'))}

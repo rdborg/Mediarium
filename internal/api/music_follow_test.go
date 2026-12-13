@@ -119,3 +119,42 @@ func TestRefreshPicksUpNewReleasesOfFollowedArtists(t *testing.T) {
 		t.Fatalf("an unfollowed artist is not checked: %+v", none)
 	}
 }
+
+func TestUpdateArtistFolderName(t *testing.T) {
+	e := newMusicEnv(t)
+	artist := e.addArtist(t, "none")
+	url := fmt.Sprintf("%s/api/music/artists/%v", e.base, artist["id"])
+	tests := []struct {
+		name   string
+		send   any
+		status int
+		want   string // folderName in the answer
+	}{
+		{"a name", "Ankor (Death Metal)", http.StatusOK, "Ankor (Death Metal)"},
+		{"cleaned like other folder names", "  Ankor  ", http.StatusOK, "Ankor"},
+		{"a slash", "a/b", http.StatusBadRequest, ""},
+		{"a backslash", `a\b`, http.StatusBadRequest, ""},
+		{"dot dot", "..", http.StatusBadRequest, ""},
+		{"empty goes back to the name", "", http.StatusOK, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			status, body := doJSONStatus(t, e.client, http.MethodPut, url, map[string]any{"folderName": tt.send})
+			if status != tt.status {
+				t.Fatalf("status %d: %s", status, body)
+			}
+			if tt.status == http.StatusOK {
+				got := getJSON[map[string]any](t, e.client, url)
+				if got["folderName"] != tt.want {
+					t.Errorf("folderName %v, want %q", got["folderName"], tt.want)
+				}
+			}
+		})
+	}
+	// Leaving the field out changes nothing.
+	postJSONMethod[map[string]any](t, e.client, http.MethodPut, url, map[string]any{"folderName": "Kept"}, http.StatusOK)
+	got := postJSONMethod[map[string]any](t, e.client, http.MethodPut, url, map[string]any{"monitored": true}, http.StatusOK)
+	if got["folderName"] != "Kept" {
+		t.Errorf("an unrelated change kept %v", got["folderName"])
+	}
+}

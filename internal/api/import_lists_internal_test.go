@@ -168,3 +168,30 @@ func TestQuotaWording(t *testing.T) {
 		}
 	}
 }
+
+func TestFeedGrabEntries(t *testing.T) {
+	entries := []importlists.FeedEntry{
+		{Title: "Some.Movie.2025.1080p.WEB-DL"},
+		{Title: "Some.Show.S02.German.1080p.WEB"},
+		{Title: "Some.Show.S01E04.720p.HDTV"},
+		{Title: "Daily.Show.2026.12.12.1080p.WEB"},
+		{Title: "Named.Only.By.Id.1080p", TVDBID: 7},
+	}
+	tests := []struct {
+		media string
+		want  []string
+	}{
+		{"movie", []string{entries[0].Title}},
+		{"tv", []string{entries[1].Title, entries[2].Title, entries[3].Title, entries[4].Title}},
+		{"both", []string{entries[0].Title, entries[1].Title, entries[2].Title, entries[3].Title, entries[4].Title}},
+	}
+	for _, tt := range tests {
+		var got []string
+		for _, e := range feedGrabEntries(entries, tt.media) {
+			got = append(got, e.Title)
+		}
+		if strings.Join(got, "|") != strings.Join(tt.want, "|") {
+			t.Errorf("media %q: got %v, want %v", tt.media, got, tt.want)
+		}
+	}
+}

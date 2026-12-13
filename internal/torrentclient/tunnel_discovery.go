@@ -21,10 +21,12 @@ import (
 // that can't be looked up that way is dropped: it is never tried on the home
 // connection.
 
-// resolveTrackers replaces the hostnames of udp:// trackers in spec with the
-// addresses the tunnel's DNS gives. It does nothing without a tunnel that is
-// carrying UDP.
+// resolveTrackers keeps only tracker addresses the engine can announce to,
+// and, while discovery goes through the tunnel, replaces the hostnames of
+// udp:// trackers with the addresses the tunnel's DNS gives. The hostname
+// rewrite does nothing without a tunnel that is carrying UDP.
 func (c *Client) resolveTrackers(ctx context.Context, spec *torrent.TorrentSpec) {
+	spec.Trackers = usableTrackers(spec.Trackers)
 	if !c.cfg.DiscoverThroughTunnel || c.cfg.Tunnel == nil {
 		return
 	}

@@ -61,6 +61,8 @@ func rankStepOf(profile quality.Profile, hi *indexers.Result, lo *indexers.Resul
 		return stepCached, hk, lk
 	case hk.score != lk.score:
 		return stepScore, hk, lk
+	case hk.lateSub != lk.lateSub:
+		return stepGroup, hk, lk
 	case newerSameName(hi, lo) == hi:
 		return stepNewer, hk, lk
 	case indexerRank(hi.Priority) < indexerRank(lo.Priority):

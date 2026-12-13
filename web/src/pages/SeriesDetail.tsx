@@ -17,6 +17,10 @@ import Switch from '../components/Switch'
 import MonitorModePicker from '../components/MonitorModePicker'
 import TitleHero from '../components/TitleHero'
 import WatchLinks from '../components/WatchLinks'
+import ActionMenu, { type MenuChoice } from '../components/ActionMenu'
+import { seriesState } from '../components/state'
+import { useOwned } from '../useOwned'
+import { dayLabel } from '../releaseDates'
 import FolderLine from '../components/FolderLine'
 import { originText } from '../origin'
 import LocateDialog from '../components/LocateDialog'
@@ -53,9 +57,10 @@ import { useDocumentTitle } from '../documentTitle'
 import { localDate } from '../bookSeries'
 import { entryDay, entryTime, readZonePref, resolveZone } from '../airTime'
 import { locale, plural, t } from '../i18n'
-import { monitoringSummary, readSeasonsOpen, rememberSeasonsOpen, seasonStartsOpen, type SeasonsOpen } from '../seriesView'
+import { monitoringSummary, readSeasonsOpen, rememberSeasonsOpen, seasonStartsOpen, seasonStatus, type SeasonsOpen } from '../seriesView'
 import { sumBytes } from '../diskTotals'
 import { episodeFilesToReplace, replaceQuestion } from '../replaceFile'
+import ReplaceCompare from '../components/ReplaceCompare'
 
 // A target for interactive search: one episode, or a whole season (no
 // episode set) which only offers season packs.
@@ -96,6 +101,8 @@ function SeriesPage() {
   const seriesId = Number(id)
   const navigate = useNavigate()
   const [series, setSeries] = useState<SeriesDetailData | null>(null)
+  // What the library card says about this show, with the download queue: Partial 110/212, Downloading 40%.
+  const owned = useOwned()
   useDocumentTitle(series?.title)
   const [tv, setTv] = useState<TVDetail | null>(null)
   const [error, setError] = useState('')
@@ -194,11 +201,16 @@ function SeriesPage() {
         const q = replaceQuestion(old, r)
         const answer = await confirm({
           title: q.title,
-          body: q.lines.map((line) => (
-            <p key={line} className="confirm-break">
-              {line}
-            </p>
-          )),
+          body: (
+            <>
+              {old.length === 1 && <ReplaceCompare file={old[0]} release={r} />}
+              {q.lines.map((line) => (
+                <p key={line} className="confirm-break">
+                  {line}
+                </p>
+              ))}
+            </>
+          ),
           confirmLabel: t('Replace'),
           cancelLabel: t('Cancel'),
         })
@@ -409,7 +421,7 @@ function SeriesPage() {
     }
   }
 
-  if (!series) return loadError || error ? <LoadFailed message={loadError || error} /> : <p>{t('Loading…')}</p>
+  if (!series) return loadError || error ? <LoadFailed message={loadError || error} /> : <div className="skeleton" style={{ height: 380, borderRadius: 22 }} />
 
   const creators = crewWith(tv?.crew, 'Creator')
   const today = localDate(new Date())
@@ -433,11 +445,40 @@ function SeriesPage() {
   // Unless the person chose otherwise (seasonsMode), seasons start folded,
   // except the one that needs attention: the latest with missing episodes, or
   // else the latest season.
-  const attention = [...seasons].reverse().find(([, eps]) => eps.some(isMissing))?.[0] ?? seasons[seasons.length - 1]?.[0]
+  const attention = [...seasons].reverse().find(([, eps]) => eps.some((e) => isMissing(e) && e.monitored))?.[0] ?? seasons[seasons.length - 1]?.[0]
   const isOpen = (season: number) => openSeasons[season] ?? seasonStartsOpen(seasonsMode, season, attention)
   const monitoring = monitoringSummary(series.monitored, series.episodes, today)
+  const state = owned.shows.get(series.tmdbId)?.state ?? seriesState(series, [])
+  const seasonCount = seasons.filter(([s]) => s > 0).length
+  // The things you do rarely, folded into one menu so Watch and the search stay in front.
+  const manageChoices: MenuChoice[] = [
+    ...(canManage && offersCompleteSearch(series.showStatus, seasonCount) ? [{ id: 'complete', label: t('Search for the complete series'), hint: t('Looks for a season pack of every monitored season that has missing episodes. When a season has no pack of its own, it looks for one pack of the whole series (such as Complete Series or S01-S09) that covers them all and fits your quality profile.') }] : []),
+    ...(canReleases && seasonCount > 1 ? [{ id: 'whole', label: t('Choose a release for the whole series'), hint: t('Lists the packs that hold several seasons or the whole show (Complete Series, S01-S09), so you can pick one yourself.') }] : []),
+    ...(!viewer ? [{ id: 'refresh', label: t('Refresh episodes'), hint: t('Fetches the episode list again, so new episodes, new seasons and changed air dates show up.') }] : []),
+    ...(admin ? [{ id: 'rescan', label: t('Rescan files'), hint: t("Looks at the files on your disk again: a file that was deleted by hand makes its episode wanted again, a file that was renamed is found, and a video file you put in the show's folder goes on its episode.") }] : []),
+    ...(admin ? [{ id: 'remove', label: t('Remove'), danger: true }] : []),
+  ]
+  function onManage(choice: string) {
+    if (choice === 'complete') void searchComplete()
+    else if (choice === 'whole') runSearch({ season: seasons.find(([s]) => s > 0)?.[0] ?? 1, complete: true, label: t('Complete series (packs)') })
+    else if (choice === 'refresh') void refresh()
+    else if (choice === 'rescan') void rescan()
+    else if (choice === 'remove') void remove()
+  }
   const diskBytes = sumBytes(series.episodes)
   const shownSeasons = missingOnly ? seasons.filter(([, eps]) => eps.some(isMissing)) : seasons
+
+  // File actions of one episode, kept in its "more" menu so a long season is not a wall of buttons.
+  const epChoices = (e: Episode, unaired: boolean): MenuChoice[] => [
+    ...(admin && e.status !== 'downloading' && !(unaired && e.status === 'missing') ? [{ id: 'link', label: t('Link a file'), hint: t('Point this episode at a video file you choose') }] : []),
+    ...(admin && e.status === 'downloaded' && e.filePath ? [{ id: 'unlink', label: t('Unlink file'), hint: t('Detach this episode from its file and keep the file on your disk') }] : []),
+    ...(admin && e.status === 'downloaded' && e.filePath ? [{ id: 'delete', label: t('Delete file'), hint: t('Delete this episode’s file and keep the show'), danger: true }] : []),
+  ]
+  function onEpisodeMenu(choice: string, e: Episode) {
+    if (choice === 'link') setLinking(e)
+    else if (choice === 'unlink') void unlinkFile(e)
+    else if (choice === 'delete') void deleteFiles({ episode: e })
+  }
 
   return (
     <div>
@@ -470,52 +511,27 @@ function SeriesPage() {
           ],
         }}
         status={
-          <span className={`state-tag st-mon-${monitoring.kind === 'off' ? 'off' : 'on'}`} title={monitoring.detail}>
-            <Icon name={monitoring.kind === 'off' ? 'eye-off' : 'eye'} size={13} /> {monitoring.text}
+          <span className={`state-tag st-${state.key}`} title={state.hint}>
+            <Icon name={state.icon} size={13} /> {state.label}
           </span>
         }
         actions={
           <>
             {series.downloadedCount > 0 && <WatchLinks tmdbId={series.tmdbId} kind="tv" />}
             {canManage && (
-              <button className={series.downloadedCount > 0 ? 'btn-with-icon' : 'primary btn-with-icon'} onClick={() => searchNow()} disabled={searchingNow}>
-                <Icon name="search" size={16} /> {searchingNow ? t('Searching…') : t('Find missing episodes')}
-              </button>
+              <span className="btn-tip">
+                <button className={series.downloadedCount > 0 ? 'btn-with-icon' : 'primary btn-with-icon'} onClick={() => searchNow()} disabled={searchingNow || searchingComplete}>
+                  <Icon name="search" size={16} /> {searchingNow ? t('Searching…') : t('Find missing episodes')}
+                </button>
+                <InfoTip text={t('Searches your indexers right now for the episodes that are still missing, even if the show is not monitored. To search one season or one episode, use the buttons further down.')} />
+              </span>
             )}
-            {canManage && <InfoTip text={t('Searches your indexers right now for the episodes that are still missing, even if the show is not monitored. To search one season or one episode, use the buttons further down.')} />}
-            {canManage && offersCompleteSearch(series.showStatus, seasons.filter(([s]) => s > 0).length) && (
-              <button className="btn-with-icon" onClick={searchComplete} disabled={searchingComplete || searchingNow}>
-                <Icon name="search" size={16} /> {searchingComplete ? t('Searching…') : t('Search for the complete series')}
-              </button>
-            )}
-            {canManage && offersCompleteSearch(series.showStatus, seasons.filter(([s]) => s > 0).length) && <InfoTip text={t('Looks for a season pack of every monitored season that has missing episodes. When a season has no pack of its own, it looks for one pack of the whole series (such as Complete Series or S01-S09) that covers them all and fits your quality profile.')} />}
-            {canReleases && seasons.filter(([s]) => s > 0).length > 1 && (
-              <button className="btn-with-icon" onClick={() => runSearch({ season: seasons.find(([s]) => s > 0)?.[0] ?? 1, complete: true, label: t('Complete series (packs)') })}>
-                <Icon name="list" size={16} /> {t('Choose a release for the whole series')}
-              </button>
-            )}
-            {canReleases && seasons.filter(([s]) => s > 0).length > 1 && <InfoTip text={t('Lists the packs that hold several seasons or the whole show (Complete Series, S01-S09), so you can pick one yourself.')} />}
-            {!viewer && (
-              <button className="btn-with-icon" onClick={refresh} disabled={refreshing}>
-                <Icon name="refresh" size={16} /> {refreshing ? t('Refreshing…') : t('Refresh episodes')}
-              </button>
-            )}
-            {!viewer && <InfoTip text={t('Fetches the episode list again, so new episodes, new seasons and changed air dates show up.')} />}
-            {admin && (
-              <button className="btn-with-icon" onClick={() => void rescan()} disabled={rescanning} title={t("Looks at the files on your disk again: a file that was deleted by hand makes its episode wanted again, a file that was renamed is found, and a video file you put in the show's folder goes on its episode.")}>
-                <Icon name="folder" size={16} /> {rescanning ? t('Checking…') : t('Rescan files')}
-              </button>
-            )}
-            {admin && (
-              <button className="btn-with-icon danger-ghost" onClick={remove}>
-                <Icon name="trash" size={16} /> {t('Remove')}
-              </button>
-            )}
+            {manageChoices.length > 0 && <ActionMenu label={t('Manage')} icon="sliders" choices={manageChoices} onPick={onManage} disabled={refreshing || rescanning || searchingComplete} />}
           </>
         }
       >
         <div className="title-controls">
-          <Switch checked={series.monitored} onChange={toggleSeries} disabled={!canManage} label={<span className="has-tip">{t('Monitored')}<InfoTip text={t('Mediarium keeps searching for the episodes of this show that are monitored and missing. Switch it off to leave the show alone; files you already have stay where they are.')} /></span>} description={[series.monitored ? t('Keeps looking for missing episodes.') : t('Not looking for missing episodes. Files you already have stay where they are.'), monitoring.detail].filter(Boolean).join(' ')} />
+          <Switch checked={series.monitored} onChange={toggleSeries} disabled={!canManage} label={<span className="has-tip">{t('Monitored')}<InfoTip text={t('Mediarium keeps searching for the episodes of this show that are monitored and missing. Switch it off to leave the show alone; files you already have stay where they are.')} /></span>} description={[monitoring.text + '.', series.monitored ? t('Keeps looking for missing episodes.') : t('Not looking for missing episodes. Files you already have stay where they are.'), monitoring.detail].filter(Boolean).join(' ')} />
           <ProfilePicker kind="series" itemId={seriesId} onMoved={load}>
             <TitleTags kind="tv" id={seriesId} />
           </ProfilePicker>
@@ -576,8 +592,6 @@ function SeriesPage() {
         </section>
       )}
 
-      {canManage && <NumberingCard id={seriesId} seriesType={series.seriesType ?? 'standard'} seasons={seasons.map(([s]) => s).filter((s) => s > 0)} monitored={series.monitored} onRescanned={load} />}
-
       {seasons.length > 0 && (
         <div className="season-bar">
           <div className="chip-row" role="group" aria-label={t('Seasons')}>
@@ -591,7 +605,7 @@ function SeriesPage() {
                 }}
               >
                 {season === 0 ? t('Specials') : t('Season {n}', { n: season })}
-                {eps.some(isMissing) && <span className="dot-missing" aria-label={t('has missing episodes')} />}
+                {eps.some((e) => isMissing(e) && e.monitored) && <span className="dot-missing" aria-label={t('has missing episodes')} />}
               </button>
             ))}
           </div>
@@ -625,45 +639,58 @@ function SeriesPage() {
         const eps = missingOnly ? allEps.filter(isMissing) : allEps
         const done = allEps.filter((e) => e.status === 'downloaded').length
         const open = missingOnly || isOpen(season)
+        const airedCount = allEps.filter(hasAired).length
+        const status = seasonStatus(allEps, hasAired)
         return (
           <section key={season} id={`season-${season}`} style={{ marginBottom: open ? 28 : 12, scrollMarginTop: 80 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <button className="season-toggle" aria-expanded={open} onClick={() => setOpenSeasons((o) => ({ ...o, [season]: !open }))}>
-                <Icon name={open ? 'chevron-down' : 'chevron-right'} size={18} />
-                <h2 style={{ margin: 0 }}>{season === 0 ? t('Specials') : t('Season {n}', { n: season })}</h2>
-              </button>
-              <span className={`badge ${done === allEps.length ? 'downloaded' : 'missing'}`}>
-                {done} / {allEps.length}
-              </span>
-              {allEps.some((e) => e.sizeBytes) && <span className="badge" title={t('Size on disk')}>{formatBytes(allEps.reduce((n, e) => n + (e.sizeBytes ?? 0), 0))}</span>}
-              {season === 0 ? (
-                <span className="hint">{t("Specials aren't looked for until you tick them. Each one is searched on its own, by S00E number and by its title.")}</span>
-              ) : (
-                <>
-                  {canReleases && <button onClick={() => runSearch({ season, label: t('Season {n} (packs)', { n: season }) })}>{t('Choose a release')}</button>}
-                  {canReleases && <InfoTip text={t('Lists the releases found for this whole season, season packs included, so you can pick one yourself.')} />}
-                  {canManage && allEps.some(isMissing) && (
-                    <button onClick={() => searchNow({ season })} disabled={searchingNow}>
+            <div className="season-head">
+              <div className="sh-name">
+                <h2>
+                  <button className="season-toggle" aria-expanded={open} onClick={() => setOpenSeasons((o) => ({ ...o, [season]: !open }))}>
+                    <Icon name={open ? 'chevron-down' : 'chevron-right'} size={18} />
+                    {season === 0 ? t('Specials') : t('Season {n}', { n: season })}
+                  </button>
+                </h2>
+                {season === 0 && <InfoTip text={t("Specials aren't looked for until you tick them. Each one is searched on its own, by S00E number and by its title.")} />}
+              </div>
+              <div className="sh-meter">
+                <span className="sh-bar" aria-hidden="true">
+                  <span className="sh-aired" style={{ width: `${(airedCount / allEps.length) * 100}%` }} />
+                  <span className="sh-done" style={{ width: `${(done / allEps.length) * 100}%` }} />
+                </span>
+                <span className="sh-count">
+                  {done} / {allEps.length}
+                </span>
+              </div>
+              <span className={`badge sh-status ${status.kind === 'complete' ? 'downloaded' : status.kind === 'missing' ? 'missing' : 'st-quiet'}`}>{status.text}</span>
+              <div className="sh-tools">
+                <span className="sh-size" title={t('Size on disk')}>
+                  {allEps.some((e) => e.sizeBytes) ? formatBytes(allEps.reduce((n, e) => n + (e.sizeBytes ?? 0), 0)) : ''}
+                </span>
+                {season === 0 ? (
+                  <span />
+                ) : (
+                  <label className="tick-label">
+                    <input type="checkbox" className="tick" checked={allEps.every((e) => e.monitored)} disabled={!canManage} onChange={(e) => toggleSeason(season, e.target.checked)} />
+                    {t('Monitored')}
+                  </label>
+                )}
+                <div className="sh-actions">
+                  {season > 0 && canReleases && (
+                    <button className="btn-sm" onClick={() => runSearch({ season, label: t('Season {n} (packs)', { n: season }) })} title={t('Lists the releases found for this whole season, season packs included, so you can pick one yourself.')}>
+                      {t('Choose a release')}
+                    </button>
+                  )}
+                  {season > 0 && canManage && status.missing > 0 && (
+                    <button className="btn-sm" onClick={() => searchNow({ season })} disabled={searchingNow} title={t("Searches your indexers right now for this season's missing episodes and downloads what it finds. The rest of the show is left alone.")}>
                       {t('Find missing')}
                     </button>
                   )}
-                  {canManage && allEps.some(isMissing) && <InfoTip text={t("Searches your indexers right now for this season's missing episodes and downloads what it finds. The rest of the show is left alone.")} />}
-                  {admin && allEps.some((e) => e.status === 'downloaded' && e.filePath) && (
-                    <button className="danger-ghost" onClick={() => void deleteFiles({ season })} title={t('Delete the files of this season and keep the show')}>
-                      {t('Delete files')}
-                    </button>
+                  {season > 0 && admin && allEps.some((e) => e.status === 'downloaded' && e.filePath) && (
+                    <ActionMenu iconOnly label={t('More')} choices={[{ id: 'delete', label: t('Delete files'), hint: t('Delete the files of this season and keep the show'), danger: true }]} onPick={() => void deleteFiles({ season })} />
                   )}
-                  <label style={{ display: 'flex', gap: 4, alignItems: 'center', fontSize: '0.85rem', color: 'var(--text-dim)' }}>
-                    <input
-                      type="checkbox"
-                      checked={allEps.every((e) => e.monitored)}
-                      disabled={!canManage}
-                      onChange={(e) => toggleSeason(season, e.target.checked)}
-                    />
-                    {t('Monitored')}
-                  </label>
-                </>
-              )}
+                </div>
+              </div>
             </div>
             {open && <table className="ep-table" style={{ marginTop: 8 }}>
               <thead>
@@ -691,6 +718,7 @@ function SeriesPage() {
                       <td>
                         <input
                           type="checkbox"
+                          className="tick"
                           checked={e.monitored}
                           disabled={!canManage}
                           onChange={(ev) => toggleEpisode(e.id, ev.target.checked)}
@@ -714,7 +742,7 @@ function SeriesPage() {
                           />
                         )}
                       </td>
-                      <td style={{ color: 'var(--text-dim)' }}>{e.airDate || '—'}</td>
+                      <td style={{ color: 'var(--text-dim)' }}>{e.airDate ? dayLabel(e.airDate) : '—'}</td>
                       <td>
                         {e.status === 'missing' && unaired ? (
                           <span className="badge">{t('unaired')}</span>
@@ -725,34 +753,25 @@ function SeriesPage() {
                       <td>{qualityText(e.quality)}</td>
                       <td style={{ color: 'var(--text-dim)', whiteSpace: 'nowrap' }}>{e.sizeBytes ? formatBytes(e.sizeBytes) : '—'}</td>
                       <td>
-                        {canReleases && (
-                          <button
-                            disabled={unaired && e.status === 'missing'}
-                            onClick={() => runSearch({ season, episode: e.episode, label: season === 0 ? t('Special: {title}', { title: e.title || `S00E${String(e.episode).padStart(2, '0')}` }) : `S${String(season).padStart(2, '0')}E${String(e.episode).padStart(2, '0')}` })}
-                          >
-                            {t('Choose a release')}
-                          </button>
-                        )}{' '}
-                        {admin && e.status === 'downloaded' && e.filePath && (
-                          <>
-                            <button className="btn-sm" onClick={() => void unlinkFile(e)} title={t('Detach this episode from its file and keep the file on your disk')}>
-                              {t('Unlink file')}
-                            </button>{' '}
-                            <button className="danger-ghost" onClick={() => void deleteFiles({ episode: e })} title={t('Delete this episode’s file and keep the show')}>
-                              {t('Delete file')}
-                            </button>{' '}
-                          </>
-                        )}
-                        {admin && e.status !== 'downloading' && (
-                          <>
-                            <button className="btn-sm" onClick={() => setLinking(e)} title={t('Point this episode at a video file you choose')}>
-                              {t('Link a file')}
-                            </button>{' '}
-                          </>
-                        )}
-                        {subtitlesOn && e.status === 'downloaded' && can(me, 'subtitles') && (
-                          <button onClick={() => setSubsOpen(subsOpen === e.id ? null : e.id)}>{t('Subtitles')}</button>
-                        )}
+                        <div className="ep-actions">
+                          {canReleases && (
+                            <button
+                              className="btn-sm"
+                              disabled={unaired && e.status === 'missing'}
+                              onClick={() => runSearch({ season, episode: e.episode, label: season === 0 ? t('Special: {title}', { title: e.title || `S00E${String(e.episode).padStart(2, '0')}` }) : `S${String(season).padStart(2, '0')}E${String(e.episode).padStart(2, '0')}` })}
+                            >
+                              {t('Choose a release')}
+                            </button>
+                          )}
+                          {subtitlesOn && e.status === 'downloaded' && can(me, 'subtitles') && (
+                            <button className="btn-sm" onClick={() => setSubsOpen(subsOpen === e.id ? null : e.id)}>
+                              {t('Subtitles')}
+                            </button>
+                          )}
+                          {epChoices(e, unaired).length > 0 && (
+                            <ActionMenu iconOnly label={t('More')} choices={epChoices(e, unaired)} onPick={(c) => onEpisodeMenu(c, e)} />
+                          )}
+                        </div>
                       </td>
                     </tr>
                     {subtitlesOn && subsOpen === e.id && (
@@ -771,6 +790,8 @@ function SeriesPage() {
           </section>
         )
       })}
+
+      {canManage && <NumberingCard id={seriesId} seriesType={series.seriesType ?? 'standard'} seasons={seasons.map(([s]) => s).filter((s) => s > 0)} monitored={series.monitored} onRescanned={load} />}
 
       <CastCard cast={tv?.cast ?? []} />
 

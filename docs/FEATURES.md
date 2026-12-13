@@ -2,7 +2,7 @@
 
 This page lists what Mediarium does today and compares it with the apps it can replace or sit beside. It was written from the source code.
 
-- **Version:** the matrix was written for Mediarium 3.0.0 (2026-10-11, database migrations up to `0170`). It has been kept up to date since, and [section 6](#6-added-since-the-snapshot) lists what came after, up to 4.1.4. The [changelog](../CHANGELOG.md) has every change. A "No" means "not found when this was written". If it matters to you, look in `internal/` and `web/src/pages`.
+- **Version:** the matrix was written for Mediarium 3.0.0 (2026-10-11, database migrations up to `0170`). It has been kept up to date since, and [section 6](#6-added-since-the-snapshot) lists what came after, up to 4.2.0. The [changelog](../CHANGELOG.md) has every change. A "No" means "not found when this was written". If it matters to you, look in `internal/` and `web/src/pages`.
 - **How each row was judged:** Yes means it is built and you can reach it in the app or the API. Partial means something real exists but it does less than the reference app. No means not found. The evidence column names a package, file, endpoint or guide you can open.
 - **Reference apps** are described from general knowledge of those projects. They may be out of date for their newest versions. Claims I was not sure about are worded loosely or left out.
 - Short names for the reference apps: **Rad** Radarr, **Son** Sonarr, **Lid** Lidarr, **Pro** Prowlarr, **Sab** SABnzbd, **qB** qBittorrent, **Baz** Bazarr.
@@ -386,3 +386,9 @@ The matrix above was written for 3.0. The lists below name what came in 3.1 to 4
 - **A Download button** on files in the Files list, a **green box** on Activity for what finished since you last looked, and an **In folder** filter in the Library.
 - **Custom headers on webhook notifications** ([notifications.md](./notifications.md)).
 - **Faster big libraries:** the Library, Wanted and the blocklist open quicker.
+- **Keep ahead** on a show: only the next few episodes after the last one you watched.
+- **Also search titles in** other languages.
+- **Custom format score before quality order**, as a choice per quality profile.
+- **The file you have next to the new release** before you replace it.
+- **Keep seeding from the library** with the built-in torrent client.
+- **A folder name per music artist**, for two artists with the same name ([music.md](./music.md)).

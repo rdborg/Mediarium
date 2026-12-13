@@ -648,6 +648,24 @@ func (s *Server) downloadTorrent(ctx context.Context, queueID int64, downloadURL
 
 	goal := s.torrentSeedGoal(queueID)
 	size := ctl.WantedBytes()
+	if s.torrentSeedFromLibrary() {
+		// After the import the torrent may be swapped for one that reads the
+		// library's files (repointAfterImport), so the loop asks the job, not t.
+		s.torrents.enableLibrarySeed(job, ctx)
+		go func() {
+			met, lost := torrentclient.SeedLoop(ctx, size, time.Now(), goal, seedCheckInterval,
+				func() int64 { return s.torrents.uploadedBytes(job) },
+				func() error { return s.torrents.libraryIntact(job) })
+			s.torrents.stop(job)
+			switch {
+			case lost != nil:
+				s.seedingLost(queueID, incompleteDir, lost)
+			case met:
+				s.seedingGoalMet(queueID, incompleteDir)
+			}
+		}()
+		return nil
+	}
 	go func() {
 		met := torrentclient.SeedUntilGoalOf(ctx, t, size, time.Now(), goal, seedCheckInterval)
 		s.torrents.stop(job)

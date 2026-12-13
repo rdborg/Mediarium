@@ -184,6 +184,7 @@ The keys the app stores in its settings table. You normally change these from th
 | `scripts.last_run` | what the last run did (JSON; set by the app, not user-editable) |
 | `search.delay_profile` | delay profile (JSON: preferredProtocol, usenetMinutes, torrentMinutes, bypassIfHighestQuality): automatic searches hold back releases of the less liked protocol for that many minutes; unset or 0 minutes = no wait |
 | `search.hold_unreleased` | "0" lets automatic searches look for a movie before its release date and an episode before it airs; anything else, including unset, leaves them waiting (Settings > Finding releases > Quality) |
+| `search.languages` | more languages whose titles are searched for and matched besides the audio languages, as names like "Russian" separated by commas (unset = none, only the audio languages count) |
 | `search.min_size_check` | "0" turns the built-in minimum size per quality off (Settings > Finding releases > Quality > Size limits); anything else, including unset, leaves it on |
 | `server.public_url` | the address you open Mediarium at from your own devices (like https://mediarium.example.com); links in notification messages use it; unset = no links |
 | `soulseek.api_key` | encrypted; a read-write slskd API key |
@@ -219,6 +220,7 @@ The keys the app stores in its settings table. You normally change these from th
 | `torrent.listen_port` | TCP+UDP port for incoming peers; unset or "0" = 58264 |
 | `torrent.pack_only_wanted` | "1" downloads only the episodes of the wanted show and season from a pack; unset or "0" = the whole pack |
 | `torrent.port_mapping` | "0" stops the built-in client asking the router (UPnP, NAT-PMP) to open its port; anything else (including unset) leaves it on. Never used with a VPN or proxy |
+| `torrent.seed_from_library` | "1" makes a finished built-in torrent keep seeding from the files imported into the library (checked piece by piece first) and removes the extra copy in the downloads folder; unset or "0" = it seeds from the downloads folder as before. Applies to torrents added after the change |
 | `torrent.seed_ratio_limit` | e.g. "2.0"; empty or unset = unlimited, "0" = do not seed |
 | `torrent.seed_time_limit_h` | hours; empty or unset = unlimited, "0" = do not seed |
 | `torrent.sequential_default` | "1" downloads every new built-in torrent in order (first to last piece) so a video can be previewed while it downloads; unset or "0" = off. A torrent can override it |

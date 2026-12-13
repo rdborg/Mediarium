@@ -581,7 +581,11 @@ func (s *Server) importDownloaded(src, dest string, policy organizer.ConflictPol
 		if err := s.checkRoomToMove(src, dest); err != nil {
 			return organizer.ImportResult{}, err
 		}
-		return organizer.Import(src, dest, policy, isBetter)
+		res, err := organizer.Import(src, dest, policy, isBetter)
+		if err == nil && !res.Skipped && res.DestPath != "" {
+			s.torrents.noteImported(src, res.DestPath)
+		}
+		return res, err
 	}
 	clientFile, err := s.clientFileBehind(src)
 	if err != nil {

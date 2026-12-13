@@ -34,7 +34,8 @@ export default function CopiesCard({ kind, id, admin }: { kind: 'movie' | 'serie
     }
   }, [admin])
 
-  if (!data || (!admin && data.items.length === 0)) return null
+  // No copies folder yet: the card would only be a setup prompt on every title, so it stays away until one is set.
+  if (!data || (!admin && data.items.length === 0) || (!data.folder && data.items.length === 0)) return null
   const taken = new Set([data.mainProfileId, ...data.items.map((c) => c.profileId)])
   const choices = profiles.filter((p) => !taken.has(p.id))
   // Suggest the likeliest second quality first: 4K, then 1080p, then 720p.

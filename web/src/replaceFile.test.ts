@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { keptDataText, keptFileLine } from './keptFile.ts'
-import { baseName, describe, episodeFilesToReplace, movieFileToReplace, replaceQuestion } from './replaceFile.ts'
+import { baseName, compareRows, describe, episodeFilesToReplace, movieFileToReplace, replaceQuestion, upgradeLines } from './replaceFile.ts'
 
 const eps = [
   { season: 1, episode: 1, status: 'downloaded', filePath: '/tv/Show/Season 01/Show - S01E01.mkv', quality: 'HDTV-720p', sizeBytes: 1_000_000_000 },
@@ -101,4 +101,41 @@ test('a kept download says what became of its files', () => {
   assert.match(keptDataText('client'), /download client/)
   assert.equal(keptDataText(''), 'Its downloaded files were deleted.')
   assert.equal(keptFileLine('/movies/A (2000)/A (2000).mkv'), 'Kept: A (2000).mkv')
+})
+
+test('the comparison lists what is known on either side and dashes the rest', () => {
+  const file = {
+    name: 'A.mkv',
+    quality: 'WEBDL-1080p',
+    sizeBytes: 4_000_000_000,
+    group: 'OLD',
+    score: 0,
+    info: { container: 'mkv', duration: 7260, resolution: '1080p', video: { codec: 'H.264' }, audio: [{ codec: 'AAC', channels: 2, lang: 'en' }] },
+  }
+  const rows = compareRows(file, { title: 'A.2020.2160p.BluRay.x265-NEW', resolution: '2160p', source: 'BluRay', sizeBytes: 9_000_000_000, codec: 'x265', group: 'NEW', language: 'English', score: 100 })
+  const by = Object.fromEntries(rows.map((r) => [r.key, r]))
+  assert.deepEqual(rows.map((r) => r.key), ['quality', 'size', 'video', 'resolution', 'audio', 'languages', 'score', 'group', 'runtime'])
+  assert.equal(by.video.current, 'H.264')
+  assert.equal(by.video.next, 'x265')
+  assert.equal(by.audio.next, '—')
+  assert.equal(by.audio.current, 'AAC 2.0')
+  assert.equal(by.languages.current, 'EN')
+  assert.equal(by.score.current, '0')
+  assert.equal(by.score.next, '100')
+  assert.equal(by.group.next, 'NEW')
+  assert.equal(by.runtime.current.includes('121'), true)
+})
+
+test('a line neither side knows is left out', () => {
+  const rows = compareRows({ name: 'A.mkv', quality: 'WEBDL-1080p' }, { title: 'A', source: 'BluRay' })
+  assert.deepEqual(rows.map((r) => r.key), ['quality'])
+})
+
+test('the upgrade lines are the note, or else what the search said against it', () => {
+  assert.deepEqual(upgradeLines({ title: 'A', upgradeNote: 'It counts as an upgrade.' }), ['It counts as an upgrade.'])
+  assert.deepEqual(
+    upgradeLines({ title: 'A', reasons: [{ kind: 'size', text: 'big' }, { kind: 'upgrade', text: 'not an upgrade over WEBDL-1080p' }] }),
+    ['not an upgrade over WEBDL-1080p'],
+  )
+  assert.deepEqual(upgradeLines({ title: 'A' }), [])
 })

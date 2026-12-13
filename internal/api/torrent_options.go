@@ -308,6 +308,7 @@ type torrentOptionsPayload struct {
 	UploadLimitKB     *int                   `json:"uploadLimitKB"` // null = no limit, 0 = no uploading
 	PortMapping       portMapPayload         `json:"portMapping"`
 	AllowLocal        bool                   `json:"allowLocalAddresses"`
+	SeedFromLibrary   bool                   `json:"seedFromLibrary"`
 	Categories        []torrentopts.Category `json:"categories"`
 	CategoryByKind    map[string]string      `json:"categoryByKind"`
 }
@@ -338,6 +339,7 @@ func (s *Server) currentTorrentOptions() torrentOptionsPayload {
 		UploadLimitKB:     uploadLimitPayload(s.torrentUploadLimitKB()),
 		PortMapping:       s.portMapStatus(),
 		AllowLocal:        s.torrentAllowLocal(),
+		SeedFromLibrary:   s.torrentSeedFromLibrary(),
 		Categories:        cfg.Categories,
 		CategoryByKind:    cfg.ByKind,
 	}
@@ -374,6 +376,7 @@ func (s *Server) handlePutTorrentOptions(w http.ResponseWriter, r *http.Request)
 		UploadLimitKB     *int                    `json:"uploadLimitKB"`
 		PortMapping       *bool                   `json:"portMapping"`
 		AllowLocal        *bool                   `json:"allowLocalAddresses"`
+		SeedFromLibrary   *bool                   `json:"seedFromLibrary"`
 		Categories        *[]torrentopts.Category `json:"categories"`
 		CategoryByKind    *map[string]string      `json:"categoryByKind"`
 	}
@@ -438,6 +441,9 @@ func (s *Server) handlePutTorrentOptions(w http.ResponseWriter, r *http.Request)
 			return
 		}
 		s.torrents.setAllowLocal(*req.AllowLocal)
+	}
+	if req.SeedFromLibrary != nil && !set(settings.KeyTorrentSeedLibrary, boolSetting(*req.SeedFromLibrary)) {
+		return
 	}
 	if req.Categories != nil || req.CategoryByKind != nil {
 		list, _ := json.Marshal(append([]torrentopts.Category{}, cats.Categories...))

@@ -757,6 +757,7 @@ export interface Settings {
   defaultTvProfileId?: number // the profile shows use when they have none of their own; 0 = the same as movies
   defaultSources?: SourcePref
   qualityLanguage?: string
+  searchLanguages?: string // more languages whose titles are searched for besides the audio languages, names separated by commas ('' = none)
   qualityLanguageOnly?: boolean // only take releases that say they are in one of those languages
   qualityLanguageIgnoreExtra?: boolean // a release that has a wanted language ranks the same whatever other languages it carries
   infoLanguage?: string // the TMDB language titles are read in, like "de-DE"
@@ -1225,6 +1226,7 @@ export interface TorrentOptions {
   uploadLimitKB: number | null // KB/s; null = no limit, 0 = no uploading at all
   portMapping: { enabled: boolean; state: PortMapState; method?: string; port?: number; externalIp?: string }
   allowLocalAddresses: boolean // trackers, web seeds and magnet metadata may be on the home network (read when the client starts)
+  seedFromLibrary: boolean // a finished torrent keeps seeding from the imported file in the library (applies to torrents added after the change)
   categories: TorrentCategory[]
   categoryByKind: Partial<Record<'movie' | 'tv' | 'music' | 'book', string>>
 }
@@ -1303,6 +1305,10 @@ export interface SearchResult {
   matchedTitle?: string
   // The indexer's category numbers of the release. Only set for a book search.
   categories?: number[]
+  // Why the release counts as an upgrade over the file the title has, and that
+  // file's score. Only set for a movie that has a file.
+  upgradeNote?: string
+  currentScore?: number
 }
 
 export type MediaStatus = 'missing' | 'downloading' | 'downloaded'
@@ -1344,6 +1350,7 @@ export interface QualityProfileInput {
   // Leaves out whole discs, 3D, upscales, burned-in subtitles and known
   // low-quality re-encoders (on unless switched off).
   skipBadReleases?: boolean
+  scoreBeforeSubQuality?: boolean
 }
 
 export interface StatsDay {
@@ -1610,6 +1617,15 @@ export interface AddSeriesOptions {
 /** A show's own choice about taking a season pack once a season has ended: "" follows the setting. */
 export type SeasonPackChoice = '' | 'on' | 'off' | 'wait'
 
+/** A show's rolling window: how many episodes it keeps ahead of the last one watched, and whether it can work now. */
+export interface RollingWindowState {
+  episodes: number
+  active: boolean
+  note?: string // why it does nothing right now, in plain words
+  monitored?: number
+  unmonitored?: number
+}
+
 export interface Series {
   id: number
   origin?: Origin // how it came into the library; left out when that was not recorded
@@ -1620,6 +1636,7 @@ export interface Series {
   tags?: string[]
   sources?: SourcePref
   seasonPack?: SeasonPackChoice // the show's own choice about season packs once a season has ended
+  rollingWindow?: number // keep this many episodes after the last one watched monitored; 0 = off
   profileId?: number
   tmdbId: number
   title: string
@@ -3090,6 +3107,8 @@ export interface MusicArtist {
   monitorNew: boolean
   profileId: number
   profileName: string
+  folderName?: string // the artist's own folder name; empty = named after the artist
+  folderPath?: string // the full folder new downloads go to (when the music folder is set)
   addedAt: string
   albumCount: number
   monitoredCount: number
@@ -3969,6 +3988,8 @@ export const api = {
   setMovieSources: (id: number, sources: SourcePref) => put<null>(`/movies/${id}/sources`, { sources }),
   setSeriesSources: (id: number, sources: SourcePref) => put<null>(`/series/${id}/sources`, { sources }),
   setSeriesSeasonPack: (id: number, seasonPack: SeasonPackChoice) => put<null>(`/series/${id}/season-pack`, { seasonPack }),
+  seriesRollingWindow: (id: number) => get<RollingWindowState>(`/series/${id}/rolling-window`),
+  setSeriesRollingWindow: (id: number, episodes: number) => put<RollingWindowState>(`/series/${id}/rolling-window`, { episodes }),
   // What "delete everything on disk" would remove for a title, before it is asked.
   movieDiskUsage: (id: number) => get<DiskUsage>(`/movies/${id}/disk-usage`),
   seriesDiskUsage: (id: number) => get<DiskUsage>(`/series/${id}/disk-usage`),
@@ -4262,7 +4283,7 @@ export const api = {
     form.set('file', file, name)
     return request<MusicAlbum>(`/music/albums/${id}/cover`, { method: 'POST', body: form, headers: {} })
   },
-  updateArtist: (id: number, changes: { monitored?: boolean; profileId?: number; filter?: MusicFilter; useLibraryFilter?: boolean }) => put<MusicArtist>(`/music/artists/${id}`, changes),
+  updateArtist: (id: number, changes: { monitored?: boolean; profileId?: number; filter?: MusicFilter; useLibraryFilter?: boolean; folderName?: string }) => put<MusicArtist>(`/music/artists/${id}`, changes),
   musicFilters: () => get<MusicFilterChoices>('/music/filters'),
   setMusicFilters: (filter: MusicFilter) => put<MusicFilterChoices>('/music/filters', filter),
   artistDiscography: (id: number) => get<MusicDiscography>(`/music/artists/${id}/discography`),

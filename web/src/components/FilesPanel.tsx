@@ -73,11 +73,10 @@ export default function FilesPanel({ kind, id, onAlbumChanged }: { kind: 'movie'
   const streamOf = (path: string) => (kind === 'album' ? api.albumStreamUrl(id, path) : api.streamUrl(kind, id, path))
   const sorted = [...files].sort((a, b) => Number(b.main) - Number(a.main) || (a.kind === 'video' || a.kind === 'audio' ? -1 : 0) - (b.kind === 'video' || b.kind === 'audio' ? -1 : 0) || a.path.localeCompare(b.path))
 
-  return (
-    <>
-      {error && <p className="error-text">{error}</p>}
-      <ul className="file-list">
-        {sorted.map((f) => (
+  // Artwork and trickplay frames are many small pictures nobody reads one by one: they fold into one row.
+  const pictures = kind === 'album' ? [] : sorted.filter((f) => f.kind === 'image' && !f.main)
+  const shown = pictures.length > 1 ? sorted.filter((f) => !pictures.includes(f)) : sorted
+  const row = (f: TitleFile) => (
           <li key={f.path} className={f.main ? 'main' : undefined}>
             <span className={`file-ico kind-${f.kind}`}>
               <Icon name={KIND_ICON[f.kind]} size={16} />
@@ -124,7 +123,21 @@ export default function FilesPanel({ kind, id, onAlbumChanged }: { kind: 'movie'
               />
             )}
           </li>
-        ))}
+  )
+
+  return (
+    <>
+      {error && <p className="error-text">{error}</p>}
+      <ul className="file-list">
+        {shown.map(row)}
+        {pictures.length > 1 && (
+          <li className="file-group">
+            <details>
+              <summary>{t('Artwork and previews ({n})', { n: pictures.length })}</summary>
+              <ul>{pictures.map(row)}</ul>
+            </details>
+          </li>
+        )}
       </ul>
       {playing && (
         <Player

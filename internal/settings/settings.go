@@ -62,6 +62,7 @@ const (
 	KeyTorrentPackOnlyWanted = "torrent.pack_only_wanted"        // "1" downloads only the episodes of the wanted show and season from a pack; unset or "0" = the whole pack
 	KeyTorrentUploadLimitKB  = "torrent.upload_limit_kb"         // upload speed limit of the built-in client in KB/s; empty or unset = no limit, "0" = no uploading at all. Applies in the same hours as the download limit
 	KeyTorrentAllowLocal     = "torrent.allow_local_addresses"   // "1" lets trackers, web seeds and magnet metadata addresses of the built-in client be on the home network or this machine; anything else (including unset) refuses them, because those addresses come from torrents anyone can write. Read when the torrent client starts
+	KeyTorrentSeedLibrary    = "torrent.seed_from_library"       // "1" makes a finished built-in torrent keep seeding from the files imported into the library (checked piece by piece first) and removes the extra copy in the downloads folder; unset or "0" = it seeds from the downloads folder as before. Applies to torrents added after the change
 	KeyTorrentPortMapping    = "torrent.port_mapping"            // "0" stops the built-in client asking the router (UPnP, NAT-PMP) to open its port; anything else (including unset) leaves it on. Never used with a VPN or proxy
 	KeyTorrentCategories     = "torrent.categories"              // JSON list of {name, subfolder}: categories for built-in torrents; the subfolder is made inside the downloads working folder. Unset = none
 	KeyTorrentCategoryMap    = "torrent.category_map"            // JSON {movie, tv, music, book: category name}: the category each kind of grab gets; "" = no category
@@ -114,6 +115,7 @@ const (
 	KeyAutomationEnabled     = "automation.enabled"               // "0" disables; anything else (including unset) enables
 	KeyQualityProfile        = "library.quality_profile"          // legacy: an old preset key (any-1080p, ultra-hd, any); only read once to pick the initial default profile
 	KeyQualityLanguage       = "quality.language"                 // the audio language wanted, as a name like "English" (the default when unset); a release clearly in another language only is not picked automatically
+	KeySearchLanguages       = "search.languages"                 // more languages whose titles are searched for and matched besides the audio languages, as names like "Russian" separated by commas (unset = none, only the audio languages count)
 	KeyInfoLanguage          = "info.language"                    // the language titles, plots, genres and posters are read in, as a TMDB tag like "de-DE" (en-US when unset); with naming.folders_in_info_language on, new movie and show folders and file names use that language's title too
 	KeyReleaseCountry        = "info.release_country"             // the country release dates are read for, as a code like "IN"; unset = the country of the info language
 	KeySubtitleAddons        = "subtitles.addons"                 // subtitle add-ons (JSON list of {id, name, url}; the url can hold the person's own key for a site, so it is stored encrypted)

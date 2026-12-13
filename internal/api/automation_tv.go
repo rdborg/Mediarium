@@ -104,6 +104,9 @@ func (s *Server) tvWants(profiles profileSet, scope tvScope) (wants []tvWant, up
 			continue
 		}
 		profile := s.profileForSeries(profiles, sr)
+		if sr.RollingWindow > 0 {
+			s.applyRollingWindow(sr) // so nothing outside the window is searched for
+		}
 		// The show's other titles are looked up once it turns out something is
 		// wanted from it, so releases named by one of them are taken for it.
 		namesRead := false

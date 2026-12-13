@@ -491,11 +491,11 @@ That downloads the newest image and restarts Mediarium with it. Your settings an
 
   | Tag | Moves when |
   |---|---|
-  | `ghcr.io/rdborg/mediarium:4.1.4` (`:4.1.4-full`) | never |
-  | `ghcr.io/rdborg/mediarium:4.1` (`:4.1-full`) | a bug-fix release of 4.1 comes out (4.1.5, 4.1.6...) |
+  | `ghcr.io/rdborg/mediarium:4.2.0` (`:4.2.0-full`) | never |
+  | `ghcr.io/rdborg/mediarium:4.2` (`:4.2-full`) | a bug-fix release of 4.2 comes out (4.2.1, 4.2.2...) |
   | `ghcr.io/rdborg/mediarium:latest` (`:latest-full`) | any new release |
 
-  A pre-release (for example `4.2.0-beta.1`) only gets its exact tag. What the numbers mean: [RELEASING.md](./RELEASING.md#what-the-version-numbers-mean).
+  A pre-release (for example `4.3.0-beta.1`) only gets its exact tag. What the numbers mean: [RELEASING.md](./RELEASING.md#what-the-version-numbers-mean).
 
 ### Knowing when there is a new version
 

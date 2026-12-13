@@ -266,6 +266,7 @@ Under the list of servers, **What's been watched** is a switch, **off** until yo
 - Plex tells Mediarium what the account whose token you connected has watched. Jellyfin and Emby tell it about all their users together (up to 25), so a title counts as watched when anyone watched it.
 - Titles are matched by their TMDB id, episodes by their show, season and number. Nothing is changed on the media server.
 - Switching it off clears nothing on the server and switches cleanup off too.
+- A show's **Keep ahead** setting (the rolling window, see [Library](./library.md#rolling-window-keep-a-few-episodes-ahead-of-what-you-watch)) uses this to keep only the next few episodes after the last one you watched. It does nothing while this switch is off.
 
 ## Cleanup rules
 

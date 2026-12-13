@@ -52,6 +52,7 @@ interface Draft {
   cutoffFormatScore: string
   noSeasonPacks: boolean
   skipBad: boolean
+  scoreFirst: boolean
 }
 
 const linesOf = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -142,6 +143,7 @@ const draftFrom = (p: QualityProfile, ladder: string[]): Draft => ({
   cutoffFormatScore: p.cutoffFormatScore ? String(p.cutoffFormatScore) : '',
   noSeasonPacks: !!p.noSeasonPacks,
   skipBad: p.skipBadReleases !== false,
+  scoreFirst: !!p.scoreBeforeSubQuality,
 })
 
 const blankDraft = (tiers: string[]): Draft => ({
@@ -160,6 +162,7 @@ const blankDraft = (tiers: string[]): Draft => ({
   cutoffFormatScore: '',
   noSeasonPacks: false,
   skipBad: true,
+  scoreFirst: false,
 })
 
 // "1080p copy", or "1080p copy 2" when that name is taken.
@@ -291,6 +294,7 @@ export default function QualityProfilesSection({ rev = 0, onChanged, advanced = 
         cutoffFormatScore: draft.cutoffFormatScore.trim() === '' ? 0 : Number(draft.cutoffFormatScore),
         noSeasonPacks: draft.noSeasonPacks,
         skipBadReleases: draft.skipBad,
+        scoreBeforeSubQuality: draft.scoreFirst,
       }
       if (draft.id) await api.updateProfile(draft.id, body)
       else await api.createProfile(body)
@@ -456,6 +460,13 @@ export default function QualityProfilesSection({ rev = 0, onChanged, advanced = 
           <span>
             {t('Never download season packs')}
             <small>{t('TV episodes are fetched one by one, even when a whole season is out.')}</small>
+          </span>
+        </label>
+        <label className="check-hint">
+          <input type="checkbox" checked={draft.scoreFirst} onChange={(e) => setDraft({ ...draft, scoreFirst: e.target.checked })} />
+          <span>
+            {t('Custom format score before quality order')}
+            <small>{t('Inside one quality group, the higher score wins first. The usual order (Bluray over WEB-DL) only settles equal scores.')}</small>
           </span>
         </label>
       </div>

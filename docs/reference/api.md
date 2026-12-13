@@ -759,6 +759,8 @@ Every route the server exposes. Routes marked **public** need no sign-in; all ot
 | PUT | `/api/series/{id}/profile` | admin |  |
 | POST | `/api/series/{id}/refresh` | any account | re-fetches a show's episode list from TMDB — new seasons appear and air dates get announced or moved over a show's life. |
 | POST | `/api/series/{id}/rescan` | admin | looks at every downloaded file of a show again. |
+| GET | `/api/series/{id}/rolling-window` | admin | GET /api/series/{id}/rolling-window |
+| PUT | `/api/series/{id}/rolling-window` | admin | PUT /api/series/{id}/rolling-window {"episodes": 5} |
 | GET | `/api/series/{id}/search` | any account | is the interactive search for one season or one episode of a library show: queries every indexer, then keeps only releases that are actually for this show an... |
 | POST | `/api/series/{id}/search-complete` | any account | is the "Search for the complete series" button of a show: it looks for season packs of the seasons with gaps and, failing that, for a pack of the whole series. |
 | POST | `/api/series/{id}/search-now` | any account | searches for everything wanted in a series (or one season, or one episode) right now, even if unmonitored. |
@@ -1010,4 +1012,4 @@ Every route the server exposes. Routes marked **public** need no sign-in; all ot
 | PUT | `/api/watched/settings` | admin | PUT /api/watched/settings {"sync": true, "cleanup": {...}} |
 | POST | `/api/watched/sync` | admin | POST /api/watched/sync: read what's been watched now. |
 
-625 routes.
+627 routes.

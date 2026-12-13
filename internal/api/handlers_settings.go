@@ -216,6 +216,11 @@ type settingsPayload struct {
 	// The audio language wanted, as a name like "English" (the default). A
 	// release clearly in another language only is not picked automatically.
 	QualityLanguage string `json:"qualityLanguage,omitempty"`
+	// SearchLanguages are more languages whose titles are searched for and
+	// matched besides the audio languages (names like "Russian", or two-letter
+	// codes in a PUT). Empty (the default) adds nothing. A pointer, so a PUT
+	// can clear it.
+	SearchLanguages *string `json:"searchLanguages,omitempty"`
 	// QualityLanguageOnly takes only releases that say they are in one of
 	// those languages. Off (the default) also accepts, behind them, releases
 	// with no language tag and releases tagged English only.
@@ -425,6 +430,7 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 	holdUnreleased := holdUnreleasedOn()
 	foldersInInfoLanguage := s.settingOn(settings.KeyFoldersInInfoLanguage, false)
 	tvmazeAirTimes := s.tvmazeOn()
+	searchLanguages := s.searchLanguages()
 	qualityLanguageOnly := s.languageOnly()
 	qualityLanguageIgnoreExtra := s.languageIgnoreExtra()
 	showAdvanced := s.showAdvanced()
@@ -558,6 +564,7 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 		IllegalCharMode:            illegalCharMode,
 		IllegalCharReplacement:     illegalCharReplacement,
 		QualityLanguage:            s.preferredLanguage(),
+		SearchLanguages:            &searchLanguages,
 		QualityLanguageOnly:        &qualityLanguageOnly,
 		QualityLanguageIgnoreExtra: &qualityLanguageIgnoreExtra,
 		InfoLanguage:               s.infoLanguage(),
@@ -732,6 +739,16 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Extra title languages: names or two-letter codes, written as names.
+	if req.SearchLanguages != nil {
+		list, msg := normalizeSearchLanguages(*req.SearchLanguages)
+		if msg != "" {
+			writeError(w, http.StatusBadRequest, msg)
+			return
+		}
+		*req.SearchLanguages = list
+	}
+
 	// Subtitle profiles are checked before anything is written too.
 	var subtitleProfilesValue string
 	if req.SubtitleProfiles != nil {
@@ -807,7 +824,7 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	languagesBefore := s.audioLanguageList()
+	languagesBefore := s.titleLanguageList()
 	infoBefore := s.infoLanguage()
 	regionBefore := s.releaseRegion()
 	sets := []struct {
@@ -841,6 +858,12 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if req.SearchLanguages != nil {
+		if err := tx.Set(settings.KeySearchLanguages, *req.SearchLanguages, false); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
 	// The seeding limits: empty is unlimited, so empty is saved too.
 	for _, lim := range []struct {
 		key   string
@@ -868,7 +891,7 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	})
 	tx.then(func() {
-		if s.audioLanguageList() != languagesBefore {
+		if s.titleLanguageList() != languagesBefore {
 			if err := s.MovieRepo.ClearTitleNames(); err != nil {
 				slog.Warn("settings: couldn't forget the other titles after the audio languages changed", "err", err)
 			}

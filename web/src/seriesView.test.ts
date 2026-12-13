@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { largestFirst, libraryTotalText, sumBytes } from './diskTotals.ts'
-import { monitoringSummary, readSeasonsOpen, rememberSeasonsOpen, seasonStartsOpen, type KeyValueStore, type MonitorEpisode } from './seriesView.ts'
+import { monitoringSummary, readSeasonsOpen, seasonStatus, type SeasonEpisode, rememberSeasonsOpen, seasonStartsOpen, type KeyValueStore, type MonitorEpisode } from './seriesView.ts'
 
 const today = '2026-10-18'
 // Season 1 and 2 have aired, season 3 has not (one episode has no date yet).
@@ -101,4 +101,23 @@ test('the library total names the whole library, or what the filter shows of it'
   assert.match(libraryTotalText(2 * 1024 ** 4, 2 * 1024 ** 4, false, 'movie'), /^Movies: 2\.0 TB$/)
   assert.match(libraryTotalText(2 * 1024 ** 4, 1024 ** 4, true, 'tv'), /^Shown: 1\.0 TB of 2\.0 TB$/)
   assert.match(libraryTotalText(2 * 1024 ** 4, 2 * 1024 ** 4, true, 'tv'), /^Shows: /)
+})
+
+test('a season row gets one status word, amber only for monitored aired gaps', () => {
+  const aired = (e: SeasonEpisode) => !!e.airDate && e.airDate <= today
+  const e = (status: string, monitored: boolean, airDate: string | undefined): SeasonEpisode => ({ status, monitored, airDate })
+  const cases: { name: string; eps: SeasonEpisode[]; kind: string; text: string; missing: number }[] = [
+    { name: 'no episodes', eps: [], kind: 'empty', text: '', missing: 0 },
+    { name: 'nothing has aired', eps: [e('missing', true, '2027-01-01'), e('missing', true, undefined)], kind: 'unaired', text: 'Not aired yet', missing: 0 },
+    { name: 'everything downloaded', eps: [e('downloaded', true, '2024-01-01'), e('downloaded', true, '2024-01-08')], kind: 'complete', text: 'Complete', missing: 0 },
+    { name: 'two monitored episodes missing', eps: [e('downloaded', true, '2024-01-01'), e('missing', true, '2024-01-08'), e('missing', true, '2024-01-15')], kind: 'missing', text: 'Missing 2', missing: 2 },
+    { name: 'gaps nobody asked for', eps: [e('missing', false, '2024-01-01'), e('missing', false, '2024-01-08')], kind: 'off', text: 'Not monitored', missing: 0 },
+    { name: 'still airing, all aired ones downloaded', eps: [e('downloaded', true, '2024-01-01'), e('missing', true, '2027-01-01')], kind: 'airing', text: 'Airing', missing: 0 },
+    { name: 'a download in progress is not a gap', eps: [e('downloading', true, '2024-01-01'), e('downloaded', true, '2024-01-08')], kind: 'complete', text: 'Complete', missing: 0 },
+    { name: 'missing wins over airing', eps: [e('missing', true, '2024-01-01'), e('missing', true, '2027-01-01')], kind: 'missing', text: 'Missing 1', missing: 1 },
+  ]
+  for (const c of cases) {
+    const got = seasonStatus(c.eps, aired)
+    assert.deepEqual({ kind: got.kind, text: got.text, missing: got.missing }, { kind: c.kind, text: c.text, missing: c.missing }, c.name)
+  }
 })

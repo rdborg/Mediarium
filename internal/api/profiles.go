@@ -234,6 +234,9 @@ type profilePayload struct {
 	// SkipBadReleases leaves out whole discs, 3D, upscales, burned-in
 	// subtitles and known low-quality re-encoders.
 	SkipBadReleases bool `json:"skipBadReleases"`
+	// ScoreBeforeSubQuality: inside one quality group the custom-format score
+	// counts before the built-in quality order.
+	ScoreBeforeSubQuality bool `json:"scoreBeforeSubQuality"`
 }
 
 type formatScorePayload struct {
@@ -292,7 +295,7 @@ func toProfilePayload(p quality.Profile, inUse int) profilePayload {
 	return profilePayload{ID: p.ID, Name: p.Name, Allowed: allowed, Cutoff: string(p.Cutoff), UpgradeAllowed: p.UpgradeAllowed,
 		MustContain: must, MustNotContain: mustNot, Preferred: prefs, Fallback: fallback, InUse: inUse, MaxSizeGB: p.MaxSizeGB,
 		FormatScores: scores, MinFormatScore: p.MinFormatScore, CutoffFormatScore: p.CutoffFormatScore, NoSeasonPacks: p.NoSeasonPacks,
-		SkipBadReleases: p.SkipBadReleases, QualityOrder: toQualityItemPayloads(p.QualityOrder)}
+		SkipBadReleases: p.SkipBadReleases, ScoreBeforeSubQuality: p.ScoreBeforeSubQuality, QualityOrder: toQualityItemPayloads(p.QualityOrder)}
 }
 
 type profileRequest struct {
@@ -321,6 +324,9 @@ type profileRequest struct {
 	NoSeasonPacks     *bool                `json:"noSeasonPacks"`
 	// SkipBadReleases: on for a new profile when left out.
 	SkipBadReleases *bool `json:"skipBadReleases"`
+	// ScoreBeforeSubQuality: off for a new profile when left out; left out, an
+	// update keeps the saved one.
+	ScoreBeforeSubQuality *bool `json:"scoreBeforeSubQuality"`
 }
 
 func (req profileRequest) toProfile(id int64) quality.Profile {
@@ -360,6 +366,7 @@ func (req profileRequest) toProfile(id int64) quality.Profile {
 		p.NoSeasonPacks = *req.NoSeasonPacks
 	}
 	p.SkipBadReleases = req.SkipBadReleases == nil || *req.SkipBadReleases
+	p.ScoreBeforeSubQuality = req.ScoreBeforeSubQuality != nil && *req.ScoreBeforeSubQuality
 	return p
 }
 
@@ -421,7 +428,7 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := req.toProfile(id)
-	if req.QualityOrder == nil || req.Fallback == nil || req.MaxSizeGB == nil || req.FormatScores == nil || req.MinFormatScore == nil || req.CutoffFormatScore == nil || req.NoSeasonPacks == nil || req.SkipBadReleases == nil {
+	if req.QualityOrder == nil || req.Fallback == nil || req.MaxSizeGB == nil || req.FormatScores == nil || req.MinFormatScore == nil || req.CutoffFormatScore == nil || req.NoSeasonPacks == nil || req.SkipBadReleases == nil || req.ScoreBeforeSubQuality == nil {
 		saved, err := s.QualityRepo.Get(id)
 		if err != nil {
 			writeProfileError(w, err)
@@ -450,6 +457,9 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.SkipBadReleases == nil {
 			p.SkipBadReleases = saved.SkipBadReleases
+		}
+		if req.ScoreBeforeSubQuality == nil {
+			p.ScoreBeforeSubQuality = saved.ScoreBeforeSubQuality
 		}
 	}
 	if err := s.keepKnownFormats(&p); err != nil {

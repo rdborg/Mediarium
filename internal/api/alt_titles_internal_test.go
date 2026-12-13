@@ -169,3 +169,60 @@ func TestAltTVQueriesAreCapped(t *testing.T) {
 		t.Errorf("no other titles should give no extra searches, got %v", got)
 	}
 }
+
+func TestMergeLanguageLists(t *testing.T) {
+	tests := []struct{ audio, extra, want string }{
+		{"English", "", "English"},
+		{"English", "Russian", "English,Russian"},
+		{"German,English", "Russian,German", "German,English,Russian"},
+		{"English", "russian, Russian", "English,russian"},
+		{"English", "Original", "English,Original"},
+	}
+	for _, tt := range tests {
+		if got := mergeLanguageLists(tt.audio, tt.extra); got != tt.want {
+			t.Errorf("mergeLanguageLists(%q, %q) = %q, want %q", tt.audio, tt.extra, got, tt.want)
+		}
+	}
+	// English audio plus an extra language is a list that asks for titles.
+	if !wantsOtherLanguage(mergeLanguageLists("English", "Russian")) {
+		t.Error("English audio with Russian chosen should ask for other titles")
+	}
+	if wantsOtherLanguage(mergeLanguageLists("English", "")) {
+		t.Error("English audio alone should not ask for other titles")
+	}
+}
+
+func TestNormalizeSearchLanguages(t *testing.T) {
+	tests := []struct {
+		in      string
+		want    string
+		wantErr bool
+	}{
+		{"", "", false},
+		{"Russian", "Russian", false},
+		{"ru", "Russian", false},
+		{"ru, german ,RU", "Russian,German", false},
+		{"original", "Original", false},
+		{"Klingon", "", true},
+		{"Russian,German,French,Italian,Spanish,Polish,Dutch", "", true},
+	}
+	for _, tt := range tests {
+		got, msg := normalizeSearchLanguages(tt.in)
+		if got != tt.want || (msg != "") != tt.wantErr {
+			t.Errorf("normalizeSearchLanguages(%q) = %q, %q; want %q, error %v", tt.in, got, msg, tt.want, tt.wantErr)
+		}
+	}
+}
+
+func TestRussianTitlesMatchAndCodes(t *testing.T) {
+	sr := library.Series{Title: "Money Heist", AltTitles: []string{"Бумажный дом"}}
+	if got := matchingAltTitle("Бумажный дом", sr.AltTitles); got != "Бумажный дом" {
+		t.Errorf("a release named by the Russian title was not matched: %q", got)
+	}
+	if got := matchingAltTitle("Другой сериал", sr.AltTitles); got != "" {
+		t.Errorf("another show matched the Russian title: %q", got)
+	}
+	if got := nameLanguageCodes("English,Russian", ""); !reflect.DeepEqual(got, []string{"ru"}) {
+		t.Errorf("nameLanguageCodes = %v, want [ru]", got)
+	}
+}

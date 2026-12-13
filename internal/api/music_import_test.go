@@ -157,3 +157,30 @@ func TestMusicImportIsForAdministrators(t *testing.T) {
 		t.Fatalf("member scan: %d", status)
 	}
 }
+
+// A folder that an artist was given by name belongs to that artist, even
+// though the music database knows nothing of a band by that folder name.
+func TestMusicImportMatchesAnArtistFolderByItsFolderName(t *testing.T) {
+	e := newMusicEnv(t)
+	artist := e.addArtist(t, "none")
+	url := fmt.Sprintf("%s/api/music/artists/%v", e.base, artist["id"])
+	postJSONMethod[map[string]any](t, e.client, http.MethodPut, url, map[string]any{"folderName": "Fixture Band (Death Metal)"}, http.StatusOK)
+	p := filepath.Join(e.musicRoot, "fixture band (death metal)", "First Album (1999)", "01 - Opening.flac")
+	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("one"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	start := postJSON[map[string]any](t, e.client, e.base+"/api/music/import/scan", nil, http.StatusAccepted)
+	waitBackground(t, e.server)
+	job := getJSON[map[string]any](t, e.client, fmt.Sprintf("%s/api/music/import/scan/%v", e.base, start["id"]))
+	results := job["results"].([]any)
+	if len(results) != 1 {
+		t.Fatalf("results: %v", results)
+	}
+	r := results[0].(map[string]any)
+	if r["status"] != "imported" || r["artist"] != "Fixture Band" || r["artistId"] != artist["id"] {
+		t.Fatalf("result: %v", r)
+	}
+}

@@ -92,12 +92,24 @@ func newNamesTMDB(t *testing.T, translations []string) (*httptest.Server, *atomi
 
 func setUpTitleHunt(t *testing.T, languages string, translations []string) (*titleIndexer, *atomic.Int32, bool) {
 	t.Helper()
+	return setUpTitleHuntWith(t, languages, "", translations)
+}
+
+// setUpTitleHuntWith is setUpTitleHunt with the extra languages of "Also search
+// titles in" set as well.
+func setUpTitleHuntWith(t *testing.T, languages, searchLanguages string, translations []string) (*titleIndexer, *atomic.Int32, bool) {
+	t.Helper()
 	server, httpSrv, client := newHuntTestServer(t)
 	ix := newTitleIndexer(t)
 	tmdb, calls := newNamesTMDB(t, translations)
 	server.TestSetTMDBBaseURL("k", tmdb.URL)
 	if languages != "" {
 		if err := server.Settings.Set(settings.KeyQualityLanguage, languages, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if searchLanguages != "" {
+		if err := server.Settings.Set(settings.KeySearchLanguages, searchLanguages, false); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -173,5 +185,20 @@ func TestHuntDoesNothingExtraForEnglish(t *testing.T) {
 	}
 	if calls.Load() != 0 {
 		t.Errorf("TMDB was asked %d times, want none", calls.Load())
+	}
+}
+
+// A person who listens in English can still choose a language to search titles
+// in: the German release is found and taken without German audio being wanted.
+func TestHuntSearchesTheChosenTitleLanguage(t *testing.T) {
+	ix, calls, grabbed := setUpTitleHuntWith(t, "", "German", []string{"Der Fixture Film"})
+	if !grabbed {
+		t.Fatalf("the German release was not grabbed; the indexer was asked %q", ix.asked())
+	}
+	if want := []string{"Der Fixture Film", "The Fixture Movie"}; !reflect.DeepEqual(ix.asked(), want) {
+		t.Errorf("the indexer was asked %q, want %q", ix.asked(), want)
+	}
+	if calls.Load() != 1 {
+		t.Errorf("TMDB was asked %d times for the titles, want 1", calls.Load())
 	}
 }

@@ -157,6 +157,14 @@ func TestExtraTitles(t *testing.T) {
 		{"a language with its own alphabet keeps it", metadata.NameSources{
 			Translations: []metadata.Translation{{Language: "ru", Country: "RU", Name: "Матрица"}},
 		}, "The Matrix", []string{"ru"}, 4, []string{"Матрица"}},
+		{"russian: translation, then Russian alternative titles, deduplicated and capped", metadata.NameSources{
+			Original: "Inception", OriginalLanguage: "en",
+			Translations: []metadata.Translation{{Language: "ru", Country: "RU", Name: "Начало"}},
+			Alternatives: []metadata.CountryName{
+				{Country: "RU", Name: "Начало"}, {Country: "RU", Name: "Внедрение"}, {Country: "RU", Name: "Исток"},
+				{Country: "RU", Name: "Зарождение"}, {Country: "RU", Name: "Старт"}, {Country: "UA", Name: "Початок"},
+			},
+		}, "Inception", []string{"ru"}, 4, []string{"Начало", "Внедрение", "Исток", "Зарождение"}},
 		{"repeats in different spellings are one", metadata.NameSources{
 			Translations: []metadata.Translation{{Language: "de", Country: "DE", Name: "Die Päpstin"}, {Language: "de", Country: "AT", Name: "Die Papstin"}},
 		}, "Pope Joan", []string{"de"}, 4, []string{"Die Päpstin"}},

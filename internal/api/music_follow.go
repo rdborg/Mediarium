@@ -26,6 +26,9 @@ type updateArtistRequest struct {
 	// library setting.
 	Filter           *music.Filter `json:"filter"`
 	UseLibraryFilter *bool         `json:"useLibraryFilter"`
+	// FolderName is the artist's own folder name; "" goes back to naming the
+	// folder after the artist. Files already imported are not moved.
+	FolderName *string `json:"folderName"`
 }
 
 // handleUpdateArtist changes an artist (administrators): whether it is
@@ -60,6 +63,15 @@ func (s *Server) handleUpdateArtist(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	folderName := ""
+	if req.FolderName != nil {
+		clean, err := music.CleanFolderName(*req.FolderName, music.Sanitizer(s.musicSanitizer()))
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		folderName = clean
+	}
 	var ownFilter *music.Filter
 	filterChanged := false
 	switch {
@@ -74,6 +86,12 @@ func (s *Server) handleUpdateArtist(w http.ResponseWriter, r *http.Request) {
 	}
 	if filterChanged {
 		if err := s.MusicRepo.SetArtistFilter(id, ownFilter); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
+	if req.FolderName != nil {
+		if err := s.MusicRepo.SetArtistFolderName(id, folderName); err != nil {
 			writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}

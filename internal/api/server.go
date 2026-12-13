@@ -858,6 +858,8 @@ func (s *Server) protectedRoutes() *routeTable {
 	admin.HandleFunc("PUT /api/series/{id}/profile", s.handleSetSeriesProfile)
 	admin.HandleFunc("PUT /api/series/{id}/no-upgrade", s.handleSetSeriesNoUpgrade)
 	admin.HandleFunc("PUT /api/series/{id}/season-pack", s.handleSetSeriesSeasonPack)
+	admin.HandleFunc("GET /api/series/{id}/rolling-window", s.handleGetSeriesRollingWindow)
+	admin.HandleFunc("PUT /api/series/{id}/rolling-window", s.handleSetSeriesRollingWindow)
 	admin.HandleFunc("PUT /api/library/bulk/monitored", s.handleBulkMonitored)
 	admin.HandleFunc("PUT /api/library/bulk/no-upgrade", s.handleBulkNoUpgrade)
 	admin.HandleFunc("PUT /api/library/bulk/profile", s.handleBulkProfile)

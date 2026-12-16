@@ -8,6 +8,9 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Fixed
+- **The Manage menu on a title page is no longer see-through.** The overview and the facts under it were drawn on top of the open menu, so their text showed through its choices.
+
 ## [4.2.0] - 2026-12-13
 
 ### Added

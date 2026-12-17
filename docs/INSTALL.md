@@ -380,7 +380,7 @@ secrets:
 
 Mediarium reads the file when it starts and uses what is in it, without the spaces and line breaks around it. This works for every variable on the [environment reference](./reference/environment.md) that the app reads. It does not work for `PUID`, `PGID`, `TZ` and `UMASK`, which the container script reads. If the plain variable is also set, it wins. If a file can't be read, the container log says so (`docker logs mediarium`) and the variable is treated as not set. The log shows the file's path, never what is in it.
 
-Today none of those variables is a password or a key. Indexers, Usenet logins, API keys, notification tokens and the like are set inside the app and stored encrypted in `/config`, so there is nothing secret to put in the compose file. `_FILE` is there so that, if you do keep a value out of the compose file, it works the way Docker expects.
+Only the [first account](#setting-up-without-a-browser) can have a password and a key here. Indexers, Usenet logins, other API keys, notification tokens and the like are set inside the app and stored encrypted in `/config`.
 
 ## The setup wizard
 
@@ -423,6 +423,20 @@ When the wizard is done you land on the dashboard. It also works on a phone:
 <p align="center"><img src="images/phone-dashboard.png" alt="The dashboard on a phone" width="260" /></p>
 
 *The same dashboard on a phone.*
+
+### Setting up without a browser
+
+If a script or a tool such as Ansible or OpenTofu installs Mediarium for you, it can make the first account too. Set these before the first start:
+
+| Variable | What it is |
+|---|---|
+| `MEDIARIUM_ADMIN_USERNAME` | The name of the first administrator |
+| `MEDIARIUM_ADMIN_PASSWORD` | Their password, 8 to 72 characters |
+| `MEDIARIUM_ADMIN_API_KEY` | Optional. An API key for that account, at least 32 characters. `openssl rand -hex 32` makes a good one |
+
+Keep the password and the key out of the compose file with `_FILE` ([Secrets from files](#secrets-from-files-docker-secrets)).
+
+They are read only while no account exists. Changing them later changes nothing, so you can take them away after the first start. If a value can't be used, the log says why and the setup page works as usual.
 
 ## Optional: getting past Cloudflare checks
 

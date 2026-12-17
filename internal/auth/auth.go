@@ -628,12 +628,25 @@ func (s *Service) CreateAPIKeyScoped(userID int64, name string, readOnly bool) (
 	if err != nil {
 		return "", err
 	}
-	_, err = s.db.Exec(`INSERT INTO api_keys (user_id, name, key_hash, read_only) VALUES (?, ?, ?, ?)`,
-		userID, name, hashToken(rawKey), readOnly)
-	if err != nil {
-		return "", fmt.Errorf("insert api key: %w", err)
+	if err := s.addAPIKey(userID, name, rawKey, readOnly); err != nil {
+		return "", err
 	}
 	return rawKey, nil
+}
+
+// AddAPIKey saves a full-access key that was chosen outside Mediarium (the one
+// in MEDIARIUM_ADMIN_API_KEY). Like any other key, only its hash is stored.
+func (s *Service) AddAPIKey(userID int64, name, rawKey string) error {
+	return s.addAPIKey(userID, name, rawKey, false)
+}
+
+func (s *Service) addAPIKey(userID int64, name, rawKey string, readOnly bool) error {
+	_, err := s.db.Exec(`INSERT INTO api_keys (user_id, name, key_hash, read_only) VALUES (?, ?, ?, ?)`,
+		userID, name, hashToken(rawKey), readOnly)
+	if err != nil {
+		return fmt.Errorf("insert api key: %w", err)
+	}
+	return nil
 }
 
 type APIKey struct {

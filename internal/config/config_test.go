@@ -1,6 +1,10 @@
 package config
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestEnvBool(t *testing.T) {
 	tests := []struct {
@@ -67,5 +71,18 @@ func TestFolderVariablesAndDefaults(t *testing.T) {
 				t.Fatalf("got %+v, want %+v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestTheFirstAdministratorCanComeFromFiles(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "password")
+	if err := os.WriteFile(file, []byte("correct-horse-battery\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("MEDIARIUM_ADMIN_USERNAME", "ryan")
+	t.Setenv("MEDIARIUM_ADMIN_PASSWORD_FILE", file)
+	cfg := Load()
+	if cfg.AdminUsername != "ryan" || cfg.AdminPassword != "correct-horse-battery" || cfg.AdminAPIKey != "" {
+		t.Fatalf("got %q, a password of %d characters and a key of %d", cfg.AdminUsername, len(cfg.AdminPassword), len(cfg.AdminAPIKey))
 	}
 }

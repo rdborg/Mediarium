@@ -8,6 +8,9 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Added
+- **Set up without a browser.** `MEDIARIUM_ADMIN_USERNAME` and `MEDIARIUM_ADMIN_PASSWORD` make the first administrator at the first start, and `MEDIARIUM_ADMIN_API_KEY` gives that account an API key you choose. All three also work as `NAME_FILE`. They do nothing once an account exists. ([Setting up without a browser](docs/INSTALL.md#setting-up-without-a-browser))
+
 ## [4.2.0] - 2026-12-13
 
 ### Added

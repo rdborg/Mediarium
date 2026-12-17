@@ -13,6 +13,9 @@ Container-level settings only. Everything else (indexers, Usenet servers, naming
 | `CONFIG_DIR` | `/config` |
 | `DOWNLOADS_DIR` | `/downloads` |
 | `EBOOKS_DIR` | `/ebooks` |
+| `MEDIARIUM_ADMIN_API_KEY` | `` |
+| `MEDIARIUM_ADMIN_PASSWORD` | `` |
+| `MEDIARIUM_ADMIN_USERNAME` | `` |
 | `MEDIARIUM_DISABLE_SSO` | `` |
 | `MEDIARIUM_DISABLE_STATS` | `` |
 | `MEDIARIUM_IMAGE_VERSION` | `` |

@@ -24,6 +24,12 @@ type realDebrid struct {
 	base string
 }
 
+// rdRefusedError is Real-Debrid refusing the release itself (an infringing
+// file), which matches ErrRefused.
+type rdRefusedError struct{ error }
+
+func (e rdRefusedError) Is(target error) bool { return target == ErrRefused }
+
 func (r *realDebrid) Name() string { return RealDebrid }
 
 // call sends one request; the key travels in a header only.
@@ -73,7 +79,11 @@ func (r *realDebrid) call(ctx context.Context, method, path string, form url.Val
 			// Its servers had a bad moment (or Cloudflare answered for them).
 			return fmt.Errorf("Real-Debrid is having trouble at the moment, so Mediarium will try again (HTTP %d)", resp.StatusCode)
 		}
-		return fmt.Errorf("Real-Debrid: %s (HTTP %d)", rdError(e.Error, e.ErrorCode), resp.StatusCode)
+		err := fmt.Errorf("Real-Debrid: %s (HTTP %d)", rdError(e.Error, e.ErrorCode), resp.StatusCode)
+		if resp.StatusCode == http.StatusUnavailableForLegalReasons || e.ErrorCode == 35 {
+			return rdRefusedError{err}
+		}
+		return err
 	}
 	if out == nil || len(bytes.TrimSpace(data)) == 0 {
 		return nil

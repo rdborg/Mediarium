@@ -8,6 +8,9 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Fixed
+- **Releases refused by Real-Debrid as infringing are blocklisted.** Automatic search can try another release instead of repeatedly grabbing the same one.
+
 ## [4.2.0] - 2026-12-13
 
 ### Added

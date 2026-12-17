@@ -252,6 +252,9 @@ func (s *Server) debridError(label string, err error) error {
 	if errors.Is(err, debrid.ErrAuth) {
 		return fmt.Errorf("%s refused the API key. Check it under Settings > Downloading > Torrents", label)
 	}
+	if errors.Is(err, debrid.ErrRefused) {
+		return badRelease(err)
+	}
 	return err
 }
 

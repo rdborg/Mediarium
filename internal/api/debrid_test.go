@@ -174,3 +174,44 @@ func TestDebridGrabDownloadImport(t *testing.T) {
 		t.Errorf("the file was fetched %d times, want 2 (an expired link, then a fresh one)", fileHits)
 	}
 }
+
+func TestRealDebridRefusedReleaseIsBlocklisted(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /torrents/addMagnet", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusUnavailableForLegalReasons)
+		fmt.Fprint(w, `{"error":"infringing_file","error_code":35}`)
+	})
+	rd := httptest.NewServer(mux)
+	t.Cleanup(rd.Close)
+	t.Cleanup(api.SetDebridURLForTest(rd.URL))
+	server, httpSrv, client := newHuntTestServer(t)
+	postJSON[map[string]any](t, client, httpSrv.URL+"/api/onboarding/admin", map[string]string{
+		"username": "ryan", "password": "correct-horse-battery-staple", "firstName": "Ryan", "lastName": "Tester",
+	}, http.StatusCreated)
+	putJSONStatus(t, client, httpSrv.URL+"/api/settings", map[string]any{"tvPath": t.TempDir()}, http.StatusOK)
+	putJSONStatus(t, client, httpSrv.URL+"/api/debrid", map[string]any{"service": "realdebrid", "apiKey": "rd-key"}, http.StatusOK)
+
+	series, err := server.MovieRepo.AddSeries(library.Series{TMDBID: 1399, Title: "Fixture Show", Monitored: true}, []library.Episode{
+		{Season: 1, Episode: 1, AirDate: "2020-01-01"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const title = "Fixture.Show.S01E01.1080p.WEB-DL.x264-FIXTURE"
+	const reason = "the download failed: Real-Debrid: infringing file (HTTP 451)"
+	postJSON[map[string]any](t, client, fmt.Sprintf("%s/api/series/%d/grab", httpSrv.URL, series.ID), map[string]any{
+		"releaseTitle": title,
+		"downloadUrl":  "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+		"protocol":     "torrent",
+	}, http.StatusAccepted)
+
+	items := waitForQueue(t, client, httpSrv.URL, 1)
+	if len(items) != 1 || items[0]["status"] != "failed" || items[0]["error"] != reason {
+		t.Fatalf("expected a failed grab with %q, got %+v", reason, items)
+	}
+	waitBackground(t, server)
+	list := getJSON[[]map[string]any](t, client, httpSrv.URL+"/api/blocklist")
+	if len(list) != 1 || list[0]["releaseTitle"] != title || list[0]["reason"] != reason {
+		t.Fatalf("expected the refused release on the blocklist with reason %q, got %+v", reason, list)
+	}
+}

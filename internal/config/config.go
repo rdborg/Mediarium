@@ -75,6 +75,14 @@ type Config struct {
 	// install. The image sets it; users do not.
 	ImageVersion string
 
+	// AdminUsername, AdminPassword and AdminAPIKey make the first administrator
+	// at start, without the wizard (MEDIARIUM_ADMIN_USERNAME,
+	// MEDIARIUM_ADMIN_PASSWORD and the optional MEDIARIUM_ADMIN_API_KEY). They
+	// do nothing once an account exists.
+	AdminUsername string
+	AdminPassword string
+	AdminAPIKey   string
+
 	// Supervised is true when something restarts Mediarium after it exits, so
 	// the Restart button can work. Docker (with a restart policy), systemd and
 	// launchd are recognised by themselves; MEDIARIUM_SUPERVISED=1 says so for
@@ -105,6 +113,10 @@ func Load() Config {
 
 		DisableSSO:   truthy(envStr("MEDIARIUM_DISABLE_SSO", "")),
 		DisableStats: truthy(envStr("MEDIARIUM_DISABLE_STATS", "")),
+
+		AdminUsername: envStr("MEDIARIUM_ADMIN_USERNAME", ""),
+		AdminPassword: envStr("MEDIARIUM_ADMIN_PASSWORD", ""),
+		AdminAPIKey:   envStr("MEDIARIUM_ADMIN_API_KEY", ""),
 
 		ImageVersion: envStr("MEDIARIUM_IMAGE_VERSION", ""),
 		Supervised:   truthy(envStr("MEDIARIUM_SUPERVISED", "")),

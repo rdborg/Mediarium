@@ -232,6 +232,10 @@ func run() error {
 		log.Printf("warning: %v; installing updates from GitHub is switched off", err)
 	}
 
+	// MEDIARIUM_ADMIN_USERNAME and MEDIARIUM_ADMIN_PASSWORD make the first
+	// administrator here, for an install that is set up without a browser.
+	server.CreateAdminFromEnv()
+
 	// With no administrator yet, the log says how to create one from outside
 	// the home network (a one-time setup code; see internal/api/setup.go).
 	server.AnnounceSetup()

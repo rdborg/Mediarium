@@ -180,6 +180,9 @@ func WithBaseURL(s Service, base string) Service {
 // ErrAuth means the service refused the API key.
 var ErrAuth = errors.New("the debrid service refused the API key")
 
+// ErrRefused means the service refused the release itself.
+var ErrRefused = errors.New("the debrid service refused this release")
+
 // SafeName turns a path from the service into one that stays inside the
 // download folder: no "..", no absolute paths, no control characters.
 func SafeName(name string) string {

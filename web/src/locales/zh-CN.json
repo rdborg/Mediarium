@@ -8886,5 +8886,13 @@
   "That isn't a usable folder name.": "这不是可用的文件夹名称。",
   "New downloads go to {path}": "新下载将保存到 {path}",
   "Gives this artist a folder of its own, so two artists with the same name do not share one. Leave it empty to use the artist name.": "为该艺术家指定专属文件夹，这样同名的两位艺术家就不会共用一个文件夹。留空则使用艺术家名称。",
-  "Files already in your library are not moved. A library scan matches a folder with this name to this artist.": "已在资料库中的文件不会被移动。扫描资料库时，会把同名文件夹匹配到该艺术家。"
+  "Files already in your library are not moved. A library scan matches a folder with this name to this artist.": "已在资料库中的文件不会被移动。扫描资料库时，会把同名文件夹匹配到该艺术家。",
+  "Simple look": "简洁外观",
+  "A plain look with no animations, glow, gradients or shaped cards. It works with light and dark.": "一种简洁的外观，没有动画、发光、渐变或异形卡片。可与浅色和深色搭配使用。",
+  "The Manage menu on a title page covered by the text under it": "标题页上的“管理”菜单被下方的文字盖住",
+  "Fixing the Manage menu on title pages, written as a pull request": "修复标题页上的“管理”菜单，以 pull request 的形式提交",
+  "NZBIndex asking for an API key it does not need": "NZBIndex 要求填写它并不需要的 API 密钥",
+  "Making the first administrator from environment variables, written as a pull request": "用环境变量创建第一个管理员，以 pull request 的形式提交",
+  "MEDIARIUM_ADMIN_API_KEY needs at least {0} characters.": "MEDIARIUM_ADMIN_API_KEY 至少需要 {0} 个字符。",
+  "Blocklisting a release Real-Debrid refuses, written as a pull request": "将 Real-Debrid 拒绝的发布加入屏蔽列表，以拉取请求的形式提交"
 }

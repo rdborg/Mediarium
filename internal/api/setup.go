@@ -3,6 +3,7 @@ package api
 import (
 	"crypto/rand"
 	"crypto/subtle"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -76,6 +77,49 @@ func (s *Server) AnnounceSetup() {
 	slog.Warn("first-run setup: no administrator account exists yet. Open Mediarium in a browser to create it. "+
 		"From another device on the home network no code is needed. From anywhere else (a reverse proxy, or this same computer when Docker or Podman forwards the port) enter the one-time setup code shown here",
 		"setup_code", s.setupCode())
+}
+
+// adminAPIKeyMin is the shortest MEDIARIUM_ADMIN_API_KEY that is accepted.
+// Someone chose this key, so it has to be too long to guess.
+const adminAPIKeyMin = 32
+
+// CreateAdminFromEnv makes the first administrator from MEDIARIUM_ADMIN_USERNAME
+// and MEDIARIUM_ADMIN_PASSWORD, and gives it MEDIARIUM_ADMIN_API_KEY when that is
+// set, so an install can be set up without a browser. It does nothing once an
+// account exists. A value that can't be used is named in the log, and the setup
+// page stays open as if none were set. main calls it once at start, before the
+// server listens.
+func (s *Server) CreateAdminFromEnv() {
+	username, password, key := strings.TrimSpace(s.cfg.AdminUsername), s.cfg.AdminPassword, s.cfg.AdminAPIKey
+	if username == "" && password == "" && key == "" {
+		return
+	}
+	if needed, err := s.Auth.FirstRunNeeded(); err != nil || !needed {
+		return
+	}
+	problem := checkUsername(username)
+	if problem == "" {
+		problem = checkPassword(password, "Password")
+	}
+	if problem == "" && key != "" && len(key) < adminAPIKeyMin {
+		problem = fmt.Sprintf("MEDIARIUM_ADMIN_API_KEY needs at least %d characters.", adminAPIKeyMin)
+	}
+	if problem != "" {
+		slog.Warn("first-run setup: the MEDIARIUM_ADMIN_ variables were not used", "problem", problem)
+		return
+	}
+	user, err := s.Auth.CreateFirstAdmin(username, password, "", "", "")
+	if err != nil {
+		slog.Error("first-run setup: could not make the administrator from the MEDIARIUM_ADMIN_ variables", "err", err)
+		return
+	}
+	slog.Info("first-run setup: made the administrator from the MEDIARIUM_ADMIN_ variables", "username", user.Username)
+	if key == "" {
+		return
+	}
+	if err := s.Auth.AddAPIKey(user.ID, "MEDIARIUM_ADMIN_API_KEY", key); err != nil {
+		slog.Error("first-run setup: could not save MEDIARIUM_ADMIN_API_KEY", "err", err)
+	}
 }
 
 // setupNeedsCode reports whether the caller must give the setup code to create

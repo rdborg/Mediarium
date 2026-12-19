@@ -8,6 +8,17 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-19
+
+### Added
+- **Simple look.** A new switch under Settings > Basics > General > Light or dark. It makes the app plainer: no animations, glow, gradients or background pictures, flat posters instead of ticket, TV and record shapes, calm greys with one blue accent, the system font and smaller corners. It works with light and dark, and it is kept in each browser.
+- **Set up without a browser.** `MEDIARIUM_ADMIN_USERNAME` and `MEDIARIUM_ADMIN_PASSWORD` make the first administrator at the first start, and `MEDIARIUM_ADMIN_API_KEY` gives that account an API key you choose. All three also work as `NAME_FILE`. They do nothing once an account exists. ([Setting up without a browser](docs/INSTALL.md#setting-up-without-a-browser)). Pull request from eduvhc, GitHub #256.
+
+### Fixed
+- **The Manage menu on a title page is no longer see-through.** The overview and the facts under it were drawn on top of the open menu, so their text showed through its choices. (Reported by mirisbowring, GitHub #253. Fix from kryptamine, GitHub PR #255)
+- **NZBIndex no longer asks for an API key.** The add form said no account is needed, but still required a key. The key field is now optional for NZBIndex. (Reported by knabach-png, GitHub #254)
+- **A release Real-Debrid refuses as infringing is blocklisted.** Real-Debrid answers some releases with "infringing file" (HTTP 451). Mediarium treated this like a setup problem, so the next search grabbed the same release again, often many times in a row, and used up the grab limit. Now the release goes on the blocklist and the next search picks another one. (Pull request from blind0wl, GitHub PR #260)
+
 ## [4.2.0] - 2026-12-13
 
 ### Added

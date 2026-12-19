@@ -38,7 +38,7 @@ export default function IndexerForm({ onAdded, torrentDisabled }: { onAdded: (i:
   const [test, setTest] = useState<{ state: 'idle' | 'running' | 'ok' | 'fail'; message: string; forKey: string }>({ state: 'idle', message: '', forKey: '' })
 
   const custom = preset === '' || preset === '__custom'
-  const needsKey = preset !== 'AnimeTosho'
+  const needsKey = preset !== 'AnimeTosho' && preset !== 'NZBIndex'
 
   const addressExample = protocol === 'usenet' ? 'https://api.example.com' : 'https://your-tracker.example/torznab'
   const v = useValidation({

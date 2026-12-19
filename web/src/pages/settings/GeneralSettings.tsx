@@ -7,7 +7,7 @@ import PublicAddress from '../../components/PublicAddress'
 import ThemeToggle from '../../components/ThemeToggle'
 import Switch from '../../components/Switch'
 import FoldSettings from '../../components/FoldSettings'
-import { savedBlack, savedTextSize, setBlack, setTextSize, type TextSize } from '../../look'
+import { savedBlack, savedSimple, savedTextSize, setBlack, setSimple, setTextSize, type TextSize } from '../../look'
 import { PushCard, UpdatesCard } from '../../components/UpdateCards'
 import RollbackCard from '../../components/RollbackCard'
 import InstallCard from '../../components/InstallCard'
@@ -61,8 +61,19 @@ function FoldCard() {
 function LookExtras() {
   const [black, setBlackState] = useState(savedBlack)
   const [size, setSize] = useState<TextSize>(savedTextSize)
+  const [simple, setSimpleState] = useState(savedSimple)
   return (
     <div className="grid-form" style={{ marginTop: 12 }}>
+      <Switch
+        checked={simple}
+        onChange={(on) => {
+          setSimple(on)
+          setSimpleState(on)
+        }}
+        label={t('Simple look')}
+        description={t('A plain look with no animations, glow, gradients or shaped cards. It works with light and dark.')}
+        showState
+      />
       <Switch
         checked={black}
         onChange={(on) => {

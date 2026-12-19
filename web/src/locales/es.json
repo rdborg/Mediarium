@@ -8886,5 +8886,13 @@
   "That isn't a usable folder name.": "Ese no es un nombre de carpeta válido.",
   "New downloads go to {path}": "Las descargas nuevas van a {path}",
   "Gives this artist a folder of its own, so two artists with the same name do not share one. Leave it empty to use the artist name.": "Da a este artista una carpeta propia, para que dos artistas con el mismo nombre no compartan una. Déjalo vacío para usar el nombre del artista.",
-  "Files already in your library are not moved. A library scan matches a folder with this name to this artist.": "Los archivos que ya están en tu biblioteca no se mueven. Un escaneo de la biblioteca asocia una carpeta con este nombre a este artista."
+  "Files already in your library are not moved. A library scan matches a folder with this name to this artist.": "Los archivos que ya están en tu biblioteca no se mueven. Un escaneo de la biblioteca asocia una carpeta con este nombre a este artista.",
+  "Simple look": "Aspecto simple",
+  "A plain look with no animations, glow, gradients or shaped cards. It works with light and dark.": "Un aspecto sencillo sin animaciones, brillos, degradados ni tarjetas con formas. Funciona con claro y oscuro.",
+  "The Manage menu on a title page covered by the text under it": "El menú Gestionar de la página de un título, tapado por el texto de debajo",
+  "Fixing the Manage menu on title pages, written as a pull request": "Arreglar el menú Gestionar en las páginas de los títulos, escrito como pull request",
+  "NZBIndex asking for an API key it does not need": "NZBIndex pedía una clave de API que no necesita",
+  "Making the first administrator from environment variables, written as a pull request": "Crear el primer administrador a partir de variables de entorno, escrito como pull request",
+  "MEDIARIUM_ADMIN_API_KEY needs at least {0} characters.": "MEDIARIUM_ADMIN_API_KEY necesita al menos {0} caracteres.",
+  "Blocklisting a release Real-Debrid refuses, written as a pull request": "Poner en la lista de bloqueo una versión que Real-Debrid rechaza, escrito como pull request"
 }

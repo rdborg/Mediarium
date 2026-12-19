@@ -1,0 +1,245 @@
+/* Simple look: a plain, flat version of the app, switched on per browser
+   (Settings > General > Simple look; look.ts sets data-look="simple" on the
+   page). It only overrides variables and effects of the other style sheets and
+   is loaded last. Light and dark both work: it follows data-theme. */
+
+/* ---- Colours: calm greys, one neutral accent ---------------------------- */
+:root[data-look='simple'] {
+  --font-display: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 4px;
+  --ease: linear;
+  --ease-out: linear;
+  --rim: var(--border);
+  --rim-strong: var(--border);
+  --lift: transparent;
+  /* the paper stub of a movie card and other "printed" parts use plain text colours */
+  --paper-top: var(--surface);
+  --paper-bottom: var(--surface);
+  --ink: var(--text);
+  --ink-dim: var(--text-dim);
+  --ink-kind: var(--text-dim);
+}
+
+:root[data-look='simple'][data-theme='dark'] {
+  --bg: #17181b;
+  --surface: #1f2125;
+  --surface-2: #272a2f;
+  --border: #373b42;
+  --text: #e8eaed;
+  --text-dim: #b6bbc3;
+  --text-faint: #8f959e;
+  --accent: #7aa7e0;
+  --accent-hover: #93b8e8;
+  --accent-pressed: #6393cf;
+  --accent-subtle: rgba(122, 167, 224, 0.14);
+  --on-accent: #0d1522;
+  --focus-ring: rgba(122, 167, 224, 0.55);
+  --kind-grey: #9aa1ab;
+  --on-kind: #17181b;
+  --nav-text: var(--text);
+  --panel-top: var(--surface);
+  --panel-bottom: var(--surface);
+}
+
+:root[data-look='simple'][data-theme='light'] {
+  --bg: #f4f5f6;
+  --surface: #ffffff;
+  --surface-2: #eceef0;
+  --border: #d3d7dc;
+  --text: #1d2024;
+  --text-dim: #444a52;
+  --text-faint: #5d666f;
+  --accent: #2c5f9e;
+  --accent-hover: #234f86;
+  --accent-pressed: #1c4270;
+  --accent-subtle: rgba(44, 95, 158, 0.1);
+  --on-accent: #ffffff;
+  --focus-ring: rgba(44, 95, 158, 0.5);
+  --kind-grey: #59606a;
+  --on-kind: #ffffff;
+  --nav-text: var(--text);
+  --panel-top: var(--surface);
+  --panel-bottom: var(--surface);
+}
+
+/* Pure black still works in the dark look. */
+:root[data-look='simple'][data-theme='dark'][data-black='1'] {
+  --bg: #000;
+  --surface: #0b0c0e;
+  --surface-2: #131518;
+  --border: #272a30;
+}
+
+/* One colour for every media kind and every section, so nothing is rainbow.
+   State colours (failed, downloaded...) keep their meaning and are not touched. */
+:root[data-look='simple'] {
+  --c-dashboard: var(--kind-grey);
+  --c-discover: var(--kind-grey);
+  --c-library: var(--kind-grey);
+  --c-wanted: var(--kind-grey);
+  --c-calendar: var(--kind-grey);
+  --c-rose: var(--kind-grey);
+  --c-activity: var(--kind-grey);
+  --c-settings: var(--kind-grey);
+  --c-profile: var(--kind-grey);
+  --c-about: var(--kind-grey);
+  --c-movie: var(--kind-grey);
+  --c-tv: var(--kind-grey);
+  --c-anime: var(--kind-grey);
+  --c-music: var(--kind-grey);
+  --c-book: var(--kind-grey);
+  --c-audiobook: var(--kind-grey);
+  --c-other: var(--kind-grey);
+  --on-sec: var(--on-kind);
+}
+
+:root[data-look='simple'] body { background: var(--bg); font-family: var(--font-body); }
+:root[data-look='simple'] h1,
+:root[data-look='simple'] h2,
+:root[data-look='simple'] h3 { letter-spacing: 0; }
+
+/* ---- No motion ---------------------------------------------------------- */
+/* Only the small spinners that show "working" keep turning. */
+:root[data-look='simple'] *,
+:root[data-look='simple'] *::before,
+:root[data-look='simple'] *::after {
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+:root[data-look='simple'] *:not(.imp-spin, .spinner-dot),
+:root[data-look='simple'] *::before,
+:root[data-look='simple'] *::after { animation: none !important; }
+
+/* ---- No glow, no blur, no shadows --------------------------------------- */
+:root[data-look='simple'] *,
+:root[data-look='simple'] *::before,
+:root[data-look='simple'] *::after {
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-look='simple'] *:not(:focus-visible):not(input):not(select):not(textarea):not(.switch *) { box-shadow: none !important; }
+:root[data-look='simple'] :is(.card, .info-card, .modal, .dropdown-menu, .toast, .popover, .pcard, .pcard *) { filter: none !important; }
+
+/* ---- No decorative background ------------------------------------------- */
+:root[data-look='simple'] :is(.ambient, .hero-drift, .title-scene, .finish-glow, .page-loading-mark::after) { display: none !important; }
+:root[data-look='simple'] body::before,
+:root[data-look='simple'] body::after,
+:root[data-look='simple'] #root::before,
+:root[data-look='simple'] #root::after { content: none !important; }
+
+/* ---- Media cards: a flat poster, a name and a line of facts ------------- */
+:root[data-look='simple'] .pcard,
+:root[data-look='simple'] .pcard[class*='kind-'] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0;
+  overflow: hidden;
+  filter: none;
+  transform: none;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: none;
+}
+:root[data-look='simple'] .pcard:hover,
+:root[data-look='simple'] .pcard:focus-within { transform: none; border-color: var(--text-faint); }
+:root[data-look='simple'] .pcard.selected { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -2px; }
+:root[data-look='simple'] .pcard .pcard-art,
+:root[data-look='simple'] .pcard .pcard-body {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: none;
+  transform: none;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+:root[data-look='simple'] .pcard .pcard-art { padding: 0; margin: 0; overflow: hidden; }
+:root[data-look='simple'] .pcard :is(.pcard-link, .pcard-art > img, .pcard-art > .poster-fallback) { border-radius: 0; }
+:root[data-look='simple'] .pcard :is(.pcard-dash, .pcard-disc, .pcard-bookmark, .pcard-phones) { display: none !important; }
+:root[data-look='simple'] .pcard :is(.pcard-art, .pcard-body)::before,
+:root[data-look='simple'] .pcard :is(.pcard-art, .pcard-body)::after,
+:root[data-look='simple'] .pcard::before,
+:root[data-look='simple'] .pcard::after { content: none !important; display: none !important; }
+:root[data-look='simple'] .pcard .pcard-art img { border-radius: 0; filter: none; }
+
+/* ---- Surfaces, buttons and fields: flat colours, plain borders ---------- */
+:root[data-look='simple'] :is(.qrow, .wrow, .client-card, .album-card, .artist-card, .music-profile, .pl-row, .ms-card, .mod-card, .wizard .card, .wizard .service-card, .wizard .connected-card, .auth-card, .legal-card, .tile, .stats-bar, .search-bar, .toolbar.filter-bar, .lib-toolbar, .stats-page .stat-card, .stats-page .card:not(.stat-card), .activity-page .qrow, .activity-page .request-row, .activity-page .waiting-list li, .activity-page .pick-bar, fieldset.group, .media-card.active) {
+  background: var(--surface);
+  background-image: none;
+  border-radius: var(--radius);
+}
+:root[data-look='simple'] :is(.card, .info-card, .modal, .dropdown-menu, fieldset) { background-image: none; border-radius: var(--radius); }
+:root[data-look='simple'] .seg.kind-tabs button.active,
+:root[data-look='simple'] .imp-kinds button.active { background: var(--kc, var(--accent)); background-image: none; }
+:root[data-look='simple'] .seg.kind-tabs button { border-radius: var(--radius); }
+:root[data-look='simple'] :is(.main-area, .title-hero, .title-side, .title-poster, .stat-card, .tile, .page-header h1, button.primary, .sidebar a.active, .sidebar .subnav)::before,
+:root[data-look='simple'] :is(.main-area, .title-hero, .title-side, .title-poster, .stat-card, .tile, .page-header h1, button.primary, .sidebar a.active, .sidebar .subnav)::after { content: none !important; display: none !important; }
+:root[data-look='simple'] .sidebar a.active { background: var(--surface-2); }
+:root[data-look='simple'] :is(.chip, .pill, .state-tag, .badge, .link-pill, .title-chips > span) { border-radius: 3px; }
+:root[data-look='simple'] :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- Smaller radii, left-aligned card text, plain fallbacks -------------- */
+:root[data-look='simple'] :is(.sidebar, .topbar, .main-area, .toolbar.filter-bar, .lib-toolbar, .auth-card, .legal-card, .tile) { border-radius: calc(var(--radius) * 2); }
+:root[data-look='simple'] .seg.kind-tabs button::before,
+:root[data-look='simple'] .seg.kind-tabs button::after { content: none !important; display: none !important; }
+:root[data-look='simple'] .pcard .pcard-body { text-align: left; align-items: flex-start; }
+:root[data-look='simple'] .pcard :is(.pcard-meta, .pcard-genres) { font-family: var(--font-body); letter-spacing: 0; text-transform: none; }
+:root[data-look='simple'] :is(.poster-fallback, .music-fallback, .skeleton) { background: var(--surface-2); background-image: none; }
+
+/* ---- Title pages: the poster is a flat rectangle, no ticket stub, no TV cabinet ---- */
+:root[data-look='simple'] .title-hero .title-side {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  filter: none;
+  transform: none !important;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: none;
+}
+:root[data-look='simple'] .title-hero .title-poster {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transform: none;
+  -webkit-mask: none;
+  mask: none;
+  clip-path: none;
+}
+:root[data-look='simple'] .title-hero :is(.title-stub, .title-chin, .release-vinyl, .sleeve-disc) { display: none !important; }
+:root[data-look='simple'] .seg.kind-tabs button { -webkit-mask: none; mask: none; border: 1px solid var(--border); }
+
+/* Records peeking out of sleeves and the music disc art */
+:root[data-look='simple'] :is(.sleeve-disc, .release-vinyl, .vinyl-mini, .album-sleeve .sleeve-disc) { display: none !important; }
+
+/* ---- Sign-in, setup and the logo: no glow, no gradient ------------------ */
+:root[data-look='simple'] :is(.auth-page, .wizard, .splash) { background: var(--bg); background-image: none; }
+:root[data-look='simple'] :is(.splash-mark, .wizard-logo, .auth-logo, .auth-mark, .brand-mark, .kind-glyph) { filter: none !important; }
+:root[data-look='simple'] .kind-glyph :is(.g-top, .g-mid, .g-low, .v-top, .v-mid, .v-low) { stop-color: currentColor; }
+:root[data-look='simple'] .kind-glyph :is(.shine, .logo-depth) { display: none; }
+
+/* Small calendar and schedule text uses the normal dim text colour so it stays readable. */
+:root[data-look='simple'] :is(.prog-slot-meta, .prog-time) { color: var(--text-dim); opacity: 1; }
+
+/* ---- Dashboard: a flat welcome box and plain module tiles --------------- */
+:root[data-look='simple'] .hero-welcome { -webkit-mask: none; mask: none; background: var(--surface); background-image: none; border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); }
+:root[data-look='simple'] .hero-welcome::before,
+:root[data-look='simple'] .hero-welcome::after { content: none !important; display: none !important; }
+:root[data-look='simple'] .mod-wrap > .mod-card,
+:root[data-look='simple'] .mod-card {
+  -webkit-mask: none;
+  mask: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  background-image: none;
+  transform: none;
+}
+:root[data-look='simple'] .mod-card :is(.stat-icon, .stat-icon.has-glyph) { background: none; }
+:root[data-look='simple'] .prog-cell.past .prog-slots { opacity: 1; }

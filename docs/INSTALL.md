@@ -380,7 +380,7 @@ secrets:
 
 Mediarium reads the file when it starts and uses what is in it, without the spaces and line breaks around it. This works for every variable on the [environment reference](./reference/environment.md) that the app reads. It does not work for `PUID`, `PGID`, `TZ` and `UMASK`, which the container script reads. If the plain variable is also set, it wins. If a file can't be read, the container log says so (`docker logs mediarium`) and the variable is treated as not set. The log shows the file's path, never what is in it.
 
-Today none of those variables is a password or a key. Indexers, Usenet logins, API keys, notification tokens and the like are set inside the app and stored encrypted in `/config`, so there is nothing secret to put in the compose file. `_FILE` is there so that, if you do keep a value out of the compose file, it works the way Docker expects.
+Only the [first account](#setting-up-without-a-browser) can have a password and a key here. Indexers, Usenet logins, other API keys, notification tokens and the like are set inside the app and stored encrypted in `/config`.
 
 ## The setup wizard
 
@@ -423,6 +423,20 @@ When the wizard is done you land on the dashboard. It also works on a phone:
 <p align="center"><img src="images/phone-dashboard.png" alt="The dashboard on a phone" width="260" /></p>
 
 *The same dashboard on a phone.*
+
+### Setting up without a browser
+
+If a script or a tool such as Ansible or OpenTofu installs Mediarium for you, it can make the first account too. Set these before the first start:
+
+| Variable | What it is |
+|---|---|
+| `MEDIARIUM_ADMIN_USERNAME` | The name of the first administrator |
+| `MEDIARIUM_ADMIN_PASSWORD` | Their password, 8 to 72 characters |
+| `MEDIARIUM_ADMIN_API_KEY` | Optional. An API key for that account, at least 32 characters. `openssl rand -hex 32` makes a good one |
+
+Keep the password and the key out of the compose file with `_FILE` ([Secrets from files](#secrets-from-files-docker-secrets)).
+
+They are read only while no account exists. Changing them later changes nothing, so you can take them away after the first start. If a value can't be used, the log says why and the setup page works as usual.
 
 ## Optional: getting past Cloudflare checks
 
@@ -467,7 +481,7 @@ Installing needs an https address (or `localhost`), for example through a revers
 
 **Settings > Basics > General > Install as an app** helps with it. Chrome, Edge and Android show an **Install app** button. Safari has no such button, so the card gives the steps instead. On an iPhone, use Share > **Add to Home Screen**. On an iPad, use Share at the top > **Add to Home Screen**. In Safari on a Mac (Sonoma or newer), use **File > Add to Dock**. The card disappears once Mediarium runs as an app.
 
-- **Your look:** under **Settings > Basics > General > Light or dark** you can pick light or dark. **Pure black background** gives the dark look a black ground for OLED screens (and a black browser bar on a phone). **Text size** makes all text Large or Larger. Both are kept in each browser, so a phone and a computer can differ.
+- **Your look:** under **Settings > Basics > General > Light or dark** you can pick light or dark. **Pure black background** gives the dark look a black ground for OLED screens (and a black browser bar on a phone). **Text size** makes all text Large or Larger. **Simple look** is a plainer look: no animations, glow, gradients, background pictures or shaped cards, flat posters, grey colours with one blue accent, the system font and small corners. It works with light and dark. All three are kept in each browser, so a phone and a computer can differ.
 - **On a phone** the main pages sit in a bar along the bottom of the screen, where your thumb reaches them: Home, Discover, Library, Activity (with the number of downloads running) and **More**, which opens the menu with everything else. Pop-ups rise from the bottom edge. The phone's Back button (or the back swipe) closes a pop-up or the menu instead of leaving the page.
 - The menu also fits tablets and foldable phones. On a tablet in landscape the menu is narrower, and in portrait it is a wider drawer. Touch targets are bigger on a touch screen. On a tablet the [Library](./library.md) shows its list on the left and the open film, show, artist or book on the right.
 - When the server can't be reached (you are away from the home network and the VPN is off, or the server is down), the installed app shows a short "Mediarium can't be reached" page with a **Try again** button, instead of the browser's error. There is no offline mode. Mediarium shows nothing from memory, so it never shows stale data.
@@ -491,8 +505,8 @@ That downloads the newest image and restarts Mediarium with it. Your settings an
 
   | Tag | Moves when |
   |---|---|
-  | `ghcr.io/rdborg/mediarium:4.2.0` (`:4.2.0-full`) | never |
-  | `ghcr.io/rdborg/mediarium:4.2` (`:4.2-full`) | a bug-fix release of 4.2 comes out (4.2.1, 4.2.2...) |
+  | `ghcr.io/rdborg/mediarium:4.2.1` (`:4.2.1-full`) | never |
+  | `ghcr.io/rdborg/mediarium:4.2` (`:4.2-full`) | a bug-fix release of 4.2 comes out (4.2.2, 4.2.3...) |
   | `ghcr.io/rdborg/mediarium:latest` (`:latest-full`) | any new release |
 
   A pre-release (for example `4.3.0-beta.1`) only gets its exact tag. What the numbers mean: [RELEASING.md](./RELEASING.md#what-the-version-numbers-mean).

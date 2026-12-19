@@ -9109,5 +9109,13 @@
   "That isn't a usable folder name.": "Это недопустимое имя папки.",
   "New downloads go to {path}": "Новые загрузки попадут в {path}",
   "Gives this artist a folder of its own, so two artists with the same name do not share one. Leave it empty to use the artist name.": "Даёт этому исполнителю отдельную папку, чтобы два исполнителя с одним именем не делили одну. Оставьте поле пустым, чтобы использовать имя исполнителя.",
-  "Files already in your library are not moved. A library scan matches a folder with this name to this artist.": "Файлы, которые уже есть в вашей библиотеке, не перемещаются. При сканировании библиотеки папка с этим именем сопоставляется с этим исполнителем."
+  "Files already in your library are not moved. A library scan matches a folder with this name to this artist.": "Файлы, которые уже есть в вашей библиотеке, не перемещаются. При сканировании библиотеки папка с этим именем сопоставляется с этим исполнителем.",
+  "Simple look": "Простой вид",
+  "A plain look with no animations, glow, gradients or shaped cards. It works with light and dark.": "Простой вид без анимации, свечения, градиентов и карточек особой формы. Работает со светлой и тёмной темой.",
+  "The Manage menu on a title page covered by the text under it": "Меню «Управление» на странице фильма или сериала, закрытое текстом под ним",
+  "Fixing the Manage menu on title pages, written as a pull request": "Исправление меню «Управление» на страницах фильмов и сериалов, написанное как pull request",
+  "NZBIndex asking for an API key it does not need": "NZBIndex просил ключ API, который ему не нужен",
+  "Making the first administrator from environment variables, written as a pull request": "Создание первого администратора из переменных окружения, написанное как pull request",
+  "MEDIARIUM_ADMIN_API_KEY needs at least {0} characters.": "MEDIARIUM_ADMIN_API_KEY должен содержать не менее {0} символов.",
+  "Blocklisting a release Real-Debrid refuses, written as a pull request": "Добавление в чёрный список релиза, который отклоняет Real-Debrid, в виде pull request"
 }

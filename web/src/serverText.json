@@ -669,6 +669,7 @@
  "Looked for a smaller version of {0}: nothing suitable was found. The files you have stay.",
  "Looking for a smaller version of {0} now. Anything found shows up in Activity, and each file stays until its new one is in your library.",
  "Looking for the complete series: a season pack for {0} first, then a pack of the whole series",
+ "MEDIARIUM_ADMIN_API_KEY needs at least {0} characters.",
  "Matches {0}, but doesn't fit its quality profile ({1}): quality, size or language.",
  "Matches {0}, but isn't a better version than the file you have.",
  "Matches {0}, but it isn't an episode you are missing, or doesn't fit the quality profile (quality, size or language).",

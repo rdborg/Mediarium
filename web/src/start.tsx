@@ -8,6 +8,7 @@ import './mobile.css'
 import './twopane.css'
 import './titlepages.css'
 import './fold.css'
+import './simple.css' // last: the Simple look overrides the rest
 import { demoEnabled } from './demoFlag'
 import App from './App.tsx'
 import { ToastProvider } from './components/Toast'

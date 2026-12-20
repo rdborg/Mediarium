@@ -1,6 +1,7 @@
 package organizer
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/rdborg/mediarium/internal/fileperms"
+	"github.com/rdborg/mediarium/internal/mediainfo"
 )
 
 // ConflictPolicy governs what happens when the destination path already
@@ -471,3 +473,67 @@ func copyFile(src, dest string, srcInfo os.FileInfo) (err error) {
 // real video. Pass the path below the folder that was scanned, so a folder
 // the scan started in cannot make every file in it a sample.
 func IsSample(path string) bool { return isSample(path) }
+
+// RecoverExtensionlessVideos gives positively identified videos a name the
+// organizer recognizes. Call only in a private, checked download work folder,
+// after repair and unpacking. Retain the original name for retries and PAR2;
+// do not replace an existing file, or follow symbolic links.
+func RecoverExtensionlessVideos(ctx context.Context, dir string) (int, error) {
+	count := 0
+	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if path != dir && strings.HasPrefix(entry.Name(), ".") {
+			if entry.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !entry.Type().IsRegular() || filepath.Ext(entry.Name()) != "" {
+			return nil
+		}
+		info, err := mediainfo.ReadFile(path)
+		if err != nil || info.Video == nil {
+			return nil
+		}
+		var ext string
+		switch info.Container {
+		case "matroska":
+			ext = ".mkv"
+		case "mp4":
+			ext = ".mp4"
+		case "mov":
+			ext = ".mov"
+		default:
+			return nil
+		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		dest := path + ext
+		// Hard links avoid copying large videos and preserve the name PAR2
+		// expects. On filesystems without hard links, make an exclusive copy.
+		if err := os.Link(path, dest); err != nil {
+			if errors.Is(err, fs.ErrExist) {
+				return nil
+			}
+			srcInfo, err := entry.Info()
+			if err != nil {
+				return err
+			}
+			if err := copyFile(path, dest, srcInfo); err != nil {
+				if errors.Is(err, fs.ErrExist) {
+					return nil
+				}
+				return err
+			}
+		}
+		count++
+		return nil
+	})
+	return count, err
+}

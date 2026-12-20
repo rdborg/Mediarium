@@ -8,6 +8,9 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+### Fixed
+- **Videos unpacked without a file extension are recognized.** The built-in Usenet downloader checks extensionless files for a Matroska or MP4-family video track before importing, instead of treating a successfully unpacked video as missing.
+
 ## [4.2.1] - 2026-12-19
 
 ### Added

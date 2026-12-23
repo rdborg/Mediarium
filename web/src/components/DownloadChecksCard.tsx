@@ -80,8 +80,8 @@ export default function DownloadChecksCard() {
         learnMore="downloads#programs-and-scripts"
         description={
           extensions.length > 0
-            ? t('Fake releases hide a program next to the video. A release whose file list shows one is rejected before it is downloaded, and a download is checked again after it is unpacked. The release goes on the blocklist and Mediarium looks for another one. Looks for: {list}.', { list: extensions.join(' ') })
-            : t('Fake releases hide a program next to the video. A release whose file list shows one is rejected before it is downloaded, and a download is checked again after it is unpacked. The release goes on the blocklist and Mediarium looks for another one.')
+            ? `${t('Fake releases hide a program next to the video. A release whose file list shows one is rejected before it is downloaded. A download is checked again after it is unpacked. The release goes on the blocklist and Mediarium looks for another one.')} ${t('Looks for: {list}.', { list: extensions.join(' ') })}`
+            : t('Fake releases hide a program next to the video. A release whose file list shows one is rejected before it is downloaded. A download is checked again after it is unpacked. The release goes on the blocklist and Mediarium looks for another one.')
         }
         showState
       />
@@ -92,7 +92,7 @@ export default function DownloadChecksCard() {
         label={t('Skip a release that was already downloaded')}
         tip={t('Skips a download when the same NZB, or a release with the same name and size, is already in the queue or finished for that title.')}
         learnMore="downloads#skipping-duplicates"
-        description={t("Does not download the same release twice for the same movie or episode. It counts as the same when the NZB holds the same articles, or the release has the same name and size, as a download that is in the queue or finished. A download that failed doesn't count, and neither does one whose file you deleted. Activity says when something was skipped.")}
+        description={t("Does not download the same release twice for the same movie or episode. It counts as the same when the NZB holds the same articles, or the release has the same name and size. A download that failed doesn't count, and neither does one whose file you deleted. Activity says when something was skipped.")}
         showState
       />
       <Switch

@@ -48,9 +48,9 @@ func unairedHoldNote(ep library.Episode) string {
 // unreleasedMovieNote words why a movie is not searched for yet.
 func unreleasedMovieNote(releaseDate string) string {
 	if t, err := time.Parse("2006-01-02", releaseDate); err == nil {
-		return fmt.Sprintf("Waiting for the release on %s. Automatic searches skip a film until it is out. Search now looks anyway.", t.Format("2 Jan 2006"))
+		return fmt.Sprintf("Waiting for the release on %s. Automatic searches skip a movie until it is out. Search now looks anyway.", t.Format("2 Jan 2006"))
 	}
-	return "Waiting for the release. Automatic searches skip a film until it is out. Search now looks anyway."
+	return "Waiting for the release. Automatic searches skip a movie until it is out. Search now looks anyway."
 }
 
 var holdNoted sync.Map // "m<id>" or "s<id>" -> the note already written, so the history gets it once

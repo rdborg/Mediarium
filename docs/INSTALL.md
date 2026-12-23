@@ -1,12 +1,12 @@
 # Installing Mediarium
 
-Mediarium runs in **Docker** (a tool that runs apps in containers, which keep them apart from the rest of your system). It is one image for every platform. It runs on any 64-bit Linux computer or NAS (Intel/AMD `amd64` or ARM `arm64`, including a Raspberry Pi 3, 4 or 5 with a 64-bit system). On a Windows PC or a Mac it runs through Docker Desktop, which is fine for trying it out. There are no separate installers or app-store entries: see [What runs where](./PLATFORMS.md).
+Mediarium runs in **Docker**. Docker is a tool that runs apps in containers. A container keeps an app apart from the rest of your system. Mediarium is one image for every platform. It runs on any 64-bit Linux computer or NAS (Intel/AMD `amd64` or ARM `arm64`). This includes a Raspberry Pi 3, 4 or 5 with a 64-bit system. On a Windows PC or a Mac it runs in Docker Desktop, which is fine for trying it out. There are no separate installers or app-store entries. See [What runs where](./PLATFORMS.md).
 
 The install takes about ten minutes. You don't need to know Docker well. You copy one file, change a few lines and run one command.
 
 Using a NAS? There are step-by-step guides for [Synology](./synology.md) (including running it next to Radarr, Sonarr and SABnzbd), [Unraid](./unraid.md) and [QNAP](./qnap.md). Plain Linux: [linux.md](./linux.md).
 
-**On a NAS, create every folder you map before you start Mediarium.** If a mapped folder doesn't exist, Docker stops with an error like `Bind mount failed: '/volume1/Media/downloads' does not exist`. If a library folder is on a share that isn't connected when Mediarium runs, Mediarium does not write into it. Imports wait, and Health says which folder it is (see [When a drive isn't connected](./library.md#when-a-drive-isnt-connected)).
+**On a NAS, create every folder you map before you start Mediarium.** If a mapped folder does not exist, Docker stops with an error like `Bind mount failed: '/volume1/Media/downloads' does not exist`. If a library folder is on a share that is not connected, Mediarium does not write into it. Imports wait, and Health names the folder (see [When a drive isn't connected](./library.md#when-a-drive-isnt-connected)).
 
 Mediarium does not host or provide any content. See [LEGAL.md](./LEGAL.md).
 
@@ -52,7 +52,7 @@ Mediarium does not host or provide any content. See [LEGAL.md](./LEGAL.md).
    The first start downloads the image, which takes a minute.
 5. **Open `http://<your-server-ip>:8264`** in your browser (for example `http://192.168.1.20:8264`, or `http://localhost:8264` on the same machine) and follow the [setup wizard](#the-setup-wizard).
 
-That's all. With the file exactly as below, Mediarium keeps its settings in `mediarium/config` and your downloads, movies and TV in `mediarium/data`. To use folders you already have, read [Choosing your folders](#choosing-your-folders).
+That is all. With the file as it is below, Mediarium keeps its settings in `mediarium/config`. It keeps your downloads, movies and TV in `mediarium/data`. To use folders you already have, read [Choosing your folders](#choosing-your-folders).
 
 ## The compose file
 
@@ -240,9 +240,9 @@ The compose file above has these as commented lines. Remove the `#` to switch on
 
 When a download finishes, Mediarium puts it in your library with a **hardlink**: a second name for the same file. It is instant and uses no extra space. A torrent can keep seeding (sharing the file with other people) from its original place.
 
-A hardlink only works inside **one** mapped folder. Say you map `downloads`, `movies` and `tv` as three separate `volumes` lines. Each one is a separate mount inside the container, so Mediarium has to **copy** every file. That is slower and uses extra space while both copies exist. This is true even when all three folders are on the same disk.
+A hardlink only works inside **one** mapped folder. Say you map `downloads`, `movies` and `tv` as three separate `volumes` lines. Each line is a separate mount inside the container, so Mediarium has to **copy** every file. This is true even when all three folders are on the same disk.
 
-Copying is not a disaster, just less tidy. Usenet downloads are deleted once they are copied, so you only lose a little time. Torrents keep seeding from the downloads folder, so a copied file takes double the space until it stops seeding. The setup wizard tells you which case you're in, under the folder boxes.
+Copying works, but it is slower and can use more space. Usenet downloads are deleted once they are copied, so you only lose a little time. Torrents keep seeding from the downloads folder, so a copied file takes double the space until it stops seeding. The setup wizard tells you which case you are in, under the folder boxes.
 
 So use one parent folder, mapped once as `/data`, with `downloads`, `movies` and `tv` inside it. Keep that parent on one disk, one share or one dataset (on Synology one shared folder, on TrueNAS one dataset, on Unraid one share).
 
@@ -258,8 +258,8 @@ To check after your first download, run this on the server: `stat -c '%h %n' /yo
   - **Always overwrite**.
   - **Overwrite only if the new file is better**.
 - With the default, a title that looks for better versions (**Look for better versions** is on for it) still takes a better file in place of the old one. Otherwise the better file would be downloaded and then turned away. A file that is not better is skipped, and so is any file for a title set to leave its file alone.
-- A movie or episode with no file of its own, but with a file already at its place, takes that file as its own. This happens when you remove a title and keep its files on disk, then add it again. It stops the title from staying wanted and the same release from being downloaded again and again.
-- That also holds when the new release has another file name than the one in your library. Names in the Radarr and Sonarr "TRaSH" style, with the quality in brackets, are read for their quality. A release that may not take the place of the file you have is not added next to it, and the file you have stays the one Mediarium points at. A file whose quality can't be told from its record or its name is never counted as worse than a new release.
+- A movie or episode with no file of its own, but with a file already at its place, takes that file as its own. This happens when you remove a title, keep its files on disk and add it again. The title does not stay wanted, and the same release is not downloaded again and again.
+- This also holds when the new release has another file name than the file in your library. Mediarium reads the quality from names in the Radarr and Sonarr "TRaSH" style, with the quality in brackets. A release that may not replace your file is not added next to it. The file you have stays the one Mediarium uses. If Mediarium cannot tell the quality of a file from its record or its name, it never counts that file as worse than a new release.
 - Whatever the setting, a download never replaces a file that belongs to another movie or episode. Two titles can get the same file name, such as a remake with the same title and year. The download then fails with a reason. Two files of one season pack never overwrite each other either.
 - A replacement is written next to the original first and then swapped in, so a failure can't destroy the original. If the new file has a different name (another quality tag or file type), the old one is removed too, with the subtitles and other files named after it. This only happens when the new file may take its place (you chose to overwrite, or it is a better version and the title may be upgraded), and only inside your library folder. The old files go to the recycle bin while it is on.
 - A release you pick yourself works differently. Under **Choose a release**, when the movie or episode already has a file, Mediarium asks first: *This will replace <the file you have, with its quality and size> with <the release, with its quality and size>*. For a season pack it says how many episodes already have a file.
@@ -312,6 +312,7 @@ Most settings live under **Settings**. Besides the folders, `PUID`, `PGID` and `
 | `MEDIARIUM_PAUSE_AUTOMATION` | Set to `1` to start in **safe mode**. Nothing searches, downloads, refreshes, checks connections or looks for new versions by itself. Downloads waiting in line come back paused. You can still search and download by hand, and the dashboard says "Safe mode is on". Remove it to go back to normal. See [Troubleshooting](#troubleshooting). |
 | `MEDIARIUM_DISABLE_SSO` | Set to `1` to get back in if single sign-on or directory sign-in locked people out. Both are switched off and password sign-in is on, whatever is saved in Settings. Remove it to use the saved settings again. See [accounts.md](./accounts.md#if-you-are-locked-out). |
 | `MEDIARIUM_SUPERVISED` | Set to `1` only for a program you run yourself, when a service manager other than Docker, systemd or launchd starts it again after it exits. It makes the Restart buttons work. |
+| `MEDIARIUM_DISABLE_STATS` | Set to `1` to switch off the optional anonymous usage numbers. Mediarium then never asks about them and never sends them. See [usage-stats.md](./usage-stats.md). |
 | `GOMEMLIMIT` | Normally not needed. When the container has a memory limit (`mem_limit` or `--memory`), Mediarium keeps its memory use under about 85% of it by itself. A small NAS or Raspberry Pi then cleans up memory before the system kills the container. Set `GOMEMLIMIT` (for example `600MiB`) only to choose another value. Mediarium then leaves it alone. |
 | `MEDIARIUM_SKIP_INSTALLED_UPDATE` | Set to any value to make the Docker entrypoint ignore an [installed update](#update-now-docker-image) and start the program inside the image. |
 
@@ -354,7 +355,7 @@ Things that follow the path:
 
 - The sign-in cookie is limited to it, so other apps on the same domain never get it.
 - Open `https://home.example.com/mediarium` (with or without the last slash). The bare domain `https://home.example.com/` is for your proxy or another app.
-- Put the full address, path included, in **Link in messages** under [Notifications](./notifications.md#the-link) so the buttons in messages open the right page.
+- Put the full address, path included, in **Address of Mediarium** under **Settings > Basics > General**, so the buttons in messages open the right page.
 - Calendar feed addresses and the address shown on the Other apps page include the path.
 - Anything that talked to Mediarium before (a bookmark, an app with the old address) needs the new address. An address without the path still reaches the program directly (for example `http://server:8264`), but the page it shows points everything at the path.
 - The container health check keeps working. It uses the plain address inside the container.
@@ -414,6 +415,8 @@ Open `http://<your-server-ip>:8264`. The first time, a short wizard walks you th
 
 Indexers, Usenet provider, Quality & naming, Media server and VPN have **Skip for now**. You can change everything later under **Settings**. If a check fails, the wizard says what to fix. The last screen checks what you set up. If there is no indexer or download provider, it lists what is missing, each with a button to the right settings page (a media server is listed as optional). **Open Mediarium** is there either way. Until those are added, the dashboard shows a **Getting started** card with the same list. It goes away when everything is set up, or when you close it with the x (your browser remembers that).
 
+If you reload the page in the middle of the wizard, it opens on the step you were on. This browser remembers the step. Your earlier answers are already saved.
+
 When the wizard is done you land on the dashboard. It also works on a phone:
 
 ![The Mediarium dashboard: greeting, what needs attention, a card for each kind of media, and the Server card](images/dashboard.png)
@@ -432,7 +435,7 @@ If a script or a tool such as Ansible or OpenTofu installs Mediarium for you, it
 |---|---|
 | `MEDIARIUM_ADMIN_USERNAME` | The name of the first administrator |
 | `MEDIARIUM_ADMIN_PASSWORD` | Their password, 8 to 72 characters |
-| `MEDIARIUM_ADMIN_API_KEY` | Optional. An API key for that account, at least 32 characters. `openssl rand -hex 32` makes a good one |
+| `MEDIARIUM_ADMIN_API_KEY` | Optional. An API key for that account, at least 32 characters, with no line breaks. Spaces and line breaks around it are removed. `openssl rand -hex 32` makes a good one |
 
 Keep the password and the key out of the compose file with `_FILE` ([Secrets from files](#secrets-from-files-docker-secrets)).
 
@@ -450,7 +453,7 @@ image: ghcr.io/rdborg/mediarium:latest-full
 
 Then run `docker compose pull && docker compose up -d`. There is nothing else to set up. **Settings > Finding releases > Indexers & Search** shows "Built in and running". You can switch between `latest` and `latest-full` at any time. Your settings and library stay.
 
-The `-full` download is about 320 MB instead of about 30 MB. It takes about 1.2 GB on disk and uses about 250 MB of memory when idle (more for a moment when it opens a page). The helper only listens inside the container, so nothing on your network can reach it. The image is rebuilt every week, so browser fixes arrive quickly.
+The `-full` image is much bigger than the normal image, because it holds a web browser. It needs more disk space and more memory, and a little more when it opens a page. The helper only listens inside the container, so nothing on your network can reach it. The image is rebuilt every week, so browser fixes arrive quickly.
 
 **Or run FlareSolverr as its own container.** It is already in the compose file, switched off. Start it like this:
 
@@ -485,7 +488,7 @@ Installing needs an https address (or `localhost`), for example through a revers
 - **On a phone** the main pages sit in a bar along the bottom of the screen, where your thumb reaches them: Home, Discover, Library, Activity (with the number of downloads running) and **More**, which opens the menu with everything else. Pop-ups rise from the bottom edge. The phone's Back button (or the back swipe) closes a pop-up or the menu instead of leaving the page.
 - The menu also fits tablets and foldable phones. On a tablet in landscape the menu is narrower, and in portrait it is a wider drawer. Touch targets are bigger on a touch screen. On a tablet the [Library](./library.md) shows its list on the left and the open film, show, artist or book on the right.
 - When the server can't be reached (you are away from the home network and the VPN is off, or the server is down), the installed app shows a short "Mediarium can't be reached" page with a **Try again** button, instead of the browser's error. There is no offline mode. Mediarium shows nothing from memory, so it never shows stale data.
-- The small background program (`push-sw.js`, a service worker) keeps the app's own scripts and styles, so the app opens faster. It never keeps pages, anything from the API (your library, queue, settings) or the live updates. So nothing you see can be out of date or readable by someone else on the device. It also receives [push notifications](./notifications.md#push-to-this-device).
+- The small background program (`push-sw.js`, a service worker) keeps the app's own scripts and styles, so the app opens faster. It also keeps the finished posters and pictures from `/api/img/` (up to 500), because a phone empties its own picture cache often. It never keeps pages, any other answer from the API (your library, queue, settings) or the live updates. So nothing you see can be out of date or readable by someone else on the device. It also receives [push notifications](./notifications.md#push-to-this-device).
 - After an update the new version takes over by itself. A small notice says **A new version is ready** with a **Reload** button. Under a [sub-path](#running-under-a-sub-path-url-base) it works the same way, because it lives at that path.
 
 ## Updating
@@ -495,17 +498,17 @@ docker compose pull
 docker compose up -d
 ```
 
-That downloads the newest image and restarts Mediarium with it. Your settings and library stay put, and the database updates itself on start. Nothing updates on its own unless you switch on **Install new versions overnight** (see below). A restart pauses running downloads. Press **Resume** in Activity.
+This downloads the newest image and restarts Mediarium with it. Your settings and library are kept, and the database updates itself on start. Nothing updates by itself unless you switch on **Install new versions overnight** (see below). A restart pauses running downloads. Press **Resume** in Activity.
 
 - Read the [changelog](../CHANGELOG.md) first, and [back up](#backup-and-restore) `/config` before a big update.
-- When an update is going to change the database, Mediarium first saves a copy next to it (`pre-migration-<number>-<date>-<time>.db` in `/config`). The newest two are kept.
+- When an update is going to change the database, Mediarium first saves a copy next to it (`pre-migration-<last change>-<date>-<time>.db` in `/config`). The name of the last database change in the update stands where `<last change>` is, for example `0287_music_artist_folder_name`. The newest two copies are kept.
 - If one step of an update can't be applied, that step is undone. Mediarium stops with a message that names the step and the copy. Your data stays as it was, and [Going back after an update](#going-back-after-an-update) puts the copy back.
 - From 3.1.3 on, a version that starts on a database that a newer version already changed still starts. It writes a warning to the log and to Health. Versions before 3.1.3 don't check this and start without any warning.
 - `:latest` always follows the newest release. To stay on a version, use its number instead. Each release has these tags (add `-full` for the [Cloudflare helper version](#optional-getting-past-cloudflare-checks)):
 
   | Tag | Moves when |
   |---|---|
-  | `ghcr.io/rdborg/mediarium:4.2.1` (`:4.2.1-full`) | never |
+  | `ghcr.io/rdborg/mediarium:4.2.2` (`:4.2.2-full`) | never |
   | `ghcr.io/rdborg/mediarium:4.2` (`:4.2-full`) | a bug-fix release of 4.2 comes out (4.2.2, 4.2.3...) |
   | `ghcr.io/rdborg/mediarium:latest` (`:latest-full`) | any new release |
 
@@ -515,7 +518,7 @@ That downloads the newest image and restarts Mediarium with it. Your settings an
 
 Once a day Mediarium asks GitHub for the newest release. The first check is about two minutes after it starts, and after a failed try it asks again in an hour. If your version is older, administrators see a card on the dashboard and in the **Updates** box under **Settings > Basics > General**. The card shows what is new and the steps for your kind of install (Synology Container Manager, Unraid or Docker Compose, plus a note for the `-full` image). A program you run yourself gets its own steps. The card has **Hide until the next version**. If a [notification](./notifications.md) target has **New version** ticked, you also get one message per new version. A pre-release is only offered to someone who already runs one.
 
-- **What it sends:** one plain web request to `api.github.com` with the program name and version (`Mediarium/4.1.4`) and nothing else. It sends no account, no library and no settings. GitHub sees your address, as any website does.
+- **What it sends:** one plain web request to `api.github.com` with the program name and version (`Mediarium/4.2.1`) and nothing else. It sends no account, no library and no settings. GitHub sees your address, as any website does.
 - **Turning it off:** untick **Look for new versions once a day** in the Updates box (stored as `updates.check`). Mediarium then never contacts GitHub by itself. **Check now** still works when you press it.
 - If GitHub cannot be reached or is limiting requests, the card says "Couldn't check just now." and gives the reason (for example that GitHub is limiting requests, or that the address could not be found). Mediarium tries again later. A failed check (other than one held back by GitHub's limit) is also listed under Settings > System > Logs and errors. Nothing else is affected.
 
@@ -559,7 +562,7 @@ This takes about a minute. Running downloads are paused, so press **Resume** aft
 
 The **Restart** box under **Settings > System > Server** has **Restart Mediarium** and **Restart with automation paused**. The second one starts Mediarium once in [safe mode](#other-environment-variables) (no automatic searching, downloading or refreshing), so the pages load and you can fix a setting. The next restart is normal. Both ask you to confirm and pause running downloads (press **Resume** in Activity afterwards).
 
-Both need something that starts Mediarium again after it exits. Docker, systemd and launchd are found automatically. In Docker that means a restart policy such as the `restart: unless-stopped` line in the supplied compose file. `MEDIARIUM_SUPERVISED=1` covers any other service manager. Where nothing would start it again, the box says "Restart is not available here. Start Mediarium again yourself." On a program you run yourself, it offers **Shut down** instead. To stop a container, use your container manager.
+Both need something that starts Mediarium again after it exits. Docker, systemd and launchd are found automatically. In Docker that means a restart policy such as the `restart: unless-stopped` line in the supplied compose file. `MEDIARIUM_SUPERVISED=1` covers any other service manager. Where nothing would start it again, the box says "Restart isn't available here. Start Mediarium again yourself." On a program you run yourself, it offers **Shut down** instead. To stop a container, use your container manager.
 
 Mediarium also watches itself. Every 30 seconds it checks that its database and web server answer. If either fails for three minutes in a row, it restarts itself. It never does this during a restore, an update or a move from another app. The next start says so in the Updates box, under Logs and errors and in the support report. Switch this off with **Restart by itself if it stops answering**. The Docker images also have a health check on `/api/version`, so Docker, Synology and other tools show healthy or unhealthy.
 
@@ -782,9 +785,9 @@ Add at least one indexer under Settings > Finding releases > Indexers & Search a
 Open the title and look at its activity log. It says what happened in plain words ([activity.md](./activity.md)). Mediarium blocklists password-protected or damaged releases and tries the next one.
 
 **Pages do not load, or say "Reconnecting to Mediarium".**
-Update to the newest version first. Then check that the settings folder (`/config`) is on a disk inside your server, not on a network share. The dashboard says so when it isn't. Health names NFS, SMB and Ceph shares even when the database still manages its faster mode there. The support report says which kind of share `/config` and the downloads folder are on.
+Update to the newest version first. Then check that the settings folder (`/config`) is on a disk inside your server, not on a network share. The dashboard warns you when it is not. Health names NFS, SMB and Ceph shares, even when the database still manages its faster mode there. The support report says which kind of share `/config` and the downloads folder are on.
 
-Mediarium also does some upkeep for you. Every few hours, and once after each start, it lets SQLite (the database) refresh the statistics it plans its queries with (`PRAGMA optimize`). This keeps the lists quick as a library grows. Mediarium logs any database call that takes more than three seconds. A page that waits more than ten seconds shows "Mediarium is taking longer than usual to answer" with a **Try again** button.
+Mediarium also does some upkeep. Every few hours, and once after each start, it lets SQLite (the database) refresh the statistics it uses to plan its queries (`PRAGMA optimize`). This keeps the lists quick as a library grows. Mediarium logs any database call that takes more than three seconds. When a page waits more than ten seconds, it shows **Taking longer than usual.** with a **Try again** button. A notice in the corner says **Mediarium is slow to answer right now.**
 
 If the pages still won't open, start in safe mode. Add `MEDIARIUM_PAUSE_AUTOMATION=1` under `environment` and run `docker compose up -d`. Nothing searches, downloads, refreshes or checks connections by itself, so the pages load and you can pause things or read the log. Remove the line and run `docker compose up -d` again to go back to normal. If the pages do open, **Restart with automation paused** (see [Restarting Mediarium](#restarting-mediarium)) does the same for one start.
 
@@ -806,7 +809,7 @@ docker compose up -d --build
 
 [`docker/docker-compose.dev.yml`](../docker/docker-compose.dev.yml) builds the image from the source. The web interface and the Go program are built inside Docker, so you need nothing else installed. It uses `config`, `downloads`, `movies`, `tv` and `music` folders in the top folder of the repository (with commented lines for ebooks and audiobooks folders). The `.env` file (copied from `docker/.env.example`) points Docker at that file and sets the port and other values. You can also build the image alone with `docker build -t mediarium:local .` and use `image: mediarium:local` in your compose file.
 
-Optional build arguments `TMDB_API_KEY`, `OPENSUBTITLES_API_KEY`, `TRAKT_CLIENT_ID` and `SIMKL_CLIENT_ID` build in app-wide keys. Without them the wizard asks for your own. Coding conventions and running the tests: [CONTRIBUTING.md](../.github/CONTRIBUTING.md).
+Optional build arguments `TMDB_API_KEY`, `OPENSUBTITLES_API_KEY`, `TRAKT_CLIENT_ID` and `SIMKL_CLIENT_ID` build in app-wide keys. Without them, the wizard asks for your own keys. Coding conventions and running the tests: [CONTRIBUTING.md](../.github/CONTRIBUTING.md).
 
 ---
 

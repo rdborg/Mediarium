@@ -434,7 +434,7 @@ a.hero-pill:hover { text-decoration: none; transform: translateY(-2px); }
 .form-cols label { min-width: 0; }
 .form-cols > label > input:not([type='checkbox']):not([type='radio']), .form-cols > label > select { width: 100%; box-sizing: border-box; }
 .form-cols > label > small { display: block; margin-top: 4px; }
-.form-cols + .check-hint, .form-cols + .field-help { margin-top: 14px; }
+.form-cols + .check-hint, .form-cols + .field-help, .form-cols + .form-actions { margin-top: 14px; }
 .check-hint + .form-actions { margin-top: 14px; }
 .legal-box { padding: 14px 16px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--c-wanted) 45%, var(--border)); background: color-mix(in srgb, var(--c-wanted) 7%, var(--surface)); font-size: 0.9rem; }
 .legal-box p { margin: 6px 0 12px; color: var(--text-dim); }
@@ -885,7 +885,7 @@ a.btn-link.primary-look:hover { filter: brightness(1.08); color: var(--on-accent
 /* Presses feel physical. */
 button, a.btn-link, .link-pill, .hero-pill, .type-tile, .chip { transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, color 0.15s ease; }
 button:active:not(:disabled), a.btn-link:active, .link-pill:active, .type-tile:active, .chip:active { transform: scale(0.96); }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--sec, var(--accent)); outline-offset: 2px; transition: outline-offset 0.1s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [role="button"]:focus-visible, [role="tab"]:focus-visible, [role="menuitem"]:focus-visible { outline: 2px solid var(--sec, var(--accent)); outline-offset: 2px; transition: outline-offset 0.1s ease; }
 
 /* Primary buttons get a light sweep on hover. */
 button.primary { position: relative; overflow: hidden; }
@@ -1375,7 +1375,7 @@ fieldset.group .card, fieldset.group table { max-width: 100%; }
 .sidebar a.active { background: color-mix(in srgb, var(--nc, var(--accent)) 14%, transparent); }
 .sidebar a.active::before, .sidebar a.active::after { display: none; }
 .sidebar a.active .nav-ico { box-shadow: none; }
-.sidebar a:focus-visible { outline: 2px solid color-mix(in srgb, var(--nc, var(--accent)) 60%, transparent); outline-offset: -2px; }
+.sidebar a:focus-visible { outline: 2px solid var(--nc, var(--accent)); outline-offset: -2px; }
 .sidebar a.parent-open { background: transparent; }
 .subnav { gap: 4px; }
 
@@ -1991,8 +1991,9 @@ fieldset.group .card, fieldset.group table { max-width: 100%; }
 /* Move from other apps: grouped source apps */
 .mig-group + .mig-group { margin-top: 18px; }
 .mig-group h2, .mig-group h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
-.mig-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.mig-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; } /* one above the other: the app cards are narrow, side by side left the boxes tiny */
 .mig-two > label { min-width: 0; } .mig-two input { width: 100%; min-width: 0; box-sizing: border-box; }
+.mig-app label input:not([type='checkbox']) { width: 100%; min-width: 0; box-sizing: border-box; }
 .mig-check { display: flex !important; align-items: flex-start; gap: 8px; font-size: 0.82rem; }
 .mig-check input { width: auto; margin-top: 3px; }
 
@@ -2767,6 +2768,8 @@ tr.is-default > td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .backup-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .inline-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .inline-field select { width: auto; min-width: 70px; }
+/* In a form grid the label stacks above its field: keep both at the left edge, not centred. */
+.grid-form label.inline-field { align-items: flex-start; }
 /* A checkbox with a long label stays beside the first line of it instead of sitting alone above it. */
 .inline-field:has(> input[type='checkbox']):not(:has(select)) { flex-wrap: nowrap; align-items: flex-start; }
 .inline-field:has(> input[type='checkbox']):not(:has(select)) > input { flex: none; margin-top: 3px; }
@@ -3441,7 +3444,7 @@ img[data-broken] { visibility: hidden; }
 .sidebar .sn-collapse-inner { min-height: 0; overflow: hidden; }
 .sidebar .sn-collapse:not(.open) .sn-collapse-inner { visibility: hidden; transition: visibility 0s linear 0.24s; }
 .sidebar .sn-collapse .subnav { animation: none; }
-.sidebar a .nav-here { margin-left: auto; min-width: 0; max-width: 55%; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.74rem; font-weight: 500; color: var(--text-dim); }
+.sidebar a .nav-here { margin-left: auto; min-width: 0; max-width: 60%; flex: 0 1 auto; overflow: hidden; text-overflow: clip; white-space: nowrap; font-size: 0.74rem; font-weight: 500; color: var(--text-dim); }
 .sidebar a .nav-here + .nav-chev { margin-left: 0; }
 /* The group's own name stays whole; the page named next to it is what gets shortened. */
 .sidebar a:has(.nav-here) .nav-label { flex: none; }
@@ -3530,6 +3533,9 @@ body.has-player .to-top { bottom: calc(124px + env(safe-area-inset-bottom)); }
 .rel-why-rank { color: var(--text); }
 .profile-sim-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 12px; }
 .profile-sim .field > span { white-space: nowrap; }
+/* Each field: its name above, the field below, using the width it is given. */
+.profile-sim label.field { display: flex; flex-direction: column; gap: 6px; color: var(--text-dim); font-size: 0.9rem; }
+.profile-sim label.field > input, .profile-sim label.field > select { width: 100%; }
 .profile-sim-result { margin-top: 16px; }
 .profile-sim-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 10px; font-weight: 600; }
 .profile-sim .rel-why { position: static; width: auto; }

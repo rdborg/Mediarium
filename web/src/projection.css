@@ -16,19 +16,19 @@
 /* ---- Fonts (self-hosted, OFL; see THIRD_PARTY_NOTICES.md) ------------- */
 @font-face {
   font-family: 'Wix Madefor Display';
-  src: url('/fonts/WixMadeforDisplay-Variable.ttf') format('truetype');
+  src: url('/fonts/WixMadeforDisplay-Variable.woff2') format('woff2');
   font-weight: 400 800;
   font-display: swap;
 }
 @font-face {
   font-family: 'Host Grotesk';
-  src: url('/fonts/HostGrotesk-Variable.ttf') format('truetype');
+  src: url('/fonts/HostGrotesk-Variable.woff2') format('woff2');
   font-weight: 300 800;
   font-display: swap;
 }
 @font-face {
   font-family: 'Reddit Mono';
-  src: url('/fonts/RedditMono-Variable.ttf') format('truetype');
+  src: url('/fonts/RedditMono-Variable.woff2') format('woff2');
   font-weight: 200 900;
   font-display: swap;
 }
@@ -846,6 +846,9 @@ small, .hint { line-height: 1.5; }
   border: 0; border-radius: 10px; padding: 7px 14px; background: transparent; color: var(--text-dim); font-weight: 600;
   transition: background 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
+/* A label never breaks inside a word (Album|s); a row that is too wide for a phone gets tighter padding instead. */
+.seg:not(.kind-tabs) button { white-space: nowrap; }
+@media (max-width: 420px) { .seg:not(.kind-tabs) button, .seg:not(.kind-tabs) button + button { padding-inline: 10px; } }
 .seg:not(.kind-tabs) button:hover { background: color-mix(in srgb, var(--text) 6%, transparent); color: var(--text); }
 .seg:not(.kind-tabs) button.active {
   background: var(--surface); color: var(--text);

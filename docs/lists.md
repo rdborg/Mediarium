@@ -1,6 +1,6 @@
 # Import lists
 
-An import list is a list kept somewhere else that Mediarium reads on a schedule. It can be on Trakt, TMDB, IMDb, MDBList, Simkl or Letterboxd, an RSS feed, or Steven Lu's popular movies. Whatever is new on the list is added to your library, with the quality profile, folder, monitoring and tags you chose for that list. It is the same idea as Lists in Radarr and Sonarr.
+An import list is a list that is kept somewhere else, and that Mediarium reads on a schedule. The list can be on Trakt, TMDB, IMDb, MDBList, Simkl or Letterboxd. It can also be an RSS feed, or Steven Lu's popular movies. Mediarium adds every new title on the list to your library, with the quality profile, folder, monitoring and tags that you chose for that list. Radarr and Sonarr have the same feature, called Lists.
 
 You find it under **Settings > Library and files > Import lists**. It is for administrators. Nothing is added until you add a list yourself.
 
@@ -11,14 +11,14 @@ You find it under **Settings > Library and files > Import lists**. It is for adm
 - **Your Not interested list is respected.** A title you marked as not interested (Discover) is skipped. If you take it off that list, the next read adds it.
 - **Titles already in your library are skipped**, in any quality.
 - **A few at a time.** **Add at most this many at a time** (5 to 100, 10 to start) limits how many titles one read adds, so a list of 250 movies is not searched for all at once. The rest wait for the next read, and the list's result says how many.
-- **Searching for what it adds.** With **Start searching for each one as it is added** on, the titles a read added are searched for right after. It works the same way as the scheduled searches. No more than 10 automatic downloads an hour are started, the delay profile and the size limits apply, a movie that is not out yet is left for later, and a paused indexer is not asked. Whatever is not found right away is picked up by the next scheduled search.
+- **Searching for what it adds.** With **Start searching for each one as it is added** on, Mediarium searches for the titles that a read added right after the read. It works like the scheduled searches. At most 10 automatic downloads start in one hour. The delay profile and the size limits apply. A movie that is not out yet is left for later, and a paused indexer is not asked. The next scheduled search picks up whatever it did not find right away.
 - **Movies and shows.** Choose **Movies and shows**, **Movies only** or **Shows only** for each list. Letterboxd only has movies.
 - **Only the ones you want.** **Rated at least** (TMDB's rating, 0 to 10) and **From this year on** hold back the rest. They use TMDB's rating and year whichever service the list came from, so the same number means the same thing everywhere. A title nobody has rated yet does not pass a minimum rating.
 - **Leave what is on the list now alone.** Tick this when you add a list and only titles added to it afterwards are brought into your library.
 
 Each list has an **On / Off** switch, **Run now**, and says when it was last read and what it did: how many titles it found, how many it added and why the others were skipped. How often it is read is up to you, from every hour to every week (every day to start). Mediarium checks which lists are due every ten minutes. **Check the list** in the form reads the list and shows how many movies and shows are on it and a few names, without adding anything.
 
-Mediarium is gentle with these services. It identifies itself as `Mediarium/<version>`, reads each list with as few requests as it can, spaces out its lookups and reads one list at a time. When a service says to slow down, it stops and tries again at the next read.
+Mediarium keeps its load on these services low. It names itself `Mediarium/<version>`, reads each list with as few requests as it can, spaces out its lookups and reads one list at a time. When a service asks it to slow down, Mediarium stops and tries again at the next read.
 
 ## Where the lists come from
 
@@ -28,18 +28,18 @@ Needs the Trakt client ID from the **Trakt** card at the bottom of this page (th
 
 - **Trakt list.** Paste the address of a list, like `https://trakt.tv/users/name/lists/list-name` or `https://trakt.tv/lists/2142754`.
 - **Trakt watchlist.** Paste someone's watchlist address or just their Trakt user name. Their profile has to be public.
-- **Trending, popular or anticipated.** Trakt's own charts, for movies, shows or both. **How many titles to look at** is up to 100.
+- **Trending, popular or anticipated.** Trakt's own charts, for movies, shows or both. **How many titles to look at** is up to 100 for Trakt charts.
 
 ### TMDB
 
 Uses the TMDB key you already have.
 
 - **TMDB list.** Paste the address of a public list on themoviedb.org (`https://www.themoviedb.org/list/8504994`) or just its number. Lists can hold movies and shows.
-- **Trending, popular, top rated or upcoming.** TMDB's charts. Popular and top rated can be narrowed to a **genre** (when you add movies only or shows only) and an **original language**, for example top rated Korean shows. Trending and upcoming cannot be narrowed.
+- **Trending, popular, top rated or upcoming.** TMDB's charts. Popular and top rated can be narrowed to a **genre** (when you add movies only or shows only) and an **original language**, for example top rated Korean shows. Trending and upcoming cannot be narrowed. **How many titles to look at** is up to 200 for TMDB charts.
 
 ### IMDb (a CSV file)
 
-IMDb does not let programs download its lists. Its export address shows programs a check meant for people, and Mediarium does not try to get past that. So you export the list yourself:
+IMDb does not let programs download its lists. Its export address shows programs a check that is meant for people, and Mediarium does not try to get past that check. So you export the list yourself:
 
 1. Open the list (or your watchlist) on imdb.com in your browser and choose **Export**.
 2. In Mediarium, add an IMDb list and **Upload the file**.
@@ -114,7 +114,7 @@ Everything below is for administrators.
 
 - `GET /api/import-lists` returns `{"lists": [...], "sources": [...], "plexWatchlists": [...]}`. A list never returns its file or its key: `hasCsv` and `hasKey` say they are set.
 - `GET /api/import-lists/{id}/history` answers `{listId, name, added, withFiles, downloads, lastAddedAt, outcomes, titles, more}`. `outcomes` counts what the list remembers by outcome (`added`, `in-library`, `existing`, `excluded`, `filtered`, `no-match`, `failed`); `titles` is the newest 300 titles it added, each with `title`, `year`, `kind`, `tmdbId`, `at`, `libraryId` (left out when the title is gone) and `hasFile`.
-- `POST /api/import-lists` and `PUT /api/import-lists/{id}` take `name`, `source` (`trakt-list`, `trakt-watchlist`, `trakt-chart`, `tmdb-list`, `tmdb-chart`, `imdb`, `mdblist`, `simkl`, `letterboxd`), `media` (`movie`, `tv`, `both`), `config` (`url`, `chart`, `count`, `genre`, `language`, `csv`, `status` for Simkl: `plantowatch`, `watching`, `completed`, `hold` or `dropped`), `key` (MDBList; empty keeps the saved one), `enabled`, `intervalHours` (1 to 168), `profileId` (0 = default), `movieRoot`, `tvRoot`, `monitored`, `searchNow`, `tags`, `minRating`, `minYear`, `maxPerRun` (1 to 100) and `startFresh`. A new list is read at once.
+- `POST /api/import-lists` and `PUT /api/import-lists/{id}` take `name`, `source` (`trakt-list`, `trakt-watchlist`, `trakt-chart`, `tmdb-list`, `tmdb-chart`, `imdb`, `mdblist`, `simkl`, `letterboxd`, `rss`, `stevenlu`), `media` (`movie`, `tv`, `both`), `config` (`url`, `chart`, `count`, `genre`, `language`, `csv`, `status` for Simkl: `plantowatch`, `watching`, `completed`, `hold` or `dropped`), `key` (MDBList; empty keeps the saved one), `enabled`, `intervalHours` (1 to 168), `profileId` (0 = default), `movieRoot`, `tvRoot`, `monitored`, `searchNow`, `tags`, `minRating`, `minYear`, `maxPerRun` (1 to 100) and `startFresh`. A new list is read at once.
 - `PUT /api/import-lists/{id}/enabled`, `DELETE /api/import-lists/{id}`, `POST /api/import-lists/{id}/run` (answers `202`; the list shows `running` while it is read), `POST /api/import-lists/{id}/forget`, `POST /api/import-lists/preview` (the same body as create, plus an optional `id`) and `POST /api/import-lists/plex/{userId}/run`.
 - The Simkl account (administrators): `GET /api/settings/simkl` returns `{"connected", "unreadable", "hasClientId"}` and never the token. `POST /api/settings/simkl/pin` starts the sign-in and returns the `code`, the address to enter it at (`url`, and `fullUrl` with the code filled in when Simkl gives one), the `flow` (`device` or `pin`), `expiresIn` and `interval` in seconds. `GET /api/settings/simkl/pin/{code}` answers `{"done": false, "interval"}` while the code waits (`interval` is how many seconds to wait before asking again; it grows when Simkl asks to slow down), `{"done": true, "name", "status": {...}}` once it was entered and `410` when it expired, was declined on Simkl or was never handed out. `POST /api/settings/simkl/test` returns `{"ok", "message"}` with the Simkl account's name. `DELETE /api/settings/simkl` disconnects. The Client ID is the `simklClientId` setting.
 - Tables: `import_lists` and `import_list_items` (what each list has handled: added, in-library, existing, excluded, filtered, no-match or failed).

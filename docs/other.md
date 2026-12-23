@@ -27,7 +27,12 @@ On an item you can then:
 
 Only administrators add, rename, import and remove. Everyone can look.
 
-You can also add a download to a new or existing item with `POST /api/downloads/manual`, using `otherId` for an item that exists or `other=new` (with an optional `otherName`) for a new one.
+## For scripts
+
+- `GET /api/other` lists the items, and `GET /api/other/{id}` shows one (any signed-in account).
+- `POST /api/other` makes an item from a name. `PUT /api/other/{id}` renames it. `DELETE /api/other/{id}` removes it. These are for administrators.
+- `POST /api/other/{id}/import` moves a file or folder that is already on the server into the item (administrators).
+- `POST /api/downloads/manual` adds a download to an item. Use `otherId` for an item that exists, or `other=new` (with an optional `otherName`) for a new one.
 
 ## Where files go
 
@@ -35,7 +40,7 @@ Each item gets `<Other folder>/<item name>/`, and its files keep the names they 
 
 ## Downloads, history and the blocklist
 
-An Other download goes through the same line as every other one. That means the download client or the built-in downloader, Activity, pause, stop and retry, the duplicate check and the download doctor. A release that fails because it is bad goes on the blocklist. The entry blocks the release everywhere, because nothing searches for Other items by itself. There is no automatic retry.
+An Other download goes through the same line as every other one. That means the download client or the built-in downloader, Activity, pause, stop and retry, the duplicate check and the download doctor. A release that fails because it is bad goes on the blocklist. The entry blocks the release everywhere, because nothing searches for Other items by itself. Mediarium does not retry on its own.
 
 Media servers are told when files arrive. Plex, Jellyfin and Emby scan the folder only when one of their own libraries holds it, so add the Other folder to a library there (for example "Other videos"). Audiobookshelf and Kavita ignore it.
 

@@ -278,7 +278,7 @@ func pickTVResult(results []indexers.Result, series library.Series, season, epis
 // upgrades over current. Season packs are never offered for a single
 // episode — that would download a whole season to fill one gap.
 func pickTVResultFor(results []indexers.Result, series library.Series, season, episode int, profile quality.Profile, current *upgradeBase, mapper func(parser.Release) parser.Release) *indexers.Result {
-	var pk picker
+	pk := picker{smallest: profile.PreferSmallest}
 	for i := range results {
 		parsed := results[i].Parsed()
 		rel := mapped(mapper, parsed)

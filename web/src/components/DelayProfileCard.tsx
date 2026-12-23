@@ -94,7 +94,7 @@ export default function DelayProfileCard() {
           {torrentError ? <small style={{ color: 'var(--danger)' }}>{torrentError}</small> : <small className="field-hint">{waitText(Number(torrent))}</small>}
         </div>
       </div>
-      <Switch
+      <Switch showState
         checked={bypass}
         onChange={setBypass}
         disabled={!saved || busy}

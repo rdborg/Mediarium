@@ -74,7 +74,8 @@ export default function RequestSettingsCard() {
         disabled={busy}
         onChange={(v) => void save({ notifyRequester: v }, v ? t('People are told when their request is answered.') : t('People are no longer sent messages.'))}
         label={t('Tell people when their request is answered')}
-        description={t('They get a message when a request is approved, declined or ready to watch, and when their report is answered. It goes by email (needs an email notification under Settings > Media servers and apps > Notifications and an address on their account) and to the phones and browsers they allow notifications on in their profile. Each person can switch it off for themselves.')}
+        description={t('They get a message when a request is approved, declined or ready to watch, and when their report is answered. Each person can switch it off for themselves.')}
+        tip={t('The message goes by email, and to the phones and browsers they allow notifications on in their profile. Email needs an email notification under Settings > Media servers and apps > Notifications and an address on their account.')}
         showState
       />
 

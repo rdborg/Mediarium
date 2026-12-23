@@ -41,6 +41,12 @@ func (s *Server) handleGetCalendarFeed(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, calendarFeedPayload{})
 		return
 	}
+	if r.Header.Get("X-API-Key") != "" {
+		// The address keeps working after a key is revoked, so a key is told
+		// that it exists and never what it is.
+		writeJSON(w, http.StatusOK, calendarFeedPayload{On: true})
+		return
+	}
 	writeJSON(w, http.StatusOK, calendarFeedPayload{On: true, Path: s.feedPath(token)})
 }
 

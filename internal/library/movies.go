@@ -281,12 +281,14 @@ type RecentItem struct {
 }
 
 // RecentlyAdded returns the newest movies and series together, newest first.
+// Each side is cut to the newest limit rows before the state of a show is worked
+// out, so the per-show episode lookups only run for rows that can be shown.
 func (r *Repo) RecentlyAdded(limit int) ([]RecentItem, error) {
 	rows, err := r.db.Query(
 		`SELECT kind, id, tmdb_id, title, year, poster, added_at, state FROM (
 			SELECT 'movie' AS kind, id, tmdb_id, title, COALESCE(year, 0) AS year, COALESCE(poster_path, '') AS poster, added_at,
 				CASE WHEN status IN ('downloaded', 'downloading') THEN status WHEN monitored = 0 THEN 'unmonitored' ELSE 'missing' END AS state
-			FROM movies WHERE copy_of IS NULL
+			FROM (SELECT * FROM movies WHERE copy_of IS NULL ORDER BY added_at DESC LIMIT ?)
 			UNION ALL
 			SELECT 'series', s.id, s.tmdb_id, s.title, COALESCE(s.year, 0), COALESCE(s.poster_path, ''), s.added_at,
 				CASE
@@ -297,8 +299,8 @@ func (r *Repo) RecentlyAdded(limit int) ([]RecentItem, error) {
 					WHEN s.monitored = 0 THEN 'unmonitored'
 					ELSE 'missing'
 				END
-			FROM series s WHERE s.copy_of IS NULL
-		) ORDER BY added_at DESC LIMIT ?`, limit)
+			FROM (SELECT * FROM series WHERE copy_of IS NULL ORDER BY added_at DESC LIMIT ?) s
+		) ORDER BY added_at DESC LIMIT ?`, limit, limit, limit)
 	if err != nil {
 		return nil, fmt.Errorf("list recently added: %w", err)
 	}

@@ -46,7 +46,7 @@ Then open http://localhost:8264 and follow the setup wizard.
 
 Restart and updates
 -------------------
-Settings > System > Server and backup has Restart buttons. They work when
+Settings > System > Server has Restart buttons. They work when
 something starts Mediarium again after it exits: systemd is found by
 itself (the supplied unit uses Restart=always).
 For any other service manager set MEDIARIUM_SUPERVISED=1. Where nothing

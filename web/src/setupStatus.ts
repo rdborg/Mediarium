@@ -52,7 +52,7 @@ export function setupGaps(f: SetupFacts): SetupGap[] {
     gaps.push({
       key: 'download',
       title: t('Add a download provider'),
-      detail: t('Without a Usenet provider, nothing can be downloaded.'),
+      detail: t('Mediarium needs a Usenet provider, or a torrent indexer, to download anything.'),
       to: '/settings/usenet',
       button: t('Add a Usenet provider'),
     })

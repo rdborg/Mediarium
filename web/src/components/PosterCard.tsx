@@ -6,6 +6,8 @@ import type { ItemState } from './state'
 import type { OutsideScores } from '../api'
 import { t } from '../i18n'
 import { coverThumb, isMusicCover, THUMB_SIDE } from '../coverThumb'
+import { plainJpeg } from '../imageRetry'
+import { useImageRetry } from './useImageRetry'
 
 // Shown when a title has no poster (or its image fails to load): the Mediarium
 // mark on a soft gradient, with no text, so every card stays the same shape.
@@ -98,11 +100,6 @@ const W500 = /\/(t\/p|api\/img\/tmdb)\/w500\//
 function cardPoster(url: string, width: number): string {
   return url.replace(W500, `/$1/w${width}/`)
 }
-// A second try for a poster that did not load (an iPhone that cannot read one of the AVIF pictures, or a
-// moment when the picture host did not answer): the same picture from this server, as a plain JPEG.
-function plainJpeg(url: string): string {
-  return url.includes('/api/img/') ? url + (url.includes('?') ? '&' : '?') + 'f=jpg' : url
-}
 function cardSrcSet(url: string): string | undefined {
   return W500.test(url) ? `${cardPoster(url, 342)} 342w, ${url} 500w` : undefined
 }
@@ -147,25 +144,24 @@ export default function PosterCard({
   ribbon?: CardRibbon
   progress?: { pct: number; label?: string }
 }) {
-  // Remember which address failed, so a poster that changes later (an import finishes) gets its own try.
-  // The first miss tries the plain JPEG; the second gives up and shows the placeholder.
-  const [miss, setMiss] = useState<{ src: string; n: number } | undefined>()
-  const brokenSrc = miss && miss.n >= 2 ? miss.src : undefined
-  const retry = !!poster && miss?.src === poster && miss.n === 1
-  const missed = (src: string) => setMiss((m) => ({ src, n: m?.src === src ? m.n + 1 : 1 }))
+  // A poster that fails or hangs is tried again (as a plain JPEG), and again when the app wakes up; after the
+  // last try the placeholder shows. See useImageRetry.
+  const thumb = isMusicCover(poster)
+  const retry = useImageRetry(poster)
+  const { tries } = retry
+  const brokenSrc = retry.gaveUp ? poster : undefined
   const eager = useContext(EagerImages)
   // The card whose page is open beside the list (the tablet layout) is marked.
   const here = useLocation().pathname
   const current = !!to && !selection && to.split('?')[0] === here
   // A music cover on this server comes as a small thumbnail (the server keeps it), always at low priority so a
   // grid of them never holds up a click.
-  const thumb = isMusicCover(poster)
   const image =
     poster && brokenSrc !== poster ? (
       thumb ? (
-        <img src={coverThumb(poster)} width={THUMB_SIDE} height={THUMB_SIDE} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority="low" decoding="async" onError={() => missed(poster)} />
+        <img key={retry.key} {...retry.img} src={coverThumb(poster)} width={THUMB_SIDE} height={THUMB_SIDE} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority="low" decoding="async" />
       ) : (
-        <img key={retry ? 'retry' : 'first'} src={retry ? plainJpeg(cardPoster(poster, 342)) : cardPoster(poster, 342)} srcSet={retry ? undefined : cardSrcSet(poster)} sizes="(max-width: 700px) 45vw, 240px" alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'low' : undefined} decoding="async" onError={() => missed(poster)} />
+        <img key={retry.key} {...retry.img} src={tries > 0 ? plainJpeg(cardPoster(poster, 342)) : cardPoster(poster, 342)} srcSet={tries > 0 ? undefined : cardSrcSet(poster)} sizes="(max-width: 700px) 45vw, 240px" alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'low' : undefined} decoding="async" />
       )
     ) : kind === 'music' || kind === 'audiobook' ? <MusicFallback /> : <PosterFallback />
   const wanted = !!state && WANTED.has(state.key)

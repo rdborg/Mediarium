@@ -114,6 +114,8 @@ func applyPad(value, pad string) string {
 
 var (
 	multiSpace = regexp.MustCompile(` {2,}`)
+	// siteLead is a website's name put in front of a release name.
+	siteLead = regexp.MustCompile(`(?i)^www\.[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,6}[\s._]*-[\s._]+`)
 	// An empty {Episode Title} leaves "Show - S01E02 - " behind.
 	trailingDash = regexp.MustCompile(`\s+-+\s*$`)
 	emptyParen   = regexp.MustCompile(`\(\s*\)`)
@@ -229,10 +231,15 @@ func ReleaseFileName(release, videoFile string, mode SanitizeMode, replacement s
 	if IsVideoFile(stem) {
 		stem = strings.TrimSuffix(stem, filepath.Ext(stem))
 	}
+	// A site's name in front ("www.example.org - Show.S01E02-GRP") is not part
+	// of the release, and a run of spaces is one space.
+	if loc := siteLead.FindStringIndex(stem); loc != nil && loc[1] < len(stem) {
+		stem = stem[loc[1]:]
+	}
 	if stem == "" || LooksObfuscated(stem) {
 		return "", false
 	}
-	clean := Sanitize(stem, mode, replacement)
+	clean := strings.TrimSpace(multiSpace.ReplaceAllString(Sanitize(stem, mode, replacement), " "))
 	if clean == "" || clean == "_" || LooksObfuscated(clean) {
 		return "", false
 	}

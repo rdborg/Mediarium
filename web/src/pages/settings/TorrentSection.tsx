@@ -67,7 +67,7 @@ export default function TorrentSection({ status }: { status: DownloadsStatus['to
   return (
     <section className="card grid-form">
       <h2>{t('Client settings')}</h2>
-      <p style={{ color: 'var(--text-dim)' }}>
+      <p style={{ color: 'var(--text-dim)', margin: 0 }}>
         {t('The defaults are fine for most people.')}
       </p>
       <label>

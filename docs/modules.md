@@ -1,6 +1,6 @@
 # Media types (modules)
 
-Mediarium looks after several kinds of media, and each kind is a module. **Settings > Basics > Media types** (administrators only) is where you switch them on and off. A module that's off disappears from the menu and does nothing in the background.
+Mediarium looks after several kinds of media, and each kind is a module. Administrators switch modules on and off under **Settings > Basics > Media types**. A module that is off disappears from the menu and does nothing in the background.
 
 | Module | Default | State |
 |---|---|---|
@@ -10,6 +10,9 @@ Mediarium looks after several kinds of media, and each kind is a module. **Setti
 | Ebooks | off | see [books.md](./books.md) |
 | Audiobooks | off | see [books.md](./books.md) |
 | Other | off | see [other.md](./other.md) |
+| Anime | off | a library of its own inside TV, see [the anime library](./library.md#the-anime-library) |
+| Library lifecycle | off | see [lifecycle.md](./lifecycle.md) |
+| Channel archiver | off | see [archiver.md](./archiver.md) |
 
 ## The Media types page
 
@@ -17,7 +20,7 @@ Mediarium looks after several kinds of media, and each kind is a module. **Setti
 
 *Settings > Basics > Media types. The five main kinds are switched on. The Settings entry in the sidebar is open.*
 
-**Settings > Basics > Media types** is the first page in Settings, and the one administrators land on. Each kind of media has a card with a switch. The cards sit side by side and are all the same height. A card says in a line what that kind does, with a short list of what you get. There's no Save button. A small message confirms the change. If the server refuses it, the switch goes back and the reason is shown.
+**Settings > Basics > Media types** is the first page in Settings, and the one administrators land on. Each kind of media has a card with a switch. The cards sit side by side and have the same height. A card says in one line what that kind does, with a short list of what you get. There is no Save button. A small message confirms the change. If the server refuses the change, the switch goes back and the reason is shown.
 
 - **Movies**, **TV shows** and **Music** can be switched on and off.
 - **Ebooks** and **Audiobooks** switch on and off like the others (see [books.md](./books.md)).
@@ -50,7 +53,7 @@ The second step of the first-run wizard is **What do you want to manage?**, with
 
 ## New things to switch on after an update
 
-Some new features start off, so an update never changes how Mediarium behaves by itself. After an update that brings one, the **What's new** window shows administrators a short list under **New, and off until you switch it on**, with three buttons for each:
+Some new features start off, so an update never changes how Mediarium works by itself. After an update that brings such a feature, the **What's new** window shows administrators a short list under **New, and off until you switch it on**. Each item has three buttons:
 
 - **Switch on** turns it on there and then. For something that needs more than a switch (a key, a choice on each indexer), the button is **Set it up** and opens the page where you do it.
 - **Not now** asks again after the next update.
@@ -85,17 +88,17 @@ Downloads use `DOWNLOADS_DIR` (`/downloads`, setting `library.downloads_path`). 
 
 1. Create the folder on your server (on a NAS, before the next step, or Docker won't start).
 2. Give it to the container: either a `*_DIR` line in `environment` pointing inside your `/data` folder (for example `MUSIC_DIR=/data/music`), or a `volumes` line such as `- /path/to/music:/music`. Then recreate the container ([INSTALL.md](./INSTALL.md#optional-folders-music-ebooks-and-audiobooks)).
-3. Switch the type on under **Settings > Basics > Media types** (music today), and check the folder under **Settings > Library and files > Folders**, which shows whether it's **Mapped to your device**.
+3. Switch the type on under **Settings > Basics > Media types** (Music, Ebooks or Audiobooks), and check the folder under **Settings > Library and files > Folders**, which shows whether it's **Mapped to your device**.
 
 ## On the dashboard
 
-The top row of the dashboard has a card for every kind of media (Movies, TV shows, Music, Ebooks, Audiobooks) and a compact **Server** card as the last one. A card shows how many you have and opens that Library tab. A kind that's switched off keeps its card, dimmed with an "Off" label and the count it had. The Server card shows the processor (with Mediarium's own share), memory and storage in use, with a small dot that turns amber and then red as any of them fills up. What's downloading and what's wanted are in the greeting card above it. The wanted number is the length of the list on Upcoming > Wanted: monitored titles with no file, and episodes that have already aired. On wide screens all six cards sit in one row, on medium screens in two rows of three, and on phones two by two. Basic users don't see the Server card.
+The top row of the dashboard has a card for every kind of media (Movies, TV shows, Music, Ebooks, Audiobooks) and a compact **Server** card as the last one. A card shows how many items you have and opens that Library tab. A kind that is switched off keeps its card. The card is dimmed, with an "Off" label and the count it had. The Server card shows the processor (with Mediarium's own share), memory and storage in use, with a small dot that turns amber and then red as any of them fills up. What's downloading and what's wanted are in the greeting card above it. The wanted number is the length of the list on Upcoming > Wanted: monitored titles with no file, and episodes that have already aired. On wide screens all six cards sit in one row, on medium screens in two rows of three, and on phones two by two. Basic users don't see the Server card.
 
 ![The Server card on the dashboard, opened to show load, uptimes, what Mediarium itself uses and the free space of each folder](images/dashboard-server.png)
 
 *The Server card opened in place: load and uptimes, what Mediarium itself uses, and one bar per folder. Press it again to close it.*
 
-The full picture (bars for CPU, memory and storage side by side, load, uptimes and the disk of each folder) is on the Server card of the **Server** settings page (Settings > System).
+The full picture (bars for CPU, memory and storage side by side, load, uptimes and the disk of each folder) is on the Server card of the **Server** settings page (Settings > System > Server).
 
 The numbers come from `GET /api/system/stats` (administrators only).
 
@@ -136,4 +139,4 @@ The answer also has a few plain settings next to these: `subtitlesEnabled`, `tra
 
 `PUT /api/modules` (administrators) takes any of `{"movies": bool, "tv": bool, "music": bool, "audiobooks": bool, "ebooks": bool, "other": bool, "anime": bool, "lifecycle": bool, "archiver": bool}` and returns the same shape. Fields left out keep their module as it is. A change that would leave nothing on is refused with 400 `{"error": "At least one media type has to stay switched on."}`. A refused request changes nothing.
 
-The switches are stored as the settings `modules.movies`, `modules.tv`, `modules.music`, `modules.audiobooks` and `modules.ebooks` (see [reference/settings-keys.md](./reference/settings-keys.md)). The older `music.enabled` setting still works: it's used while `modules.music` has never been set, and is kept in step when the switchboard changes music. `PUT /api/settings` with `musicEnabled` goes through the same rules.
+The switches are stored as the settings `modules.movies`, `modules.tv`, `modules.music`, `modules.audiobooks`, `modules.ebooks`, `modules.other`, `modules.anime`, `modules.lifecycle` and `modules.archiver` (see [reference/settings-keys.md](./reference/settings-keys.md)). The older `music.enabled` setting still works. Mediarium uses it while `modules.music` has never been set, and keeps it in step when you change the music switch. `PUT /api/settings` with `musicEnabled` goes through the same rules.

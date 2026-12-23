@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -55,6 +56,20 @@ func decodeJSON(r *http.Request, v any) error {
 	}
 	defer r.Body.Close()
 	return json.NewDecoder(http.MaxBytesReader(nil, r.Body, maxJSONBody)).Decode(v)
+}
+
+// decodeJSONKept is decodeJSON that also hands back the body, for a handler
+// that has to tell a field that was left out from one sent empty.
+func decodeJSONKept(r *http.Request, v any) ([]byte, error) {
+	if r.Body == nil || r.Body == http.NoBody {
+		return nil, io.EOF
+	}
+	defer r.Body.Close()
+	body, err := io.ReadAll(http.MaxBytesReader(nil, r.Body, maxJSONBody))
+	if err != nil {
+		return nil, err
+	}
+	return body, json.NewDecoder(bytes.NewReader(body)).Decode(v)
 }
 
 // problemText turns a wrapped error such as "invalid quality profile: name

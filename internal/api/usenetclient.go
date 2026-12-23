@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"maps"
 	"net/http"
@@ -434,8 +435,11 @@ func (s *Server) usenetDone(queueID int64, j usenetclient.Job, cfg usenetClientC
 
 // afterUsenetImport runs when a download from the downloader has been imported
 // and its folder is about to go: with "Remove from the downloader after
-// import" on, the job is removed from the downloader, with its files.
-func (s *Server) afterUsenetImport(id string) {
+// import" on, the job is removed from the downloader, with its files, unless
+// they are symlinks into a mounted drive (AltMount, NzbDav, AIOStreams,
+// Decypharr): the library's new links still need them, so only the job goes.
+// dir is the download's folder with the view of the files.
+func (s *Server) afterUsenetImport(id, dir string) {
 	cfg := s.usenetClientConfig()
 	if !cfg.RemoveAfterImport || !s.usenetClientSet() {
 		return
@@ -449,15 +453,45 @@ func (s *Server) afterUsenetImport(id string) {
 	if j, found, err := client.Get(ctx, id); err == nil && found {
 		folder = mapClientPath(j.Path, cfg.RemotePath, cfg.LocalPath)
 	}
-	if err := client.Delete(ctx, id, true); err != nil {
+	links := clientViewHasLinks(dir) || pathHasLinks(folder)
+	if err := client.Delete(ctx, id, !links); err != nil {
 		slog.Warn("usenet client: couldn't remove an imported job", "job", id, "err", err)
 		return
 	}
-	slog.Info("usenet client: removed an imported job", "job", id)
+	slog.Info("usenet client: removed an imported job", "job", id, "withFiles", !links)
+	if links {
+		// Nothing of the job's folder is deleted either: its names are what
+		// the library's links may lead to.
+		return
+	}
 	// SABnzbd and NZBGet only delete the files of a job still in their own
 	// working folder, not of a finished one in the completed folder, so what
 	// the release left there is removed here.
 	removeFinishedFolder(folder, cfg.LocalPath, append(s.libraryRoots(), s.musicRoot()))
+}
+
+// pathHasLinks reports whether a finished job's folder is itself a link, or
+// holds a link.
+func pathHasLinks(p string) bool {
+	if p == "" || !filepath.IsAbs(p) {
+		return false
+	}
+	info, err := os.Lstat(p)
+	if err != nil {
+		return false
+	}
+	if info.Mode()&fs.ModeSymlink != 0 {
+		return true
+	}
+	found := false
+	_ = filepath.WalkDir(p, func(q string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type()&fs.ModeSymlink != 0 {
+			found = true
+			return fs.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 // removeFinishedFolder deletes a finished job's folder from the downloader's
@@ -630,6 +664,9 @@ type usenetClientPayload struct {
 	LocalPath         string `json:"localPath"`
 	RemoveAfterImport bool   `json:"removeAfterImport"`
 	RemoveOnStop      bool   `json:"removeOnStop"`
+	// LinkRoot is the torrent client's setting too (one key): where symlinks
+	// from a downloader like AltMount or NzbDav may point.
+	LinkRoot string `json:"linkRoot"`
 }
 
 func (s *Server) usenetClientPayload() usenetClientPayload {
@@ -644,6 +681,7 @@ func (s *Server) usenetClientPayload() usenetClientPayload {
 		CategoryMusic: c.KindCategories[torrentopts.KindMusic], CategoryBooks: c.KindCategories[torrentopts.KindBook],
 		Priority: prio, SendURL: c.SendURL, RemotePath: c.RemotePath, LocalPath: c.LocalPath,
 		RemoveAfterImport: c.RemoveAfterImport, RemoveOnStop: c.RemoveOnStop,
+		LinkRoot: s.downloadClientConfig().LinkRoot,
 	}
 }
 
@@ -653,26 +691,31 @@ func (s *Server) handleGetUsenetClient(w http.ResponseWriter, r *http.Request) {
 }
 
 type usenetClientRequest struct {
-	Kind              string `json:"kind"`
-	Use               bool   `json:"use"`
-	URL               string `json:"url"`
-	APIKey            string `json:"apiKey"` // blank keeps the saved one
-	Username          string `json:"username"`
-	Password          string `json:"password"` // blank keeps the saved one
-	Category          string `json:"category"`
-	CategoryMovies    string `json:"categoryMovies"`
-	CategoryTV        string `json:"categoryTv"`
-	CategoryMusic     string `json:"categoryMusic"`
-	CategoryBooks     string `json:"categoryBooks"`
-	Priority          string `json:"priority"`
-	SendURL           bool   `json:"sendUrl"`
-	RemotePath        string `json:"remotePath"`
-	LocalPath         string `json:"localPath"`
-	RemoveAfterImport bool   `json:"removeAfterImport"`
-	RemoveOnStop      *bool  `json:"removeOnStop"` // absent keeps the saved choice (on unless switched off)
+	Kind              string  `json:"kind"`
+	Use               bool    `json:"use"`
+	URL               string  `json:"url"`
+	APIKey            string  `json:"apiKey"` // blank keeps the saved one
+	Username          string  `json:"username"`
+	Password          string  `json:"password"` // blank keeps the saved one
+	Category          string  `json:"category"`
+	CategoryMovies    string  `json:"categoryMovies"`
+	CategoryTV        string  `json:"categoryTv"`
+	CategoryMusic     string  `json:"categoryMusic"`
+	CategoryBooks     string  `json:"categoryBooks"`
+	Priority          string  `json:"priority"`
+	SendURL           bool    `json:"sendUrl"`
+	RemotePath        string  `json:"remotePath"`
+	LocalPath         string  `json:"localPath"`
+	RemoveAfterImport bool    `json:"removeAfterImport"`
+	RemoveOnStop      *bool   `json:"removeOnStop"` // absent keeps the saved choice (on unless switched off)
+	LinkRoot          *string `json:"linkRoot"`     // absent keeps the saved folder (shared with the torrent client)
 }
 
 func (req *usenetClientRequest) trim() {
+	if req.LinkRoot != nil {
+		v := strings.TrimSpace(*req.LinkRoot)
+		req.LinkRoot = &v
+	}
 	req.URL = strings.TrimSpace(req.URL)
 	req.APIKey = strings.TrimSpace(req.APIKey)
 	req.Username = strings.TrimSpace(req.Username)
@@ -687,6 +730,14 @@ func (req *usenetClientRequest) trim() {
 }
 
 func (req usenetClientRequest) check() string {
+	if req.LinkRoot != nil {
+		if m := firstProblem(
+			checkAbsPath(*req.LinkRoot, "/mnt/remote"),
+			checkMaxLen(*req.LinkRoot, "The folder symlinks may point into", 1000),
+		); m != "" {
+			return m
+		}
+	}
 	if req.Kind != "" && !usenetclient.ValidKind(req.Kind) {
 		return "Choose SABnzbd, NZBGet or none."
 	}
@@ -791,6 +842,9 @@ func (s *Server) handlePutUsenetClient(w http.ResponseWriter, r *http.Request) {
 		save = append(save, kv{settings.KeyUsenetClientPassword, "", true})
 	}
 	save = append(save, kv{settings.KeyUsenetClientKind, req.Kind, false})
+	if req.LinkRoot != nil {
+		save = append(save, kv{settings.KeyDownloadClientLinkRoot, *req.LinkRoot, false})
+	}
 	for _, e := range save {
 		if err := s.Settings.Set(e.key, e.value, e.encrypt); err != nil {
 			writeError(w, http.StatusInternalServerError, err.Error())

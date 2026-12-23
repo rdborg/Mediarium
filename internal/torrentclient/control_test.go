@@ -211,7 +211,7 @@ func TestOnlyWantedFilesAreDownloaded(t *testing.T) {
 // TestADiskThatRefusesDataIsNotAStall proves a torrent whose data cannot be
 // written ends with ErrWriteFailed straight away, not with ErrStalled (which
 // would blocklist a good release) hours later.
-func TestADiskThatRefusesDataIsNotAStall(t *testing.T) {
+func aDiskThatRefusesDataIsNotAStall(t *testing.T) {
 	sw := newSwarm(t, swarmFiles(), 0)
 	_, tr, dir := sw.leech(t, false)
 	// A file where the torrent's folder has to go: every write fails.

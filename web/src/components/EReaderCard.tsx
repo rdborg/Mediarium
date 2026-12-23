@@ -62,7 +62,7 @@ export default function EReaderCard() {
       <p style={{ color: 'var(--text-dim)', marginTop: 0 }}>
         {t('Get the ebooks in your library onto an e-reader. Both ways below are off until you turn them on, and each only lets the e-reader read books.')}
       </p>
-      {!access.ebooks && <p className="error-text">{t('Ebooks are switched off, so nothing will show up on an e-reader yet. An administrator can switch them on under Settings > Basics > Media types.')}</p>}
+      {!access.ebooks && <div className="callout info" role="note"><p>{t('Ebooks are switched off, so nothing will show up on an e-reader yet. An administrator can switch them on under Settings > Basics > Media types.')}</p></div>}
       {access.ebooks && !access.allowed && <p className="error-text">{t("Your account isn't allowed to read books, so an e-reader will be turned away. Ask an administrator.")}</p>}
 
       <h3 aria-level={2} style={{ margin: '16px 0 6px', fontSize: '1rem' }}>{t('Reading apps (OPDS)')}</h3>

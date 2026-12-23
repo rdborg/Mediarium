@@ -46,6 +46,7 @@ import { chooseLanguage, currentLanguage, LANGUAGES, t, tc, tx, type Lang } from
 import AmbientBackdrop from '../components/AmbientBackdrop'
 import TheTVDBCard from '../components/TheTVDBCard'
 import OMDbCard from '../components/OMDbCard'
+import { clearWizardStep, readWizardStep, saveWizardStep } from '../wizardStep'
 
 // First-run onboarding wizard: linear, can't be skipped, each
 // step validated before moving on. Every step is also independently
@@ -107,7 +108,12 @@ function foldersMapped(s: SettingsData): FolderValues {
 export default function Onboarding({ startStep = 0 }: { startStep?: number }) {
   const { refresh } = useAuth()
   const navigate = useNavigate()
-  const [step, setStep] = useState(startStep)
+  // A reload goes back to the step this device was on. Before the account exists
+  // there is nothing to go back to. The data of the earlier steps is on the server.
+  const [step, setStep] = useState(() => (startStep > 0 ? readWizardStep(startStep, S.done) : startStep))
+  useEffect(() => {
+    if (step >= S.types) saveWizardStep(step)
+  }, [step])
   useEffect(() => {
     document.title = titleFor(t('Set up'))
   }, [])
@@ -441,6 +447,7 @@ export default function Onboarding({ startStep = 0 }: { startStep?: number }) {
       if (hasUsenet && !hasTorrent) await api.putSettings({ defaultSources: 'usenet', torrentEnabled: false })
       else if (hasTorrent && !hasUsenet) await api.putSettings({ defaultSources: 'torrent', torrentEnabled: true })
       await api.putSettings({ onboardingDone: true })
+      clearWizardStep()
       await refresh()
       if (then) navigate(then)
     })
@@ -561,7 +568,7 @@ export default function Onboarding({ startStep = 0 }: { startStep?: number }) {
       {step === S.paths && (
         <div className="card grid-form">
           <h2>{t('Library paths')}</h2>
-          <p className="wizard-lead">{t('The boxes show the folders your compose file maps, so most people can just press Continue. These are paths inside the container.')}</p>
+          <p className="wizard-lead">{t('The boxes show the folders Mediarium found. Most people can just press Continue. With Docker, these are the folders inside the container.')}</p>
           <SetupPaths
             chosen={chosen}
             values={folders}
@@ -881,13 +888,15 @@ export default function Onboarding({ startStep = 0 }: { startStep?: number }) {
         <div className="card grid-form">
           <h2>{t('UDP trackers and DHT through the VPN')}</h2>
           <p className="wizard-lead">
-            {t('Optional. With the built-in VPN, UDP trackers and DHT stay off until you turn this on, which is why a torrent that only lists UDP trackers does not start. Names are looked up through the VPN too. Add the VPN itself later under Settings > Downloading > VPN and proxy, where you can change this.')}
+            {t('Optional. With the built-in VPN, UDP trackers and DHT stay off until you turn this on. A torrent that only lists UDP trackers does not start without it. Names are looked up through the VPN too. Add the VPN itself later under Settings > Downloading > VPN and proxy, where you can change this.')}
           </p>
+          <p className="wizard-small">{t('Not using a VPN? Press Skip for now.')}</p>
           <Switch
             checked={discoverOn}
             onChange={setDiscoverOn}
             label={t('UDP trackers and DHT through the VPN')}
-            description={t("Announces to UDP trackers and DHT queries go out through the tunnel, so peers and trackers see the VPN address. Tracker and DHT names are looked up through the VPN's DNS, not from your home connection, and a failed lookup does not go out. While this is off, those are skipped and only HTTP trackers are used. A download that has already started keeps the previous choice until you retry it.")}
+            tip={t('Peers and trackers see the VPN address. Tracker and DHT names are looked up through the tunnel, and if that fails nothing is sent from your home address.')}
+            description={t("Announces to UDP trackers and DHT queries go out through the tunnel, so peers and trackers see the VPN address. While this is off, they are skipped and only HTTP trackers are used. A download that has already started keeps the previous choice until you retry it.")}
           />
           <div className="wizard-nav">
             {backButton}

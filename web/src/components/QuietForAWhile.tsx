@@ -66,7 +66,7 @@ export default function QuietForAWhile() {
           </>
         )}
       </div>
-      <p className="field-hint">{t('Holds the searches, library refreshes, subtitle sweep and picture fetching, for example while a film plays from a small server. Downloads, imports, backups and anything you start yourself carry on.')}</p>
+      <p className="field-hint">{t('Holds the searches, library refreshes, subtitle sweep and picture fetching, for example while a movie plays from a small server. Downloads, imports, backups and anything you start yourself carry on.')}</p>
     </div>
   )
 }

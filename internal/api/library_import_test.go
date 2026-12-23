@@ -247,7 +247,7 @@ func TestImportReportsCopiesOfTheSameFilm(t *testing.T) {
 	if added == nil || !strings.Contains(fmt.Sprint(added["note"]), loose) {
 		t.Fatalf("the unused copy should be named: %+v", batch["items"])
 	}
-	if dup == nil || !strings.Contains(fmt.Sprint(dup["note"]), "Same film as another folder in this import") || !strings.Contains(fmt.Sprint(dup["note"]), main) {
+	if dup == nil || !strings.Contains(fmt.Sprint(dup["note"]), "Same movie as another folder in this import") || !strings.Contains(fmt.Sprint(dup["note"]), main) {
 		t.Fatalf("the duplicate should name the copy in use: %+v", dup)
 	}
 	movies := getJSON[[]map[string]any](t, client, httpSrv.URL+"/api/movies")

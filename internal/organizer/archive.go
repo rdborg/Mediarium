@@ -1161,7 +1161,7 @@ func normalizeEntryName(name string) (string, error) {
 		// The downloader keeps its own notes in files with these names; a
 		// release must not be able to write one (one of them says which torrent
 		// to remove from an external client after the import).
-		if lower := strings.ToLower(part); strings.HasPrefix(lower, ".mediarium-") || lower == ".debrid-id" {
+		if ReservedName(part) {
 			return "", fmt.Errorf("entry %q uses a name the app keeps for itself: %w", name, ErrUnsafeArchive)
 		}
 	}

@@ -42,6 +42,17 @@ function folderFormat(value: string): string | null {
   return null
 }
 
+// The first of these folders that is missing or can't be written to, as a
+// sentence to show after a save. "" when they are all fine (or can't be told).
+async function folderTrouble(paths: string[]): Promise<string> {
+  const results = await Promise.all(paths.map((p) => (p.trim() ? api.folderCheck(p.trim()).catch(() => null) : null)))
+  const missing = results.find((r) => r && !r.exists)
+  if (missing) return t('Saved, but this folder was not found: {path}. Create it, or pick another folder.', { path: missing.path })
+  const locked = results.find((r) => r && !r.writable)
+  if (locked) return t("Saved, but Mediarium can't write to this folder: {path}. Check its permissions, or pick another folder.", { path: locked.path })
+  return ''
+}
+
 // One of the two Library pages shares this form: the folders, or the naming rules.
 // Each page saves only its own fields.
 function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSettings?: (s: SettingsData) => void }) {
@@ -75,6 +86,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
   const [checkDuration, setCheckDuration] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [checked, setChecked] = useState(0) // goes up after a save, so every folder is checked again at once
   const toast = useToast()
   const navigate = useNavigate()
   const { on } = useModules()
@@ -84,7 +96,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
   const otherOn = on('other')
   const pathErrors = {
     moviesPath: firstError(required(moviesPath, t('Add the folder your movies live in, for example /movies.')), folderPath(moviesPath, '/movies')),
-    tvPath: folderPath(tvPath, '/tv'),
+    tvPath: firstError(required(tvPath, t('Add the folder your TV shows live in, for example /tv.')), folderPath(tvPath, '/tv')),
     movieCopiesPath: movieCopiesPath.trim() ? folderPath(movieCopiesPath, '/movies-4k') : null,
     tvCopiesPath: tvCopiesPath.trim() ? folderPath(tvCopiesPath, '/tv-4k') : null,
     musicPath: musicOn ? folderPath(musicPath, '/music') : null,
@@ -178,6 +190,15 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
             },
       )
       setSettings(updated)
+      if (part === 'folders') {
+        setChecked((n) => n + 1)
+        // Say it now if a saved folder is not there, instead of "Saved." alone.
+        const trouble = await folderTrouble([moviesPath, tvPath, downloadsPath])
+        if (trouble) {
+          toast.error(trouble)
+          return
+        }
+      }
       toast.success(t('Saved.'))
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
@@ -196,7 +217,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
   }
 
   const saveRow = (
-    <div className="span-all" style={{ marginBottom: 6 }}>
+    <div className="span-all" style={{ marginTop: 14, marginBottom: 6 }}>
       <button className="primary" onClick={save} disabled={saving}>
         {t('Save')}
       </button>
@@ -218,7 +239,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
               <input value={moviesPath} onChange={(e) => setMoviesPath(e.target.value)} {...v.bind('moviesPath', moviesPath, setMoviesPath)} />
               <FieldError v={v} name="moviesPath" />
             </label>
-            <FolderStatus path={moviesPath} />
+            <FolderStatus path={moviesPath} recheck={checked} />
           </div>
           <div className="path-col">
             <label>
@@ -226,7 +247,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
               <input value={tvPath} onChange={(e) => setTvPath(e.target.value)} {...v.bind('tvPath', tvPath, setTvPath)} />
               <FieldError v={v} name="tvPath" />
             </label>
-            <FolderStatus path={tvPath} />
+            <FolderStatus path={tvPath} recheck={checked} />
           </div>
           <div className={`path-col${musicOn ? '' : ' path-off'}`}>
             <label>
@@ -277,7 +298,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
               <input aria-label={t('Downloads folder')} value={downloadsPath} onChange={(e) => setDownloadsPath(e.target.value)} {...v.bind('downloadsPath', downloadsPath, setDownloadsPath)} />
               <FieldError v={v} name="downloadsPath" />
             </label>
-            <FolderStatus path={downloadsPath} />
+            <FolderStatus path={downloadsPath} recheck={checked} />
           </div>
         </div>
         {(ebooksOn || audiobooksOn) && (
@@ -307,6 +328,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
           ]}
           downloads={downloadsPath}
         />
+        {saveRow}
       </fieldset>
 
       <fieldset className="group folders span-all">
@@ -348,8 +370,8 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
           </div>
         </div>
         <small className="path-note">{t('For example /movies-4k and /tv-4k. Each title can then keep a second copy there, which you choose on its page.')}</small>
+        {saveRow}
       </fieldset>
-      {saveRow}
     </>
     )
   }
@@ -390,7 +412,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
           </div>
           <div className="grid-form">
             <label>
-              <TipLabel text={t('Some systems refuse characters like : ? and * in file names. Remove drops them from titles; Replace puts the character you choose in their place.')}>{t('Illegal characters in names')}</TipLabel>
+              <TipLabel text={t('Some systems refuse characters like : ? and * in file names. Remove drops them from titles; Replace puts the character you choose in their place.')}>{t('Characters not allowed in names')}</TipLabel>
               <select value={illegalCharMode} onChange={(e) => setIllegalCharMode(e.target.value)}>
                 <option value="strip">{t('Remove them')}</option>
                 <option value="replace">{t('Replace them')}</option>

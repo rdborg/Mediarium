@@ -380,7 +380,7 @@ func collectionAddMessage(r addCollectionResult, name string) string {
 		msg += " Couldn't add " + strings.Join(r.Failed, ", ") + "."
 	}
 	if r.Following {
-		msg += " New films in this collection will be added too."
+		msg += " New movies in this collection will be added too."
 	}
 	return msg
 }

@@ -33,7 +33,7 @@ Group=mediarium
 EnvironmentFile=/etc/mediarium/mediarium.env
 ExecStart=/usr/local/bin/mediarium
 # "always" (not "on-failure") so that the Restart buttons under
-# Settings > System > Server and backup, which exit cleanly, bring Mediarium back. systemctl stop still stops it for good.
+# Settings > System > Server, which exit cleanly, bring Mediarium back. systemctl stop still stops it for good.
 Restart=always
 RestartSec=5
 # The app shuts down gracefully on SIGTERM (cmd/app/main.go allows 10 s).

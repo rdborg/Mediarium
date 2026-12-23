@@ -4,6 +4,7 @@ import { useAuth } from '../../AuthContext'
 import TipLabel from '../../components/TipLabel'
 import { useFindOnPage } from '../../findOnPage'
 import { t } from '../../i18n'
+import { useModules } from '../../ModulesContext'
 import { pageBlurb, pageHelp, pageParts } from '../../settingsNav'
 import '../../settings.css'
 
@@ -16,7 +17,8 @@ export default function SettingsLayout() {
   const { user } = useAuth()
   const admin = isAdmin(user)
   const parts = pageParts(pathname, admin)
-  const blurb = pageBlurb(pathname, admin)
+  const { on } = useModules()
+  const blurb = pageBlurb(pathname, admin, on('music'))
   const help = pageHelp(pathname, admin)
   return (
     <div className="settings-content">

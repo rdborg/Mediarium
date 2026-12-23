@@ -38,6 +38,15 @@ export function failureHelp(error: string | undefined, protocol: 'usenet' | 'tor
   if (has(msg, 'no video', 'could not be matched', "couldn't find the movie file", 'sample')) {
     return { why: t('The download did not contain a usable video file for this title (it may be fake, a sample or something else).'), tips: [t('Press Blocklist & search again to try another release.')] }
   }
+  if (has(msg, 'permission denied', 'access is denied', 'read-only', 'not writable', 'operation not permitted')) {
+    return {
+      why: t('Mediarium could not write to a folder it needs.'),
+      tips: [
+        t('Check the downloads folder and your library folders under Settings > Library and files > Folders. Each folder must exist and be writable.'),
+        t('With Docker, the user set in PUID and PGID must be allowed to write to the folder. Then press Retry.'),
+      ],
+    }
+  }
   if (has(msg, 'unpack', 'archive', 'extract')) {
     return { why: t('The download could not be unpacked. The archive may be broken or incomplete.'), tips: [t('Press Blocklist & search again to try another release.'), t('If it keeps happening, check there is free space in the downloads folder.')] }
   }

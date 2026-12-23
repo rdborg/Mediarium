@@ -63,7 +63,7 @@ export default function UsenetServerForm({
   const v = useValidation({
     name: maxLength(d.name, 80, t('The name')),
     host: firstError(required(d.host, t('Add the address of your Usenet server, for example news.example.com.')), hostOrIP(d.host, 'news.example.com')),
-    port: firstError(required(d.port || '', t('Port must be a number between 1 and 65535.')), portCheck(d.port)),
+    port: firstError(required(d.port || '', t('Use a port number from 1 to 65535.')), portCheck(d.port)),
     username: d.password.trim() ? required(d.username, t('Add the username that goes with this password.')) : null,
     connections: numberRange(d.connections, t('Connections'), { min: 1, max: 100, allowBlank: false }),
     ...(showPriority ? { priority: numberRange(d.priority, t('Priority'), { min: 0, max: 99, allowBlank: false }) } : {}),

@@ -113,8 +113,15 @@ export function pageParts(pathname: string, admin = true): { group?: string; pag
 }
 
 // What the page is for, one line, shown under the name of a settings page.
-export function pageBlurb(pathname: string, admin = true): string {
-  return settingsNavFor(admin).find((p) => inPage(pathname, p.to))?.blurb ?? ''
+export function pageBlurb(pathname: string, admin = true, music = true): string {
+  const page = settingsNavFor(admin).find((p) => inPage(pathname, p.to))
+  return page ? blurbFor(page, music) : ''
+}
+
+// The blurb of a page. Linked services names ListenBrainz only while Music is on,
+// because that card is hidden otherwise.
+export function blurbFor(page: { to: string; blurb: string }, music = true): string {
+  return page.to === '/settings/services' && !music ? t('Your Plex watchlist and your e-reader.') : page.blurb
 }
 
 // The user guide topic that explains the page, if there is one.

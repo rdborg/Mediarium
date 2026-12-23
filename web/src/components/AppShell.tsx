@@ -314,6 +314,19 @@ function Shell() {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [menuOpen])
+  // After a link inside the page opens another page, the link is gone and the
+  // keyboard focus would fall back to the top of the document. Put it on the
+  // page content instead, so the next Tab starts there and a screen reader
+  // starts reading the new page. Focus on the menu or a search box stays put.
+  const firstRoute = useRef(true)
+  useEffect(() => {
+    if (firstRoute.current) {
+      firstRoute.current = false
+      return
+    }
+    const at = document.activeElement
+    if (!at || at === document.body) mainRef.current?.focus({ preventScroll: true })
+  }, [location.pathname])
   const [pageHasHeading, setPageHasHeading] = useState(false)
   // Title, show, book and artist pages get a Back button: it returns to
   // wherever the page was opened from, or to its section when it was opened

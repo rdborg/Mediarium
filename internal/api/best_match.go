@@ -12,7 +12,7 @@ import (
 // tie-breaks. The search list shows it first with a "Best match" label.
 // payloads and found run in step; nothing is marked when no release qualifies.
 func markBestMatch(payloads []searchResultPayload, found []indexers.Result, profile quality.Profile) {
-	var pk picker
+	pk := picker{smallest: profile.PreferSmallest}
 	for i := range payloads {
 		payloads[i].setPreferredHits(profile, found[i].Title, found[i].SizeBytes)
 		payloads[i].Checks = explainChecks(payloads[i], found[i], profile)

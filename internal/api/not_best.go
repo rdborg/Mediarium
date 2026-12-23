@@ -93,6 +93,8 @@ func whyNotBest(profile quality.Profile, best *indexers.Result, bestRel parser.R
 		text = "It is an equal match, but the best match is cached at your debrid service."
 	case stepSeeders:
 		text = fmt.Sprintf("It is an equal match, but the best match has more seeders: %d against %d.", best.Seeders, res.Seeders)
+	case stepSmaller:
+		text = "It is an equal match, but the best match is smaller and this profile prefers the smallest file."
 	default:
 		text = "It is an equal match that was found after the best match, so the first one was kept."
 	}

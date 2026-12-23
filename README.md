@@ -52,7 +52,7 @@ It does the jobs of Radarr, Sonarr, Prowlarr, SABnzbd, a torrent client and Baza
 
 **Privacy:** there are no ads, and Mediarium sends nothing about you or your library anywhere. It asks once whether you want to share a small anonymous message a day (a random ID, the version and rough device sizes) so the project can see which devices are popular: it is off until you say Yes, the numbers are public at [mediarium.app/stats](https://mediarium.app/stats/), and the code is open. [What exactly is sent](docs/usage-stats.md).
 
-Mediarium 4.1 is out. Movies and TV work end to end, and so do music, ebooks and audiobooks once you switch them on. It's used daily, but expect some rough edges. [FEATURES.md](docs/FEATURES.md) says what works and what doesn't yet.
+Mediarium 4.2 is out. Movies and TV work from start to finish, and so do music, ebooks and audiobooks once you switch them on. People use it every day, but expect some rough edges. [FEATURES.md](docs/FEATURES.md) says what works and what doesn't yet.
 
 ## Screenshots
 
@@ -100,7 +100,7 @@ Mediarium comes as one Docker image, and everything that can run Docker runs the
 
 | Platform | How |
 |---|---|
-| Any 64-bit Linux server, NAS or Raspberry Pi (Intel/AMD or ARM64) | Docker Compose, or one `docker run` command (the image is on GitHub and on Docker Hub as `rdborg/mediarium`) |
+| Any 64-bit Linux server, NAS or Raspberry Pi (Intel/AMD or ARM64) | Docker Compose, or one `docker run` command (the image is `ghcr.io/rdborg/mediarium`) |
 | Synology, QNAP, Unraid, TrueNAS SCALE, CasaOS/ZimaOS, OpenMediaVault, Portainer | Paste the same compose file into their Docker screen: [guides](docs/PLATFORMS.md) |
 | Windows PC or Mac | Docker Desktop, fine for trying it out |
 

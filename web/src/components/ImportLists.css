@@ -3,7 +3,7 @@
 .il-sub { margin: 0 0 10px; color: var(--text-dim); font-size: 0.92rem; }
 .il-sub strong { color: var(--text); font-weight: 600; }
 .il-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
-.il-empty { color: var(--text-dim); margin: 4px 2px; }
+.il-empty { color: var(--text-dim); margin: 14px 0 0; text-wrap: balance; }
 .il-pick { margin-top: 14px; display: grid; gap: 10px; }
 .il-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .il-source { display: grid; gap: 4px; text-align: left; padding: 12px 14px; height: auto; align-content: start; }

@@ -129,3 +129,22 @@ func TestRepoKeepsScoreBeforeSubQuality(t *testing.T) {
 		t.Error("setting still on after it was switched off")
 	}
 }
+
+func TestRepoKeepsPreferSmallest(t *testing.T) {
+	repo := newRepo(t)
+	p, err := repo.Create(quality.Profile{Name: "Small", Allowed: []quality.Tier{quality.TierBluray1080p}, Cutoff: quality.TierBluray1080p, PreferSmallest: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := repo.Get(p.ID)
+	if err != nil || !got.PreferSmallest {
+		t.Fatalf("saved profile: %+v, err %v; want the setting kept", got, err)
+	}
+	got.PreferSmallest = false
+	if _, err := repo.Update(got); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := repo.Get(p.ID); again.PreferSmallest {
+		t.Error("setting still on after it was switched off")
+	}
+}

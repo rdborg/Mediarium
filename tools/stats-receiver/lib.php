@@ -20,7 +20,7 @@ const SHOW_AT_LEAST = 10; // no group smaller than this is ever shown
 
 const MEDIA = ['movies', 'tv', 'music', 'ebooks', 'audiobooks'];
 const FEATURES = ['usenet', 'torrents', 'vpn', 'proxy', 'debrid', 'download-client', 'irc', 'import-lists', 'requests', 'sso', 'passkeys', 'kobo', 'notifications', 'subtitles'];
-const SERVERS = ['plex', 'jellyfin', 'emby', 'audiobookshelf', 'kavita', 'silo', 'webhook'];
+const SERVERS = ['plex', 'jellyfin', 'emby', 'audiobookshelf', 'kavita', 'silo', 'tofa', 'webhook'];
 const ARCHES = ['amd64', 'arm64', 'other'];
 const CORES = ['1-2', '3-4', '5-8', '9-16', '17+'];
 const MEMORY = ['unknown', 'under 2 GB', '2-4 GB', '4-8 GB', '8-16 GB', '16-32 GB', 'over 32 GB'];

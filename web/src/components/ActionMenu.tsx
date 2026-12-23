@@ -90,6 +90,7 @@ export default function ActionMenu({ label, icon, choices, onPick, disabled, tit
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={id}
+        aria-activedescendant={open ? `${id}-i${active}` : undefined}
         aria-label={iconOnly ? label : undefined}
       >
         {(icon || iconOnly) && <Icon name={icon ?? 'more'} size={16} />}
@@ -102,6 +103,7 @@ export default function ActionMenu({ label, icon, choices, onPick, disabled, tit
             <li
               key={c.id}
               role="menuitem"
+              id={`${id}-i${i}`}
               className={`${i === active ? 'active' : ''}${c.danger ? ' danger' : ''}`}
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => {

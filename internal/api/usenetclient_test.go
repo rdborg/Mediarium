@@ -552,3 +552,81 @@ func TestUsenetClientRemovesASingleFileJob(t *testing.T) {
 		})
 	}
 }
+
+// A job whose files are symlinks into a mounted drive (AltMount, NzbDav,
+// AIOStreams, Decypharr) is removed from the downloader without its files:
+// the library's new links still need them. Real files go with the job, as
+// before.
+func TestUsenetClientKeepsLinkedFilesAfterImport(t *testing.T) {
+	const name = "The.Fixture.Movie.1999.mkv"
+	for _, tc := range []struct {
+		name      string
+		links     bool // the finished folder holds symlinks (else real files)
+		folderLnk bool // the finished folder is itself a symlink to the mount
+		wantFiles string
+	}{
+		{"real files", false, false, "files=1"},
+		{"symlinks in the folder", true, false, "files="},
+		{"the folder is a symlink", true, true, "files="},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			defer api.SetDownloadClientPollForTest(10 * time.Millisecond)()
+			e := newUsenetEnv(t)
+			local := filepath.Join(e.dir, "sab-complete")
+			mount := filepath.Join(e.dir, "mnt", "remote")
+			onMount := filepath.Join(mount, "release", name)
+			folder := filepath.Join(local, "films", "The.Fixture.Movie.1999")
+			switch {
+			case !tc.links:
+				writeClientFile(t, filepath.Join(folder, name), movieBytes)
+			case tc.folderLnk:
+				writeClientFile(t, onMount, movieBytes)
+				if err := os.MkdirAll(filepath.Dir(folder), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(filepath.Dir(onMount), folder); err != nil {
+					t.Skip("cannot make a symlink here")
+				}
+			default:
+				writeClientFile(t, onMount, movieBytes)
+				if err := os.MkdirAll(folder, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(onMount, filepath.Join(folder, name)); err != nil {
+					t.Skip("cannot make a symlink here")
+				}
+			}
+			e.sab.Result = fake.Result{Path: "/complete/films/The.Fixture.Movie.1999"}
+			e.save(t, map[string]any{"linkRoot": mount})
+			e.saveSAB(t, map[string]any{"remotePath": "/complete", "localPath": local, "removeAfterImport": true})
+
+			e.grabUsenet(t)
+			if item := e.finished(t); item["status"] != "completed" {
+				t.Fatalf("status %v: %v", item["status"], item["error"])
+			}
+			e.waitFor(t, "the job to be removed", func() bool {
+				_, actions := e.sab.Snapshot()
+				for _, a := range actions {
+					if strings.HasPrefix(a, "history delete") {
+						return true
+					}
+				}
+				return false
+			})
+			_, actions := e.sab.Snapshot()
+			for _, a := range actions {
+				if strings.HasPrefix(a, "history delete") && !strings.HasSuffix(a, " "+tc.wantFiles) {
+					t.Errorf("the job's removal = %q, want it to end in %q", a, tc.wantFiles)
+				}
+			}
+			if tc.links {
+				if _, err := os.Lstat(folder); err != nil {
+					t.Errorf("the linked folder must stay: %v", err)
+				}
+				if got, err := os.ReadFile(onMount); err != nil || string(got) != movieBytes {
+					t.Errorf("the file on the mount must stay: %v", err)
+				}
+			}
+		})
+	}
+}

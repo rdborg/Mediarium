@@ -621,8 +621,12 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 // step/settings form changed.
 func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	var req settingsPayload
-	if err := decodeJSON(r, &req); err != nil {
+	body, err := decodeJSONKept(r, &req)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, "Couldn't read that request. Reload the page and try again.")
+		return
+	}
+	if rejectBad(w, s.blankRequiredFolder(body)) {
 		return
 	}
 	if rejectBad(w, s.validateSettings(&req)) {

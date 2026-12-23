@@ -6,7 +6,7 @@ export function showStatusLabel(status?: string): string {
     case 'ended':
       return t('Ended')
     case 'canceled':
-      return t('Canceled')
+      return t('Cancelled')
     case 'continuing':
       return t('Continuing')
     case 'upcoming':

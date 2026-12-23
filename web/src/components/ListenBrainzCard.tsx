@@ -89,7 +89,7 @@ export default function ListenBrainzCard() {
           <p style={{ marginTop: 0 }}>
             {tx('Connected as {name}.', { name: <strong>{st.user || 'ListenBrainz'}</strong> })}
           </p>
-          <Switch
+          <Switch showState
             checked={st.enabled}
             disabled={busy}
             onChange={(v) =>

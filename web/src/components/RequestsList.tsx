@@ -87,7 +87,7 @@ export default function RequestsList({ onCount }: { onCount?: (pending: number) 
         label: t('Also delete its files from the disk'),
         hint: t('This deletes their folders in your library too. It cannot be undone.'),
         defaultChecked: false,
-        warning: r.kind === 'movie' ? t('The files of this movie will be deleted for good.') : t('The files of this show will be deleted for good.'),
+        warning: r.kind === 'movie' ? t('The files of this movie will be deleted permanently.') : t('The files of this show will be deleted permanently.'),
       },
     })
     if (!answer) return

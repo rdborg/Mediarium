@@ -3,13 +3,15 @@ import { isAdmin } from '../../api'
 import { useAuth } from '../../AuthContext'
 import Icon from '../../components/Icon'
 import { t, tx } from '../../i18n'
-import { settingsGroupsFor } from '../../settingsNav'
+import { useModules } from '../../ModulesContext'
+import { blurbFor, settingsGroupsFor } from '../../settingsNav'
 
 // What shows at /settings: every group with its pages and what each one is
 // for, side by side, so a setting can be found by topic without opening
 // anything. The search (Ctrl+K) is pointed out underneath.
 export default function SettingsOverview() {
   const { user } = useAuth()
+  const { on } = useModules()
   const groups = settingsGroupsFor(isAdmin(user), user?.role === 'viewer')
   return (
     <div className="settings-overview">
@@ -27,9 +29,9 @@ export default function SettingsOverview() {
             <ul className="so-pages">
               {g.pages.map((p) => (
                 <li key={p.to}>
-                  <Link to={p.to} title={p.blurb}>
+                  <Link to={p.to} title={blurbFor(p, on('music'))}>
                     <span className="so-name">{p.label}</span>
-                    <span className="so-desc">{p.blurb}</span>
+                    <span className="so-desc">{blurbFor(p, on('music'))}</span>
                   </Link>
                 </li>
               ))}

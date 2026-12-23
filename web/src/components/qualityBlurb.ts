@@ -5,7 +5,7 @@ import { cutoffText } from '../qualityOrder.ts'
 // A one-line, plain-language description of what a quality profile gets you.
 export function profileBlurb(p: QualityProfile): string {
   const n = p.name.toLowerCase()
-  if (n.startsWith('cinema')) return t("Recordings made in a cinema (CAM, TeleSync) and screeners. Poor picture and sound, so only worth it for a film you can't wait for.")
+  if (n.startsWith('cinema')) return t("Recordings made in a cinema (CAM, TeleSync) and screeners. Poor picture and sound, so only worth it for a movie you can't wait for.")
   if (n === 'any') return t('Takes the first thing it finds, even at low quality. Gets things fastest.')
   if (n.startsWith('720')) return t('Smaller files (about 1 to 4 GB a movie). Good for phones, tablets and slow connections.')
   if (n.startsWith('1080')) return t('Full HD, the sweet spot for most TVs (about 4 to 15 GB a movie). Recommended.')

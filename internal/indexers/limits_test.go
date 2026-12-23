@@ -57,6 +57,30 @@ func TestSearchAllSurvivesAPanic(t *testing.T) {
 	}
 }
 
+// A search that crashes counts as a failure of that indexer, so a crash that
+// repeats on every search pauses it like any other failure. The reason shown
+// is plain words, without the crash message.
+func TestSearchAllCountsAPanicAsAFailure(t *testing.T) {
+	m := fixtureManager(t, "fixturepublic")
+	m.Transport = panicTransport{}
+	tr := NewTracker(nil, nil)
+	inst := Instance{ID: 9, Name: "Crashy", Kind: KindCardigann, DefinitionID: "fixturepublic", BaseURL: "https://public.fixture.test/", Enabled: true, Cardigann: m, Tracker: tr}
+	out := SearchAll(context.Background(), []Instance{inst}, "x", nil)
+	if len(out) != 1 || out[0].Err == nil {
+		t.Fatalf("outcome = %+v", out)
+	}
+	h, ok := tr.Health(inst.ID)
+	if !ok || h.Failures != 1 {
+		t.Fatalf("health = %+v (known %v), want one failure", h, ok)
+	}
+	if strings.Contains(h.Reason, "index out of range") || strings.Contains(h.Reason, "panic") {
+		t.Errorf("reason leaks the crash: %q", h.Reason)
+	}
+	if h.Reason == "" {
+		t.Error("no reason kept for the failure")
+	}
+}
+
 type panicTransport struct{}
 
 func (panicTransport) RoundTrip(*http.Request) (*http.Response, error) { panic("index out of range") }

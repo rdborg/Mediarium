@@ -9,7 +9,6 @@ package qbit
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -389,11 +388,7 @@ func (c *Client) info(ctx context.Context, q url.Values) ([]Torrent, error) {
 	if err != nil {
 		return nil, err
 	}
-	var list []Torrent
-	if err := json.Unmarshal(data, &list); err != nil {
-		return nil, fmt.Errorf("the download client sent a torrent list Mediarium couldn't read: %w", err)
-	}
-	return list, nil
+	return decodeTorrents(data)
 }
 
 // List lists every torrent in the client, or only those in category when it is

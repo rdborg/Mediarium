@@ -227,6 +227,10 @@ type Profile struct {
 	// better built-in quality (BluRay over WEB-DL, say) wins first and the
 	// score only settles releases of the same built-in quality.
 	ScoreBeforeSubQuality bool
+	// PreferSmallest takes the smallest file among releases that are equal in
+	// every other way. It is the last rule of the ranking and changes nothing
+	// else.
+	PreferSmallest bool
 	// ArrExtra is what the Radarr and Sonarr style API last wrote that has no
 	// field here (see internal/api/arr_recyclarr_profiles.go): kept so it can be read back. Empty for a
 	// profile made in Mediarium.

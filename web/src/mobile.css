@@ -42,6 +42,9 @@
   .page-header > .seg, .search-modes { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
   .page-header > .seg::-webkit-scrollbar { display: none; }
   .page-header > .seg > button { flex: none; white-space: nowrap; }
+  /* the help icon beside a tab row stays on the same line; the tabs scroll instead of pushing it down */
+  /* it fills the row only as far as its own buttons need; a short row is not stretched into an empty pill */
+  .page-header > .seg { flex: 1 1 0; min-width: 0; max-width: max-content; }
   .seg.kind-tabs, .chip-row.state-chips {
     flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch;
     margin-inline: -2px; padding-inline: 2px; padding-bottom: 2px;
@@ -360,3 +363,20 @@
   .icon-btn, .btn-sm { min-width: 40px; }
   .pcard-title { padding-block: 1px; }
 }
+
+/* Installed app on a phone, round three.
+   - A tap is answered by the app's own press feedback, not by the grey flash iOS draws, and a double tap on a
+     button or link never zooms the page.
+   - A button keeps its hover colour after a tap on a touch screen (there is no pointer to leave), so a round
+     icon button shows its resting colour again. A switched-on one keeps its own look.
+   - A small field makes iOS zoom the page when it gets focus. These few were smaller than 16px. */
+a, button, summary, label, [role='button'] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: none) {
+  .icon-btn:not(.on):not(.danger):not(.primary-act):not(.primary):hover { background: var(--surface); color: var(--text); }
+}
+@media (pointer: coarse) {
+  .tag-input, .indexer-priority select, .custom-add-name input, .naming-builder-forms input, .imp-folder input, .irc-editor textarea { font-size: 16px; }
+}
+
+.mono-area { font-family: var(--font-mono); font-size: 0.82rem; }
+@media (pointer: coarse) { .mono-area { font-size: 16px; } }

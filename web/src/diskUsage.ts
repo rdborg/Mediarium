@@ -19,21 +19,21 @@ function kindLines(noun: string, days: number): { none: string; toBin: string; g
   if (noun === 'artist') {
     return {
       none: t('There are no files in your library for this artist.'),
-      toBin: plural(days, 'The files of this artist go to the recycle bin (Activity > Recycle bin) and are deleted for good after {n} day.', 'The files of this artist go to the recycle bin (Activity > Recycle bin) and are deleted for good after {n} days.'),
-      gone: t('The files of this artist will be deleted for good. There is no undo.'),
+      toBin: plural(days, 'The files of this artist go to the recycle bin (Activity > Recycle bin) and are deleted permanently after {n} day.', 'The files of this artist go to the recycle bin (Activity > Recycle bin) and are deleted permanently after {n} days.'),
+      gone: t('The files of this artist will be deleted permanently. There is no undo.'),
     }
   }
   if (noun === 'show') {
     return {
       none: t('There are no files in your library for this show.'),
-      toBin: plural(days, 'The files of this show go to the recycle bin (Activity > Recycle bin) and are deleted for good after {n} day.', 'The files of this show go to the recycle bin (Activity > Recycle bin) and are deleted for good after {n} days.'),
-      gone: t('The files of this show will be deleted for good. There is no undo.'),
+      toBin: plural(days, 'The files of this show go to the recycle bin (Activity > Recycle bin) and are deleted permanently after {n} day.', 'The files of this show go to the recycle bin (Activity > Recycle bin) and are deleted permanently after {n} days.'),
+      gone: t('The files of this show will be deleted permanently. There is no undo.'),
     }
   }
   return {
     none: t('There are no files in your library for this movie.'),
-    toBin: plural(days, 'The files of this movie go to the recycle bin (Activity > Recycle bin) and are deleted for good after {n} day.', 'The files of this movie go to the recycle bin (Activity > Recycle bin) and are deleted for good after {n} days.'),
-    gone: t('The files of this movie will be deleted for good. There is no undo.'),
+    toBin: plural(days, 'The files of this movie go to the recycle bin (Activity > Recycle bin) and are deleted permanently after {n} day.', 'The files of this movie go to the recycle bin (Activity > Recycle bin) and are deleted permanently after {n} days.'),
+    gone: t('The files of this movie will be deleted permanently. There is no undo.'),
   }
 }
 

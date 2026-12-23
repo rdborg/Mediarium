@@ -81,6 +81,13 @@ func (s *Server) libraryStats() (libraryStats, error) {
 	return s.statsCache.firstWalk(s.walkLibraryStats)
 }
 
+// LibraryTotals starts (or waits for) the walk that adds up the library sizes
+// and returns its error. The program calls it once at start, in the background.
+func (s *Server) LibraryTotals() (bool, error) {
+	_, err := s.libraryStats()
+	return err == nil, err
+}
+
 // firstWalk runs walk, or waits for the walk another caller already started,
 // and keeps its result. The caller holds c.mu; firstWalk releases it.
 func (c *statsCache) firstWalk(walk func() (libraryStats, error)) (libraryStats, error) {
@@ -105,6 +112,40 @@ func (c *statsCache) firstWalk(walk func() (libraryStats, error)) (libraryStats,
 	return w.stats, w.err
 }
 
+// statWorkers is how many files are looked at at the same time. The walk waits
+// on the disk (a network drive can take milliseconds per file), so asking for
+// several at once makes a big library much faster to count.
+const statWorkers = 16
+
+// statFileSizes returns the size of each path, 0 for an empty path or a file that
+// cannot be read. The answer is in the same order as paths.
+func statFileSizes(paths []string) []int64 {
+	sizes := make([]int64, len(paths))
+	var wg sync.WaitGroup
+	next := make(chan int)
+	workers := min(statWorkers, len(paths))
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range next {
+				if paths[i] == "" {
+					continue
+				}
+				if fi, err := os.Stat(paths[i]); err == nil {
+					sizes[i] = fi.Size()
+				}
+			}
+		}()
+	}
+	for i := range paths {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	return sizes
+}
+
 // walkLibraryStats adds up the size and quality of every downloaded file.
 func (s *Server) walkLibraryStats() (libraryStats, error) {
 	st := libraryStats{
@@ -112,15 +153,6 @@ func (s *Server) walkLibraryStats() (libraryStats, error) {
 		movieBytesByRoot: map[string]int64{}, moviesByRoot: map[string]int{}, tvBytesByRoot: map[string]int64{}, episodesByRoot: map[string]int{},
 	}
 	movieRoots, tvRoots := s.movieFolders(), s.tvFolders()
-	sizeOf := func(path string) int64 {
-		if path == "" {
-			return 0
-		}
-		if fi, err := os.Stat(path); err == nil {
-			return fi.Size()
-		}
-		return 0
-	}
 	count := func(q string) {
 		if tierKnown(q) {
 			st.qualities[q]++
@@ -132,8 +164,13 @@ func (s *Server) walkLibraryStats() (libraryStats, error) {
 	if err != nil {
 		return st, err
 	}
-	for _, m := range movies {
-		size, root := sizeOf(m.Path), rootContaining(movieRoots, m.Path)
+	moviePaths := make([]string, len(movies))
+	for i, m := range movies {
+		moviePaths[i] = m.Path
+	}
+	movieSizes := statFileSizes(moviePaths)
+	for i, m := range movies {
+		size, root := movieSizes[i], rootContaining(movieRoots, m.Path)
 		st.movieBytes += size
 		st.movieBytesByRoot[root] += size
 		st.moviesByRoot[root]++
@@ -144,11 +181,24 @@ func (s *Server) walkLibraryStats() (libraryStats, error) {
 		return st, err
 	}
 	seenFiles := map[string]bool{} // a multi-episode file is one file
+	var epPaths []string
+	for _, ep := range episodes {
+		if ep.Path != "" && !seenFiles[ep.Path] {
+			seenFiles[ep.Path] = true
+			epPaths = append(epPaths, ep.Path)
+		}
+	}
+	epSizes := statFileSizes(epPaths)
+	epSize := make(map[string]int64, len(epPaths))
+	for i, p := range epPaths {
+		epSize[p] = epSizes[i]
+	}
+	seenFiles = map[string]bool{}
 	for _, ep := range episodes {
 		root := rootContaining(tvRoots, ep.Path)
 		if ep.Path != "" && !seenFiles[ep.Path] {
 			seenFiles[ep.Path] = true
-			size := sizeOf(ep.Path)
+			size := epSize[ep.Path]
 			st.tvBytes += size
 			st.tvBytesByRoot[root] += size
 		}

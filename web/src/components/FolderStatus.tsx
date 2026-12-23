@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, type FolderCheck } from '../api'
 import { formatBytes } from '../format'
 import { t } from '../i18n'
@@ -8,12 +8,15 @@ import RootMarkerFix from './RootMarkerFix'
 // write to it, is it mapped to the device (Docker), and how much room is left.
 // A missing folder can be created when it would sit inside a mapped one, and
 // `suggest` offers a better place next to the other library folders (for
-// example /data/Ebooks when everything else is in /data).
-export default function FolderStatus({ path, suggest, onUse }: { path: string; suggest?: string; onUse?: (path: string) => void }) {
+// example /data/Ebooks when everything else is in /data). `recheck` is a
+// counter: when it goes up, the folder is checked again at once, with no wait
+// (a page uses it right after saving).
+export default function FolderStatus({ path, suggest, onUse, recheck = 0 }: { path: string; suggest?: string; onUse?: (path: string) => void; recheck?: number }) {
   const [r, setR] = useState<FolderCheck | null>(null)
   const [alt, setAlt] = useState<FolderCheck | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const seenRecheck = useRef(recheck)
 
   useEffect(() => {
     if (!path.trim()) {
@@ -21,17 +24,19 @@ export default function FolderStatus({ path, suggest, onUse }: { path: string; s
       return
     }
     let stale = false
+    const now = recheck !== seenRecheck.current // asked to check again: no wait
+    seenRecheck.current = recheck
     const t = setTimeout(() => {
       api
         .folderCheck(path.trim())
         .then((c) => !stale && setR(c))
         .catch(() => !stale && setR(null))
-    }, 400)
+    }, now ? 0 : 400)
     return () => {
       stale = true
       clearTimeout(t)
     }
-  }, [path])
+  }, [path, recheck])
 
   // The suggested place is only offered when it exists already or can be made.
   const offer = r && !r.exists && suggest && suggest !== path.trim() ? suggest : ''

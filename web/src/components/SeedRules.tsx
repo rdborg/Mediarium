@@ -4,6 +4,7 @@ import { t } from '../i18n'
 import { useToast } from './Toast'
 import '../torrentcontrols.css'
 import TipLabel from './TipLabel'
+import InfoTip from './InfoTip'
 import { isZeroLimit, parseRuleLimit, ruleLimitText } from '../seedLimits'
 
 // An empty box follows the global limit (null); a number, including 0 (don't
@@ -75,7 +76,7 @@ export default function SeedRules({ indexerId }: { indexerId: number }) {
         </button>
       </div>
       {(isZeroLimit(ratio) || isZeroLimit(hours)) && <small className="seed-rule">{t("Some trackers need you to share. Private trackers may ban accounts that don't seed.")}</small>}
-      <small className="seed-rule">{t('Torrents from this indexer stop seeding at the first one reached. Leave a box empty to use the limit in Settings, type 0 to not seed at all, or type unlimited for no limit of that kind even when Settings has one. It applies to torrents that start downloading from now on. An external client gets these limits when the torrent is added (Transmission only the ratio). What it does when they are met, such as pausing or removing the torrent, is set in the client itself.')}</small>
+      <small className="seed-rule">{t('Torrents from this indexer stop seeding at the first limit reached. Leave a box empty to use the limit in Settings. Type 0 to not seed at all. Type unlimited for no limit of that kind, even when Settings has one. It applies to torrents that start downloading from now on.')} <InfoTip text={t('An external client gets these limits when the torrent is added (Transmission only the ratio). What it does when they are met, such as pausing or removing the torrent, is set in the client itself.')} /></small>
     </details>
   )
 }

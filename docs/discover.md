@@ -26,19 +26,19 @@ The list's heading says what is picked, for example *Shows in Korean from 2020 t
 
 For scripts: `GET /api/discover/browse?kind=movie|tv&language=ko&minRating=7&runtime=over120` takes the same choices. `language` is a two or three letter code in lower case, `minRating` is 6, 7, 8 or 9 and `runtime` is `under90`, `90to120` or `over120`. Anything else is answered with a 400 and an explanation.
 
-Movies and shows need a TMDB key. On a new install without one, the Movies and TV shows lists are empty, and a notice at the top says so and links to **Settings > Library and files > Movie and show info**, where the key goes. If a list can't be read for another reason, it shows the reason and a **Try again** button.
+Movies and shows need a TMDB key. On a new install without one, the Movies and TV shows lists are empty. A notice at the top says so and links to **Settings > Library and files > Movie and show info**, where you enter the key. A member who is not an administrator sees a note to ask the administrator instead. If a list cannot be read for another reason, it shows the reason and a **Try again** button.
 
 ## Hide what you already stream
 
 Under the filters, **Streaming services** lets you pick the services you already pay for: Netflix, Prime Video, Disney+, Max (HBO), Apple TV+, Paramount+, Hulu and Peacock. With **Hide titles on my services** switched on, Discover leaves out every movie and show you can watch on those services in your country. A service's own originals no longer crowd the lists either. The switch is off to begin with, and it works on the All, Movies and TV shows tabs. Your picks and the switch are kept with your account, so they follow you to every browser and device. Each person on the server has their own. The summary of the open section says what is being hidden. An older version may have remembered your pick in this browser. If so, it is moved to your account the first time you open Discover. (With sign-in switched off there is no account, so the browser keeps it.)
 
-Your country is the one used for release dates (see below). Titles that are not out yet are still shown, because no service lists them yet. Trending and Popular stay TMDB's own charts, in the same order. The titles on your services are taken out and the gaps are filled with the ones that follow. TMDB cannot filter those two charts itself. So Mediarium asks it where each title can be watched in your country, once per title, and remembers the answer for a few hours. A page of the list needs at most four pages of the chart. The first time you open a list with the switch on, it can take a moment longer than usual. If TMDB cannot say where a title is shown, the title stays in the list. The browse list, Upcoming and the filters use TMDB's own filter. "More like your library" is not filtered.
+Your country is the one used for release dates (see below). Titles that are not out yet are still shown, because no service lists them yet. Trending and Popular stay TMDB's own charts, in the same order. Mediarium takes out the titles on your services and fills the gaps with the titles that follow. TMDB cannot filter those two charts itself. So Mediarium asks TMDB where each title can be watched in your country, once for each title, and remembers the answer for a few hours. A page of the list needs at most four pages of the chart. The first time you open a list with the switch on, it can take a moment longer than usual. If TMDB cannot say where a title is shown, the title stays in the list. The browse list, Upcoming and the filters use TMDB's own filter. "More like your library" is not filtered.
 
 For scripts: add `hide=netflix,disney` to `GET /api/discover/browse` or `GET /api/discover/list`. The names are `netflix`, `prime`, `disney`, `max`, `apple`, `paramount`, `hulu` and `peacock`; anything else is answered with a 400. Your saved choice is `GET` and `PUT /api/auth/discover-services` with `{"services": ["netflix"], "on": true}`; the app asks for it itself, so `hide` is only needed when you call the lists directly.
 
 ## More like your library
 
-This row asks the movie database which titles relate to yours, merges the answers and lists the best ones. It shows when your library has at least one movie or show and a movie database key is set (Settings > Library and files > Movie and show info).
+This row asks the movie database which titles are like yours, merges the answers and lists the best ones. It shows when your library has at least one movie or show and a movie database key is set (Settings > Library and files > Movie and show info).
 
 ![The More movies like your library row: six movie cards with an Add button each, the Include older titles switch and Browse more](images/discover-similar.png)
 
@@ -50,11 +50,11 @@ This row asks the movie database which titles relate to yours, merges the answer
 - **Nothing you already have is listed.** Once you add a title, its card turns into **In library** and it drops off the list the next time it loads.
 - **Movies and shows apart.** With **All** selected, the Movies section has a row of movies and the TV shows section a row of shows. With **Movies** or **TV shows** selected there's one row. **Browse more** opens the full list for that kind, with its own Movies and TV shows buttons and the same **Include older titles** switch.
 
-For scripts: `GET /api/discover/list?kind=movie|tv&list=similar&page=1&older=true` returns the same page shape as the other lists (`results`, `totalPages`, `totalResults`), at most 200 titles. `older=true` lifts the 15-year limit. `GET /api/discover/for-you` still returns the first 20 movies of the same ranking.
+For scripts: `GET /api/discover/list?kind=movie|tv&list=similar&page=1&older=true` returns the same page shape as the other lists (`results`, `totalPages`, `totalResults`), at most 200 titles. `older=true` lifts the 15-year limit. `GET /api/discover/for-you` still returns the first 20 movies of the same ranking. The rails on the page use `GET /api/discover/trending`, `/popular`, `/tv/trending` and `/tv/popular`. `GET /api/movies/{id}/similar` and `GET /api/tmdb/movies/{tmdbId}/similar` give the "more like this" row of a film.
 
 ## Your Plex watchlist
 
-Anyone can connect their own Plex account under **Plex watchlist** on **Settings > People and access > Linked services**. Press **Connect my Plex watchlist**, then approve it in the Plex window that opens. From then on:
+Anyone can connect their own Plex account under **Plex watchlist** on **Settings > People and access > Linked services**. Press **Connect my Plex watchlist**, then approve it in the Plex window that opens. After that:
 
 - **What you add to your Plex watchlist, in any Plex app, comes to Mediarium by itself.** Mediarium checks every 20 minutes. Movies and shows are added and searched for straight away, the same as pressing **Add**. For an account that has to ask (**Add titles themselves** off), they become requests for an administrator instead, under **Activity > Requests**.
 - **What was already on the list when you connected** isn't added in one go. It shows at the top of Discover as **Your Plex watchlist: movies** and **...: shows**, with the usual **Add** buttons.
@@ -62,7 +62,9 @@ Anyone can connect their own Plex account under **Plex watchlist** on **Settings
 - An account that an administrator has turned off, or that is a read-only viewer, adds nothing from its watchlist. The card shows why.
 - **Check now** looks straight away; switching off **Add what I add to my watchlist** stops it without disconnecting, and **Disconnect** forgets the Plex account.
 
-Mediarium keeps your Plex sign-in encrypted and only uses it to read your watchlist. Watchlists live with your Plex account, not on a Plex server, so this works whether or not you connected a Plex server, and with Jellyfin or Emby too.
+Mediarium keeps your Plex sign-in encrypted and only uses it to read your watchlist. A watchlist belongs to your Plex account, not to a Plex server. So this works with or without a Plex server, and with Jellyfin or Emby too.
+
+Scripts: `POST /api/plex-watchlist/pin` starts the connection and `GET /api/plex-watchlist/pin/{pinId}` shows if you approved it. `GET /api/plex-watchlist/items` lists your watchlist, and `POST /api/plex-watchlist/check` reads it now. These work for the signed-in account.
 
 ## The page of a title you don't have yet
 

@@ -130,7 +130,7 @@ func run() error {
 	// is scrubbed the same way.
 	logOut := io.MultiWriter(logbuf.ScrubWriter{W: os.Stderr}, logbuf.Default)
 	log.SetOutput(logOut)
-	// slog lines (some are debug level) follow a level that Settings > Logs can
+	// slog lines (some are debug level) follow a level that Settings > System > Logs and errors can
 	// raise while the app runs; they go out the same way.
 	logbuf.InstallSlog()
 	// The torrent engine logs on its own; send it through the same scrubber.
@@ -245,6 +245,10 @@ func run() error {
 	// Runs before the scheduler stops (defers run last to first): downloads end and
 	// the torrent engine closes, with every item left as the next start resumes from.
 	defer func() { server.Shutdown(stopBudget.left(schedulerReserve)) }()
+
+	// Add up the library sizes now, so the first Dashboard does not wait for
+	// the walk over every file.
+	go func() { _, _ = server.LibraryTotals() }()
 
 	stopMonitor := server.StartMonitor()
 	defer stopMonitor()

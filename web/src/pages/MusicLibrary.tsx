@@ -183,7 +183,7 @@ export default function MusicLibrary({
         label: plural(n, 'Also delete their albums from the disk', 'Also delete the albums of all {n} from the disk'),
         hint: t('This deletes their album folders in your music library too. It cannot be undone.'),
         defaultChecked: false,
-        warning: plural(n, 'The albums of this artist will be deleted from the disk for good.', 'The albums of all {n} artists will be deleted from the disk for good.'),
+        warning: plural(n, 'The albums of this artist will be deleted from the disk permanently.', 'The albums of all {n} artists will be deleted from the disk permanently.'),
       },
     })
     if (!answer) return

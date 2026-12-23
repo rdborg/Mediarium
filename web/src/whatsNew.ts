@@ -13,7 +13,7 @@ export const WHATS_NEW: ReleaseNotes[] = [
     version: '4.0.0',
     items: [
       t('Press Ctrl+K (Cmd+K on a Mac) to go to any page or setting by typing a few letters of its name.'),
-      t('With a free OMDb key, film and show pages show IMDb, Rotten Tomatoes and Metacritic scores.'),
+      t('With a free OMDb key, movie and show pages show IMDb, Rotten Tomatoes and Metacritic scores.'),
       t('Albums can come from Soulseek, through your own slskd.'),
       t('Anime can have a library of their own: a tab, a folder, a quality profile and file names with the absolute number. Switch it on under Settings > Basics > Media types.'),
       t('Import lists can read RSS feeds, and download better releases from them for titles you have.'),
@@ -203,7 +203,7 @@ export const WHATS_NEW: ReleaseNotes[] = [
     items: [
       t('A new look: a darker design with a colour and a shape for each kind of media, floating shapes behind the pages, and a layout that works on a phone.'),
       t('A music player built in: play an album or a whole artist, and it keeps going as you browse. It can open in a window of its own.'),
-      t('Pick several audio languages in the order you like, including the language each film or show was made in (Settings > Finding releases > Quality).'),
+      t('Pick several audio languages in the order you like, including the language each movie or show was made in (Settings > Finding releases > Quality).'),
       t('The trailer plays behind a movie or show page, in place of the still picture. You can switch it off in Settings.'),
       t('Find the right number of Usenet connections for your provider with one button (Settings > Downloading > Usenet).'),
       t('Titles, plots and posters in about thirty languages, chosen apart from the screen language (Settings > Library and files > Movie and show info).'),
@@ -227,7 +227,7 @@ export function titleVersion(current: string): string {
   return p ? p.join('.').replace(/\.0$/, '') : current
 }
 
-export const SEEN_KEY = 'mediarium-seen-version'
+export { SEEN_KEY } from './whatsNewKey.ts'
 
 // parts reads "3.0.0-beta.2" as [3, 0, 0]; a pre-release counts as its
 // version, so betas of 3.0.0 show the 3.0.0 notes.

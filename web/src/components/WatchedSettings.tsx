@@ -23,7 +23,7 @@ export function DaysRule({ label, hint, value, onChange, disabled }: { label: st
   const [before, after] = t('after {days} days').split('{days}').map((s) => s.trim())
   return (
     <div className="cleanup-rule">
-      <Switch checked={on} onChange={(v) => onChange(v ? 30 : 0)} disabled={disabled} label={label} description={hint} />
+      <Switch showState checked={on} onChange={(v) => onChange(v ? 30 : 0)} disabled={disabled} label={label} description={hint} />
       {on && (
         <label className="cleanup-days">
           {before}
@@ -83,7 +83,7 @@ export default function WatchedSettings() {
         <p style={{ color: 'var(--text-dim)', marginTop: 0 }}>
           {t('Mediarium can ask Plex, Jellyfin and Emby what has been played, every six hours, and show it on title pages. Plex tells it what the account connected above has watched; Jellyfin and Emby tell it about all their users. Nothing is changed on your media servers.')}
         </p>
-        <Switch
+        <Switch showState
           checked={st.sync}
           disabled={!!busy}
           onChange={(v) =>
@@ -196,7 +196,7 @@ export default function WatchedSettings() {
             >
               {t('Save rules')}
             </button>
-            <Switch
+            <Switch showState
               checked={rules.enabled}
               disabled={!!busy || !anyRule}
               onChange={(v) =>

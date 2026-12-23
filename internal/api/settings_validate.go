@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
 	"github.com/rdborg/mediarium/internal/metadata"
 	"github.com/rdborg/mediarium/internal/organizer"
@@ -64,6 +65,30 @@ func (s *Server) checkLibraryFolder(v, label string) string {
 	}
 	if clean == cfg || strings.HasPrefix(clean+"/", cfg+"/") || strings.HasPrefix(cfg+"/", clean+"/") {
 		return label + " can't be, hold or sit inside Mediarium's own settings folder (" + s.cfg.ConfigDir + "). Pick a different folder."
+	}
+	return ""
+}
+
+// blankRequiredFolder refuses an update that sends the movies, TV or downloads
+// folder empty. A field that is left out is fine (it means "keep what is
+// saved"), but a field sent as "" is a person clearing the box, and saving
+// that would look like it worked while the old folder stayed. A folder that
+// has no value to lose (none saved, none from the container) may be sent empty,
+// as a copy of the settings read back from the server does.
+func (s *Server) blankRequiredFolder(body []byte) string {
+	var sent map[string]json.RawMessage
+	if json.Unmarshal(body, &sent) != nil {
+		return ""
+	}
+	for _, f := range []struct{ key, message, current string }{
+		{"moviesPath", "Pick a folder for movies.", s.moviesRoot()},
+		{"tvPath", "Pick a folder for TV shows.", s.tvRoot()},
+		{"downloadsPath", "Pick a folder for downloads.", s.downloadsRoot()},
+	} {
+		var v string
+		if raw, ok := sent[f.key]; ok && f.current != "" && json.Unmarshal(raw, &v) == nil && strings.TrimSpace(v) == "" {
+			return f.message
+		}
 	}
 	return ""
 }
@@ -240,10 +265,10 @@ func (s *Server) validateSettings(req *settingsPayload) string {
 		return fmt.Sprintf("The check interval must be 0 (off) or a number of minutes, at least %d and at most %d.", minMonitorMinutes, maxMonitorMinutes)
 	}
 	if d := req.HuntIntervalHours; d != nil && (*d < minHuntHours || *d > maxHuntHours) {
-		return fmt.Sprintf("Look for missing items every … hours needs a number from %d to %d.", minHuntHours, maxHuntHours)
+		return fmt.Sprintf("Use a whole number of hours from %d to %d.", minHuntHours, maxHuntHours)
 	}
 	if d := req.ReleaseCheckMinutes; d != nil && (*d < minReleaseCheckMinutes || *d > maxReleaseCheckMinutes) {
-		return fmt.Sprintf("Check for new releases every … minutes needs a number from %d to %d.", minReleaseCheckMinutes, maxReleaseCheckMinutes)
+		return fmt.Sprintf("Use a whole number of minutes from %d to %d.", minReleaseCheckMinutes, maxReleaseCheckMinutes)
 	}
 	if d := req.HistoryRetentionDays; d != nil && (*d < 0 || *d > maxHistoryDays) {
 		return fmt.Sprintf("History retention must be a number of days between 0 and %d. Use 0 to keep everything.", maxHistoryDays)

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { CalendarEntry } from '../api'
 import { useModules } from '../ModulesContext'
@@ -215,6 +215,18 @@ export default function CalendarGrid({ entries, compact, zone: zoneProp }: { ent
     return () => watch.disconnect()
   }, [])
   const [openDay, setOpenDay] = useState<string | null>(null)
+  // Escape closes the "+N more" list and puts the focus back on the button that opened it.
+  useEffect(() => {
+    if (openDay === null) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      const opener = document.querySelector<HTMLElement>('.pt-more[aria-expanded="true"], .prog-more[aria-expanded="true"]')
+      setOpenDay(null)
+      opener?.focus({ preventScroll: true })
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [openDay])
   // The day picked on the compact month (a phone's Month view).
   const [pickedDay, setPickedDay] = useState<string | null>(null)
   const [view, setView] = useState<View>(storedView)

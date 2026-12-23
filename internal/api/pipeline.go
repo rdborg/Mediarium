@@ -401,6 +401,18 @@ func (s *Server) prepareDownload(ctx context.Context, queueID int64, downloadURL
 	if err := s.checkUnpackedSafe(incompleteDir); err != nil {
 		return "", err
 	}
+	// The built-in Usenet downloader can unpack a video that has no file
+	// extension. Recover its type from the headers before the organizer
+	// searches by extension. Never change files belonging to a client.
+	if protocol != indexers.ProtocolTorrent && !usenetViaClient {
+		count, err := organizer.RecoverExtensionlessVideos(ctx, incompleteDir)
+		if err != nil {
+			return "", fmt.Errorf("recover video extensions: %w", err)
+		}
+		if count > 0 {
+			s.queueEvent(queueID, "unpacked", queue.LevelInfo, fmt.Sprintf("Recovered the video extension on %d file(s)", count))
+		}
+	}
 	return incompleteDir, nil
 }
 

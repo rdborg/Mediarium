@@ -7,6 +7,7 @@ import (
 
 	"github.com/rdborg/mediarium/internal/animemap"
 	"github.com/rdborg/mediarium/internal/crypto"
+	"github.com/rdborg/mediarium/internal/indexers"
 	"github.com/rdborg/mediarium/internal/library"
 	"github.com/rdborg/mediarium/internal/metadata"
 	"github.com/rdborg/mediarium/internal/notify"
@@ -75,6 +76,9 @@ func (s *Server) TestCleanUsenetLeftovers(now time.Time) (int, error) {
 
 // TestWorkDir is the downloads working folder, TestMoviesRoot the movie
 // library folder.
+func (s *Server) TestCleanupWorkDir(dir string, protocol indexers.Protocol) {
+	s.cleanupWorkDir(dir, protocol)
+}
 func (s *Server) TestWorkDir() string    { return s.downloadsIncompleteDir() }
 func (s *Server) TestMoviesRoot() string { return s.moviesRoot() }
 

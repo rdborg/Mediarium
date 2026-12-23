@@ -2,7 +2,7 @@
 
 Mediarium downloads with its own built-in Usenet and torrent downloaders. Phone apps such as nzb360 are made to talk to SABnzbd (a Usenet downloader) and qBittorrent (a torrent client). They show speed, time left, the queue and the history, and they can pause, resume or remove a download. Mediarium can answer like both of them, so you can add it in those apps as if it were SABnzbd or qBittorrent.
 
-This is off until you switch it on: **Settings > Media servers and apps > Other apps > Phone apps for downloads**. The same card shows the addresses and a copy button for each.
+This is off until you switch it on: **Settings > Media servers and apps > Other apps > Phone apps for downloads (nzb360 and others)**. Turn on **Let phone apps see my downloads** (stored as `compat.downloader_api`). The same card shows the addresses and a copy button for each.
 
 This idea came from SanketBaraiya (GitHub discussion #177).
 
@@ -46,8 +46,8 @@ qBittorrent (`/qbittorrent/api/v2`):
 - **The category sent with an add is ignored.** The title decides it. Categories in the lists are the kind of title: `movies`, `tv`, `music` and `books`, or the torrent category you set in Mediarium.
 - **SABnzbd's global pause** pauses every Usenet download that is running or waiting, and "resume" puts every paused one back. There is no separate "paused for 10 minutes" timer.
 - **Not available:** priority, renaming, sorting and changing a category in SABnzbd; the speed limit; file lists, trackers, tags, priorities and per-torrent limits in qBittorrent; the apps' own settings pages. These answer with an error or an empty list.
-- **Speed and time left are worked out when the app asks.** Mediarium looks at how far a download has come since the last time somebody asked, so the first answer after a quiet period shows a speed of 0 and the next one shows the real number. Nothing runs while no app is connected.
-- **Hashes are made up.** The torrent "hash" the app sees is worked out from the download's number in Mediarium. It never changes, but it is not the torrent's real info hash.
+- **Speed and time left are worked out when the app asks.** Mediarium looks at how far a download has come since the last time somebody asked. So the first answer after a quiet period shows a speed of 0, and the next one shows the real number. Nothing runs while no app is connected.
+- **The hashes are not real.** The "hash" that the app sees for a torrent comes from the download's number in Mediarium. It never changes, but it is not the torrent's real info hash.
 - **Finished torrents.** The torrent list shows torrents that are not finished, torrents that still seed, and ones that finished in the last day. Older ones are in Mediarium's History.
 - Downloads sent to an outside download client (qBittorrent, RDT-Client, Decypharr or a Usenet client) are listed by what Mediarium knows about them. The speed shown is what Mediarium can work out, not what that client reports.
 

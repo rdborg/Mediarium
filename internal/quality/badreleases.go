@@ -71,7 +71,7 @@ func badRelease(l *lazyRel) string {
 	return ""
 }
 
-var fixedRelease = regexp.MustCompile(`(?i)\b(PROPER|REPACK|RERIP|REAL)\b`)
+var fixedRelease = regexp.MustCompile(`(?i)\b(PROPER\d?|REPACK\d?|RERIP|REAL)\b`)
 
 // fixBonus is what a PROPER or REPACK (a release fixed by its group) adds to
 // the score, so it wins over the broken one at the same quality.

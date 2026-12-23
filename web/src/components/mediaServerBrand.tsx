@@ -2,13 +2,14 @@ import type { MediaServerKind } from '../api'
 
 // Colours and a logo for each media server, used on buttons and cards. Plex,
 // Jellyfin, Emby and Audiobookshelf use their marks from Simple Icons
-// (https://simpleicons.org, CC0-1.0); Kavita, Silo and webhooks are simple
+// (https://simpleicons.org, CC0-1.0); Kavita, Silo, tofa and webhooks are simple
 // drawings of our own.
 export const MEDIA_SERVER_BRAND: Record<MediaServerKind, { label: string; color: string }> = {
   plex: { label: 'Plex', color: '#E5A00D' },
   jellyfin: { label: 'Jellyfin', color: '#AA5CC3' },
   emby: { label: 'Emby', color: '#52B54B' },
   silo: { label: 'Silo', color: '#5B8DEF' },
+  tofa: { label: 'tofa', color: '#F26B3A' },
   audiobookshelf: { label: 'Audiobookshelf', color: '#4F7DF0' },
   kavita: { label: 'Kavita', color: '#4AC694' },
   webhook: { label: 'Webhook', color: '#8E9AAF' },
@@ -24,6 +25,8 @@ const LOGOS: Record<MediaServerKind, string> = {
   kavita: 'M12 6.6C10.5 5.4 8.4 4.8 5 4.8v12.6c3.4 0 5.5.6 7 1.8 1.5-1.2 3.6-1.8 7-1.8V4.8c-3.4 0-5.5.6-7 1.8zm-.9 1.9v8.1c-1.2-.5-2.6-.8-4.3-.9V6.8c1.7.1 3.1.5 4.3 1.7z',
   // A grain silo: a tall cylinder with a domed top and two bands.
   silo: 'M12 3.2c-2.9 0-5.2 1.2-5.2 2.7v13.3c0 .9.8 1.6 1.7 1.6h7c.9 0 1.7-.7 1.7-1.6V5.9c0-1.5-2.3-2.7-5.2-2.7zm0 1.6c2.1 0 3.4.7 3.6 1.1-.2.4-1.5 1.1-3.6 1.1s-3.4-.7-3.6-1.1c.2-.4 1.5-1.1 3.6-1.1zM8.4 10.2h7.2v1.5H8.4zm0 3.6h7.2v1.5H8.4z',
+  // A screen with a play triangle on a stand.
+  tofa: 'M4 4.5h16A1.5 1.5 0 0 1 21.5 6v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 15V6A1.5 1.5 0 0 1 4 4.5zM4 6v9h16V6zm6 1.4 4.8 3.1-4.8 3.1zM7.5 18h9v1.5h-9z',
   // Three connected dots.
   webhook: 'M12 4.5a2.4 2.4 0 0 0-1.1 4.5l-2.6 4.6a2.4 2.4 0 1 0 1.3.8l2.6-4.6.4.1.4-.1 2.6 4.6a2.4 2.4 0 1 0 1.3-.8L13.1 9A2.4 2.4 0 0 0 12 4.5z',
 }

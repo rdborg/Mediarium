@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Switch from '../../components/Switch'
 import ProxyCard from '../../components/ProxyCard'
 import { useAutosaveSetting } from '../../useAutosave'
@@ -141,6 +141,7 @@ function VPNSection() {
     setConfNote(c.presharedKey ? t('Filled in from your config, including the preshared key. Check the fields below and add a label.') : t('Filled in from your config. Check the fields below and add a label.'))
   }
 
+  const confFileInput = useRef<HTMLInputElement>(null)
   function readConfFile(file: File | undefined) {
     if (!file) return
     if (file.size > 64 * 1024) {
@@ -345,7 +346,7 @@ function VPNSection() {
           label={t('UDP trackers and DHT through the VPN')}
           tip={t('Peers and trackers see the VPN address. Tracker and DHT names are looked up through the tunnel, and if that fails nothing is sent from your home address.')}
           learnMore="downloads#udp-trackers-and-dht"
-          description={t("Announces to UDP trackers and DHT queries go out through the tunnel, so peers and trackers see the VPN address. Tracker and DHT names are looked up through the VPN's DNS, not from your home connection, and a failed lookup does not go out. While this is off, those are skipped and only HTTP trackers are used. A download that has already started keeps the previous choice until you retry it.")}
+          description={t("Announces to UDP trackers and DHT queries go out through the tunnel, so peers and trackers see the VPN address. While this is off, they are skipped and only HTTP trackers are used. A download that has already started keeps the previous choice until you retry it.")}
           showState
         />
         <Switch
@@ -466,14 +467,14 @@ function VPNSection() {
                 spellCheck={false}
                 autoComplete="off"
                 placeholder={'[Interface]\nPrivateKey = ...\nAddress = 10.2.0.2/32\n\n[Peer]\nPublicKey = ...\nEndpoint = vpn.example.com:51820'}
-                style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}
+                className="mono-area"
               />
             </label>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-              <label className="btn-with-icon" style={{ display: 'inline-flex', cursor: 'pointer' }}>
-                <input type="file" accept=".conf,text/plain" onChange={(e) => readConfFile(e.target.files?.[0])} style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} />
+              <input ref={confFileInput} type="file" accept=".conf,text/plain" hidden onChange={(e) => readConfFile(e.target.files?.[0])} />
+              <button type="button" className="btn-with-icon" onClick={() => confFileInput.current?.click()}>
                 {t('Or choose the file')}
-              </label>
+              </button>
               {confNote && <small style={{ color: 'var(--text-dim)' }}>{confNote}</small>}
             </div>
             {hints.map((h) => (

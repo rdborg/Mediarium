@@ -72,6 +72,9 @@ func frontendHandlerBase(base string) http.Handler {
 		if strings.HasSuffix(r.URL.Path, ".webmanifest") {
 			// What browsers expect for "Add to home screen".
 			w.Header().Set("Content-Type", "application/manifest+json")
+		} else if strings.HasSuffix(r.URL.Path, ".woff2") {
+			// The fonts are already compressed; not every system's type list knows them.
+			w.Header().Set("Content-Type", "font/woff2")
 		}
 		if serveCompressed(w, r, sub) {
 			return

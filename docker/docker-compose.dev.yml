@@ -26,6 +26,7 @@ services:
         TMDB_API_KEY: ${TMDB_API_KEY:-}
         OPENSUBTITLES_API_KEY: ${OPENSUBTITLES_API_KEY:-}
         TRAKT_CLIENT_ID: ${TRAKT_CLIENT_ID:-}
+        SIMKL_CLIENT_ID: ${SIMKL_CLIENT_ID:-}
     image: mediarium:dev
     container_name: mediarium
     restart: unless-stopped
@@ -40,7 +41,7 @@ services:
       # Host port on the left (HOST_PORT in .env); the app listens on 8264 inside.
       - "${HOST_PORT:-8264}:8264"
       # Optional torrent port, TCP and UDP. If you change it, change
-      # Settings > Downloading > Usenet and torrents > Listen port to match.
+      # Settings > Downloading > Torrents > Listen port to match.
       - "58264:58264/tcp"
       - "58264:58264/udp"
     environment:

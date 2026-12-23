@@ -8,6 +8,7 @@ import { useModules } from '../ModulesContext'
 import { t } from '../i18n'
 import { cleanAddress } from '../manualAddress'
 import { albumOption, emptyTarget, matching, offeredFormats, targetFields, targetProblem, type HandFormat, type HandKind } from '../manualTarget'
+import { nzbTorrentAccept } from '../fileAccept'
 
 // The file size the server applies; saying so here saves a long upload.
 const MAX_FILE_BYTES = 32 * 1024 * 1024
@@ -331,7 +332,7 @@ export default function AddDownloadDialog({ onClose, onAdded, fixed }: { onClose
           {source === 'file' ? (
             <label>
               {t('NZB or torrent file')}
-              <input type="file" accept=".nzb,.torrent,application/x-nzb,application/x-bittorrent" onChange={(e) => setFile(e.target.files?.[0] ?? null)} disabled={busy} />
+              <input type="file" accept={nzbTorrentAccept()} onChange={(e) => setFile(e.target.files?.[0] ?? null)} disabled={busy} />
             </label>
           ) : (
             <label>

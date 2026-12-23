@@ -172,7 +172,28 @@ func (r *Repairer) Repair(par2File string) error {
 }
 
 // RepairContext is Repair that stops the tool as soon as parent ends.
+//
+// The par2 tool creates files under whatever names the release's PAR2 data
+// lists, so Mediarium's own notes in the folder are put back afterwards, and
+// a release that tried to write one is refused.
 func (r *Repairer) RepairContext(parent context.Context, par2File string) error {
+	dir := filepath.Dir(par2File)
+	notes, err := readReserved(dir)
+	if err != nil {
+		return err
+	}
+	repairErr := r.runRepair(parent, par2File)
+	undone, err := restoreReserved(dir, notes)
+	if err != nil {
+		return err
+	}
+	if undone {
+		return fmt.Errorf("the PAR2 data lists a file name the app keeps for itself: %w", ErrUnsafeArchive)
+	}
+	return repairErr
+}
+
+func (r *Repairer) runRepair(parent context.Context, par2File string) error {
 	ctx, cancel := context.WithTimeout(parent, par2Timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, r.binary(), append([]string{"repair", "--", par2File}, otherFiles(par2File)...)...)

@@ -43,9 +43,9 @@ export default function RecycleBin() {
     <>
       <p style={{ color: 'var(--text-dim)' }}>
         {days > 0
-          ? plural(days, 'When you remove a title with its files, the files wait here for {n} day before they are deleted for good. Put them back if it was a mistake.', 'When you remove a title with its files, the files wait here for {n} days before they are deleted for good. Put them back if it was a mistake.')
+          ? plural(days, 'When you remove a title with its files, the files wait here for {n} day before they are deleted permanently. Put them back if it was a mistake.', 'When you remove a title with its files, the files wait here for {n} days before they are deleted permanently. Put them back if it was a mistake.')
           : t('The recycle bin is off: removed files are deleted straight away. Switch it on under Settings > System > Server.')}
-        <HelpLink topic="downloads#the-recycle-bin" text={t('Put back moves the files into their old folder. It does not add the title to your library again; use Import for that. Delete now removes them for good.')} />
+        <HelpLink topic="downloads#the-recycle-bin" text={t('Put back moves the files into their old folder. It does not add the title to your library again; use Import for that. Delete now removes them permanently.')} />
       </p>
       {bin.items.length === 0 ? (
         <div className="empty-state">
@@ -59,7 +59,7 @@ export default function RecycleBin() {
               className="btn-sm btn-danger"
               disabled={busy !== ''}
               onClick={async () => {
-                if (!(await confirm({ title: t('Empty the recycle bin?'), body: <p>{t('Every file in it is deleted for good. This cannot be undone.')}</p>, confirmLabel: t('Empty it'), danger: true }))) return
+                if (!(await confirm({ title: t('Empty the recycle bin?'), body: <p>{t('Every file in it is deleted permanently. This cannot be undone.')}</p>, confirmLabel: t('Empty it'), danger: true }))) return
                 await run('all', () => api.emptyTrash(), t('The recycle bin is empty.'))
               }}
             >
@@ -90,7 +90,7 @@ export default function RecycleBin() {
                     </td>
                     <td>
                       {timeAgo(it.deletedAt)}
-                      {it.expiresAt && <div style={{ color: 'var(--text-dim)', fontSize: '0.82rem' }}>{t('deleted for good {when}', { when: inDays(it.expiresAt) })}</div>}
+                      {it.expiresAt && <div style={{ color: 'var(--text-dim)', fontSize: '0.82rem' }}>{t('deleted permanently {when}', { when: inDays(it.expiresAt) })}</div>}
                     </td>
                     <td className="row-actions">
                       <button
@@ -104,8 +104,8 @@ export default function RecycleBin() {
                         className="btn-sm"
                         disabled={busy !== ''}
                         onClick={async () => {
-                          if (!(await confirm({ title: t('Delete {name} for good?', { name: it.label }), body: <p>{t('The files are deleted now. This cannot be undone.')}</p>, confirmLabel: t('Delete'), danger: true }))) return
-                          await run(key, () => api.deleteTrash(it.kind, it.id), t('Deleted for good.'))
+                          if (!(await confirm({ title: t('Delete {name} permanently?', { name: it.label }), body: <p>{t('The files are deleted now. This cannot be undone.')}</p>, confirmLabel: t('Delete'), danger: true }))) return
+                          await run(key, () => api.deleteTrash(it.kind, it.id), t('Deleted permanently.'))
                         }}
                       >
                         {t('Delete now')}

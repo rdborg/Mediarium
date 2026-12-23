@@ -1107,7 +1107,7 @@ export default function Queue() {
             <div className="act-quiet">
               <Icon name="download" size={20} />
               <p>
-                {t('Nothing is downloading right now.')} {waitingCount > 0 ? t('The titles below are waiting for a release.') : t('Add something and it shows up here.')}
+                {t('Nothing is downloading right now.')} {waitingCount > 0 ? t('The titles below are waiting for a release.') : <>{t('Add something and it shows up here.')} <Link to="/search">{t('Search for a movie or show')}</Link></>}
                 {completed.length > 0 && (
                   <>
                     {' '}

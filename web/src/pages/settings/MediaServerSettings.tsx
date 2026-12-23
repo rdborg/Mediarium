@@ -16,7 +16,7 @@ import { useModules } from '../../ModulesContext'
 import { plural, t, tx, st } from '../../i18n'
 import TipLabel from '../../components/TipLabel'
 
-const KINDS: MediaServerKind[] = ['plex', 'jellyfin', 'emby', 'silo', 'webhook']
+const KINDS: MediaServerKind[] = ['plex', 'jellyfin', 'emby', 'silo', 'tofa', 'webhook']
 // The apps for reading and listening, offered while ebooks or audiobooks are on.
 const BOOK_KINDS: MediaServerKind[] = ['audiobookshelf', 'kavita']
 const isBookKind = (k: MediaServerKind) => BOOK_KINDS.includes(k)
@@ -26,6 +26,7 @@ const TOKEN_HELP: Record<MediaServerKind, string> = {
   jellyfin: t('An API key. In Jellyfin: Dashboard → API Keys → + (name it Mediarium).'),
   emby: t('An API key. In Emby: Settings → Advanced → API Keys → New API Key (name it Mediarium).'),
   silo: t('An API key of an administrator. In Silo: Admin → API keys → create one (name it Mediarium). It starts with sa_.'),
+  tofa: t('An API key with full access. In tofa, open the admin area, go to the API section and create an API key there (name it Mediarium). Leave the access limit off, because a read-only key cannot start scans. Copy it when it appears, it is shown only once. It starts with tofa_.'),
   audiobookshelf: t('An API token. In Audiobookshelf: Settings → API Keys → Add API Key (older versions: Settings → Users → your user → API Token).'),
   kavita: t('Your API key. In Kavita: open your user settings (your name, top right) → 3rd Party Clients, and copy the API key.'),
   webhook: t('Optional. Sent with every message as "Authorization: Bearer …", for an address that wants a key.'),
@@ -36,6 +37,7 @@ const ADDRESS_HINT: Record<MediaServerKind, string> = {
   jellyfin: 'http://192.168.1.10:8096',
   emby: 'http://192.168.1.10:8096',
   silo: 'http://192.168.1.10:8090',
+  tofa: 'http://192.168.1.10:33333',
   audiobookshelf: 'http://192.168.1.10:13378',
   kavita: 'http://192.168.1.10:5000',
   webhook: 'http://192.168.1.10:8080/hooks/mediarium',
@@ -117,6 +119,7 @@ const KIND_HINT: Record<MediaServerKind, string> = {
   jellyfin: t('Quick Connect, or an administrator login. No key to copy.'),
   emby: t('An administrator login, or an API key.'),
   silo: t('Refreshes Silo after every download, with "Watch in Silo" buttons on title pages. Needs an API key.'),
+  tofa: t('Refreshes tofa after every download. Needs an API key with full access.'),
   audiobookshelf: t('Listen to your audiobooks, with apps for phones. Needs an API token.'),
   kavita: t('Read your ebooks and comics in the browser. Needs an API key.'),
   webhook: t('Any other server or tool: a JSON message naming the new folders after each download.'),
@@ -210,6 +213,8 @@ function KindPanel({
           ? t('Mediarium POSTs a JSON message here after each download. Inside Docker, use an IP address or container name, not localhost.')
           : kind === 'silo'
           ? t("The address you open Silo at in your browser (port 8090 unless you changed it), not its Jellyfin-compatible port. Inside Docker, use the server's IP address or container name, not localhost.")
+          : kind === 'tofa'
+          ? t("The address you open tofa at in your browser (port 33333 unless you changed it), not its remote access address. Inside Docker, use the server's IP address or container name, not localhost.")
           : t("How Mediarium reaches the server. Inside Docker, use the server's IP address or container name, not localhost.")}
       </small>
     </label>
@@ -291,7 +296,7 @@ function KindPanel({
             </div>
           </details>
         </>
-      ) : isBookKind(kind) || kind === 'webhook' || kind === 'silo' ? (
+      ) : isBookKind(kind) || kind === 'webhook' || kind === 'silo' || kind === 'tofa' ? (
         <>
           {address}
           {manual}
@@ -318,7 +323,7 @@ type Pick = MediaServerKind | 'find'
 // you picked on the right.
 function AddForm({ onAdded }: { onAdded: () => void }) {
   const [pick, setPick] = useState<Pick>('find')
-  const [addr, setAddr] = useState<Record<MediaServerKind, string>>({ plex: '', jellyfin: '', emby: '', silo: '', audiobookshelf: '', kavita: '', webhook: '' })
+  const [addr, setAddr] = useState<Record<MediaServerKind, string>>({ plex: '', jellyfin: '', emby: '', silo: '', tofa: '', audiobookshelf: '', kavita: '', webhook: '' })
   const { on } = useModules()
   const kinds = on('ebooks') || on('audiobooks') ? [...KINDS, ...BOOK_KINDS] : KINDS
   const color = pick === 'find' ? '#f2c14e' : MEDIA_SERVER_BRAND[pick].color
@@ -429,7 +434,7 @@ function ServerCard({ s, onChanged }: { s: MediaServer; onChanged: () => void })
           )}
         </div>
       </div>
-      <Switch
+      <Switch showState
         checked={s.refreshAfterImport}
         onChange={(v) => void update({ refreshAfterImport: v }, v ? t('{name} is refreshed after every download.', { name: s.name }) : t('{name} is no longer refreshed automatically.', { name: s.name }))}
         label={t('Refresh after every download')}
@@ -544,7 +549,7 @@ function StreamPauseSetting() {
       <legend>
         <Icon name="pause" size={14} /> {t('While someone is watching')}
       </legend>
-      <Switch
+      <Switch showState
         checked={state.enabled}
         onChange={(v) =>
           api

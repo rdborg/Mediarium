@@ -135,7 +135,7 @@ func (s *Server) syncWatched(ctx context.Context) (watchedStatus, error) {
 	if read == 0 {
 		st.LastError = strings.Join(problems, "; ")
 		if st.LastError == "" {
-			st.LastError = "No Plex, Jellyfin or Emby server is switched on under Connections > Media servers."
+			st.LastError = "No Plex, Jellyfin or Emby server is switched on under Settings > Media servers and apps > Media servers."
 		}
 		s.saveWatchedStatus(st)
 		return st, errors.New(st.LastError)

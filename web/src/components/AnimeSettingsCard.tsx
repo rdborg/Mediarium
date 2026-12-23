@@ -69,8 +69,8 @@ export default function AnimeSettingsCard() {
           <input value={path} onChange={(e) => setPath(e.target.value)} placeholder="/anime" spellCheck={false} autoComplete="off" disabled={busy} />
         </label>
         <label>
-          <TipLabel text={t('New anime films (animated and made in Japanese) go here instead of the movie folder, unless you pick another folder when you add one. Leave it empty to keep them with your other movies.')}>
-            {t('Anime films folder')}
+          <TipLabel text={t('New anime movies (animated and made in Japanese) go here instead of the movie folder, unless you pick another folder when you add one. Leave it empty to keep them with your other movies.')}>
+            {t('Anime movies folder')}
           </TipLabel>
           <input value={moviesPath} onChange={(e) => setMoviesPath(e.target.value)} placeholder="/anime-films" spellCheck={false} autoComplete="off" disabled={busy} />
         </label>

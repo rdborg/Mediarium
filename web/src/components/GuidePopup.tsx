@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { helpPath } from '../guide/path.ts'
 import { OPEN_GUIDE } from '../guide/popup.ts'
 import { t } from '../i18n'
+import { trapTab } from '../useFocusTrap'
 import Icon from './Icon'
 import PageLoading from './PageLoading'
 
@@ -41,6 +42,7 @@ export default function GuidePopupHost() {
     box.current?.focus()
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close()
+      else if (box.current) trapTab(e, box.current)
     }
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)

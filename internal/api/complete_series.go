@@ -209,7 +209,7 @@ func pickCompletePack(results []indexers.Result, series library.Series, seasons 
 		if p.NoSeasonPacks {
 			continue
 		}
-		var pk picker
+		pk := picker{smallest: p.PreferSmallest}
 		for i := range results {
 			res := &results[i]
 			parsed := res.Parsed()

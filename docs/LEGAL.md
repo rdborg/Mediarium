@@ -49,6 +49,10 @@ Mediarium contacts these services. Each one has its own terms and API rules.
 - **The ebook reader** uses [epub.js](https://github.com/futurepress/epub.js) (BSD-2-Clause).
 - **Optional second sources and helpers** are used only when you set them up: [SubDL](https://subdl.com) for subtitles, [MDBList](https://mdblist.com) for lists, and Real-Debrid, TorBox and Premiumize for torrents. premiumize.me is only contacted when you pick Premiumize and save its API key.
 - **Lyrics** come from [LRCLIB](https://lrclib.net).
+- **Google Books:** [Google Books](https://books.google.com) is asked for a missing book cover or description, after Open Library and Hardcover have been asked. It needs no key. You can save your own key.
+- **Trailers:** a trailer plays in a player from [YouTube](https://www.youtube.com) (the privacy-enhanced address, youtube-nocookie.com). Your browser loads it, only when you open a trailer.
+- **Soulseek:** Mediarium never connects to [Soulseek](https://www.slsknet.org) itself. It talks to your own [slskd](https://github.com/slskd/slskd) server, and slskd connects to Soulseek. This is only used when you set up slskd.
+- **mediarium.app:** the project's website receives a problem report only when you press send in the report window. It receives the anonymous usage numbers only when you answered **Yes** in the window that asks (see [Anonymous usage numbers](./usage-stats.md)).
 - **Episode air times** come from [TVmaze](https://www.tvmaze.com) (CC BY-SA 4.0). Only a show's ids, or its name and year, are sent. You can switch this off under **Settings > Library and files > Movie and show info**.
 - **Scene and anime numbering** comes from [TheXEM](https://thexem.info), [AniList](https://anilist.co) and [Fribb's anime-lists](https://github.com/Fribb/anime-lists).
 - **GitHub:** once a day Mediarium asks GitHub for the newest release and sends only its own name and version. You can switch this off under **Settings > Basics > General**.

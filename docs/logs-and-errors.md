@@ -68,7 +68,7 @@ The switch works at once, with no restart. It stays on after a restart until you
 
 ## How long problems are kept
 
-Problems are kept for **30 days**, and at most 2000 of them. A shorter history time (`historyRetentionDays`, see [History and activity](downloads.md#history-and-activity)) applies here too. The daily [clean-up](downloads.md#clean-up) removes older ones.
+Problems are kept for **30 days**, and at most 2000 of them. A shorter time in **Keep finished downloads and activity for** (under **Settings > System > Server**, in the clean-up card) applies here too. See [History and activity](downloads.md#history-and-activity). The setting key is `cleanup.history_retention_days`. The daily [clean-up](downloads.md#clean-up) removes older ones.
 
 ## "Mediarium is slow to answer right now"
 

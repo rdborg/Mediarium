@@ -70,7 +70,7 @@ export default function CollectionCard({ collection, admin, onChanged }: { colle
                 <Icon name="plus" size={16} /> {t('Add the whole collection')}
               </button>
               <span className="field-hint" style={{ marginLeft: 12 }}>
-                {plural(missing.length, 'One film is not in your library.', '{n} films are not in your library.', { n: missing.length })}
+                {plural(missing.length, 'One movie is not in your library.', '{n} movies are not in your library.', { n: missing.length })}
               </span>
             </div>
           )}
@@ -102,7 +102,7 @@ function FollowSwitch({ info, onChanged }: { info: CollectionInfo; onChanged: (c
     try {
       const c = await api.followCollection(info.id, { follow, profileId: info.followProfileId || undefined, rootPath: info.followRootPath || undefined, monitored: info.followMonitored })
       onChanged(c)
-      toast.success(follow ? t('New films in this collection will be added by themselves.') : t('New films in this collection are left alone.'))
+      toast.success(follow ? t('New movies in this collection are added automatically.') : t('New movies in this collection are left alone.'))
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     } finally {
@@ -114,11 +114,11 @@ function FollowSwitch({ info, onChanged }: { info: CollectionInfo; onChanged: (c
       checked={info.follow}
       onChange={(v) => void change(v)}
       disabled={busy}
-      label={t('Also add new films in this collection')}
+      label={t('Also add new movies in this collection')}
       description={
         info.follow
-          ? t('When a new film joins it, Mediarium adds it with the quality profile and folder chosen when you turned this on.')
-          : t('Films that join the collection later are added to your library. The ones it has now are not added by this.')
+          ? t('When a new movie joins it, Mediarium adds it with the quality profile and folder chosen when you turned this on.')
+          : t('Movies that join the collection later are added to your library. The ones it has now are not added by this.')
       }
     />
   )
@@ -177,7 +177,7 @@ function AddAll({ info, missing, onClose, onDone }: { info: CollectionInfo; miss
 
   return (
     <div className="notice" style={{ display: 'grid', gap: 12 }}>
-      <strong>{plural(missing, 'Add the one film that is missing', 'Add the {n} films that are missing', { n: missing })}</strong>
+      <strong>{plural(missing, 'Add the one movie that is missing', 'Add the {n} movies that are missing', { n: missing })}</strong>
       <div className="grid-form">
         <label>
           {t('Quality profile')}
@@ -210,12 +210,12 @@ function AddAll({ info, missing, onClose, onDone }: { info: CollectionInfo; miss
           </select>
         </label>
       </div>
-      <Switch checked={searchNow && monitored} onChange={(v) => { edited.current.searchNow = true; setSearchNow(v) }} disabled={busy || !monitored} label={t('Start searching right away')} description={t('Films that are not out yet wait until they are.')} />
-      <Switch checked={follow} onChange={setFollow} disabled={busy} label={t('Also add new films in this collection')} description={t('Films that join the collection later are added with these choices.')} />
+      <Switch checked={searchNow && monitored} onChange={(v) => { edited.current.searchNow = true; setSearchNow(v) }} disabled={busy || !monitored} label={t('Start searching right away')} description={t('Movies that are not out yet wait until they are.')} />
+      <Switch checked={follow} onChange={setFollow} disabled={busy} label={t('Also add new movies in this collection')} description={t('Movies that join the collection later are added with these choices.')} />
       {error && <p className="error-text">{error}</p>}
       <div style={{ display: 'flex', gap: 8 }}>
         <button className="primary" onClick={() => void submit()} disabled={busy}>
-          {busy ? t('Adding…') : plural(missing, 'Add the film', 'Add {n} films', { n: missing })}
+          {busy ? t('Adding…') : plural(missing, 'Add the movie', 'Add {n} movies', { n: missing })}
         </button>
         <button onClick={onClose} disabled={busy}>
           {t('Cancel')}

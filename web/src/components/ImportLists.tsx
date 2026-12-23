@@ -220,6 +220,9 @@ export default function ImportLists() {
             </button>
           </div>
         )}
+        {data.lists.length === 0 && !editing && !adding && data.plexWatchlists.length === 0 && (
+          <p className="il-empty">{t('No lists yet. Add one and Mediarium will keep your library up to date from it.')}</p>
+        )}
       </section>
 
       {editing && (
@@ -240,10 +243,6 @@ export default function ImportLists() {
             if (l.running) setData((d) => d && { ...d, lists: [...d.lists.filter((x) => x.id !== l.id), l] })
           }}
         />
-      )}
-
-      {data.lists.length === 0 && !editing && !adding && data.plexWatchlists.length === 0 && (
-        <p className="il-empty span-all">{t('No lists yet. Add one and Mediarium will keep your library up to date from it.')}</p>
       )}
 
       {data.lists.map((l) => (
@@ -540,7 +539,7 @@ function ListForm({
                 <option value="hold">{t('On hold')}</option>
                 <option value="dropped">{t('Dropped')}</option>
               </select>
-              <small className="field-hint">{t('Movies, shows and anime on that list are added. An anime film counts as a movie and other anime as a show. Nothing is removed when you take a title off the list.')}</small>
+              <small className="field-hint">{t('Movies, shows and anime on that list are added. Anime movies are added as movies and other anime as shows. Nothing is removed when you take a title off the list.')}</small>
               {simkl && !simkl.connected && <small className="field-hint error-text">{t('Connect your Simkl account first, in the Simkl card below the lists.')}</small>}
             </label>
           )}

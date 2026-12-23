@@ -91,7 +91,8 @@ function NumberingCard() {
         onChange={(v) => void sw.change(v)}
         disabled={!sw.loaded || sw.saving}
         label={t('Look up how anime and scene releases number their episodes')}
-        description={t("When you add an anime, Mediarium asks TheXEM, the anime lists on GitHub and AniList how its releases are numbered and what other names it has, so releases named in romaji or by the part of a season are found. TheXEM is asked with the show's TheTVDB id and AniList with the AniList ids of its seasons; GitHub only hands out a list. Shows that are not anime are left out unless you press Refresh mapping on the show's page. Switching this off keeps what was found and stops new lookups; the button still works.")}
+        description={t("When you add an anime, Mediarium asks TheXEM, the anime lists on GitHub and AniList how its releases are numbered and what other names it has. That way releases named in romaji or by the part of a season are found. Shows that are not anime are left out unless you press Refresh mapping on the show's page. Switching this off keeps what was found and stops new lookups. The button still works.")}
+        tip={t("TheXEM is asked with the show's TheTVDB id. AniList is asked with the AniList ids of its seasons. GitHub only hands out a list.")}
         showState
       />
     </section>
@@ -114,7 +115,8 @@ function AirTimesCard() {
         onChange={(v) => void sw.change(v)}
         disabled={!sw.loaded || sw.saving}
         label={t('Look up air times on TVmaze')}
-        description={t("TMDB only gives the day an episode airs. TVmaze also has the time, so the calendar can show each episode on the day and hour it airs in your time zone. Only the show's TheTVDB or IMDb id, or its name and year, is sent, and nothing about you. Switching this off means TVmaze is never contacted; the times already found stay until the show's dates change.")}
+        description={t("TMDB only gives the day an episode airs. TVmaze also has the time. The calendar can then show each episode on the day and hour it airs in your time zone. Switching this off means TVmaze is never contacted. The times already found stay until the show's dates change.")}
+        tip={t("Only the show's TheTVDB or IMDb id, or its name and year, is sent. Nothing about you is sent.")}
         showState
       />
     </section>

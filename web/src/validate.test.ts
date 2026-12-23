@@ -108,7 +108,7 @@ test('port', () => {
     [NaN, false],
   ]
   for (const [input, ok] of rows) assert.equal(v.port(input) === null, ok, String(input))
-  assert.equal(v.port(0), 'Port must be a number between 1 and 65535.')
+  assert.equal(v.port(0), 'Use a port number from 1 to 65535.')
 })
 
 test('numberRange', () => {
@@ -124,8 +124,8 @@ test('numberRange', () => {
     [-1, { min: 0 }, false],
   ]
   for (const [input, opts, ok] of rows) assert.equal(v.numberRange(input, 'Value', opts) === null, ok, `${input} ${JSON.stringify(opts)}`)
-  assert.equal(v.numberRange(0, 'Connections', { min: 1, max: 100 }), 'Connections must be a whole number between 1 and 100.')
-  assert.equal(v.positiveInt(0, 'Limit'), 'Limit must be a whole number of 1 or more.')
+  assert.equal(v.numberRange(0, 'Connections', { min: 1, max: 100 }), 'Use a whole number from 1 to 100.')
+  assert.equal(v.positiveInt(0, 'Limit'), 'Use a whole number of 1 or more.')
 })
 
 test('minMax', () => {

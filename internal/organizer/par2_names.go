@@ -128,13 +128,77 @@ func par2SetID(path string) string {
 
 // safeTargetName is the plain file name to give a matched file: PAR2 names
 // may carry folders, which are dropped, and anything that could point
-// outside the download folder is refused.
+// outside the download folder, or is a name Mediarium keeps for its own
+// notes, is refused.
 func safeTargetName(name string) string {
 	name = filepath.Base(strings.ReplaceAll(name, "\\", "/"))
-	if name == "." || name == ".." || name == "/" || name == "" || strings.ContainsAny(name, "/\x00") {
+	if name == "." || name == ".." || name == "/" || name == "" || strings.ContainsAny(name, "/\x00") || ReservedName(name) {
 		return ""
 	}
 	return name
+}
+
+// ReservedName reports whether a file name is one Mediarium keeps for its own
+// notes inside a download's folder. A release must never be able to write one:
+// the notes say, for example, which torrent to remove from an external client
+// after the import.
+func ReservedName(name string) bool {
+	lower := strings.ToLower(name)
+	return strings.HasPrefix(lower, ".mediarium-") || lower == ".debrid-id"
+}
+
+// readReserved reads Mediarium's own notes in dir, by file name.
+func readReserved(dir string) (map[string][]byte, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, fmt.Errorf("read dir %s: %w", dir, err)
+	}
+	notes := map[string][]byte{}
+	for _, e := range entries {
+		if !ReservedName(e.Name()) || !e.Type().IsRegular() {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			return nil, fmt.Errorf("read %s: %w", e.Name(), err)
+		}
+		notes[e.Name()] = b
+	}
+	return notes, nil
+}
+
+// restoreReserved puts Mediarium's own notes in dir back to what they were in
+// before: a note that was not there is removed and a changed one is written
+// again. It reports whether anything had to be undone.
+func restoreReserved(dir string, before map[string][]byte) (bool, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return false, fmt.Errorf("read dir %s: %w", dir, err)
+	}
+	undone := false
+	for _, e := range entries {
+		if !ReservedName(e.Name()) {
+			continue
+		}
+		if _, ok := before[e.Name()]; ok && e.Type().IsRegular() {
+			continue
+		}
+		undone = true
+		if err := os.RemoveAll(filepath.Join(dir, e.Name())); err != nil {
+			return true, fmt.Errorf("remove %s: %w", e.Name(), err)
+		}
+	}
+	for name, want := range before {
+		p := filepath.Join(dir, name)
+		if have, err := os.ReadFile(p); err == nil && bytes.Equal(have, want) {
+			continue
+		}
+		undone = true
+		if err := os.WriteFile(p, want, 0o600); err != nil {
+			return true, fmt.Errorf("write %s: %w", name, err)
+		}
+	}
+	return undone, nil
 }
 
 func hashFirst16k(path string) ([16]byte, error) {

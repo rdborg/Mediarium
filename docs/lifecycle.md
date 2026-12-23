@@ -1,8 +1,8 @@
 # Library lifecycle
 
-Library lifecycle removes titles that nobody watches any more. It warns first, and nothing is removed without a dry run. It is **off** until an administrator switches it on under **Settings > Basics > Media types** (the setup wizard and the What's new window offer it too). While it is off, nothing runs and every `/api/lifecycle` answer is empty.
+Library lifecycle removes titles that nobody watches any more. It gives a warning first, and it removes nothing until you have seen a dry run. It is **off** until an administrator switches it on under **Settings > Basics > Media types** (the setup wizard and the What's new window offer it too). While it is off, nothing runs and every `/api/lifecycle` answer is empty.
 
-It uses the same three rules as the [cleanup rules](./media-servers.md#cleanup-rules) and the same watch data. So **What's been watched** has to be on, and every media server has to have answered in the last two days. Switching a rule on also switches on reading what's been watched. While Library lifecycle is on, it replaces the daily cleanup. The cleanup rules keep their settings but stop running by themselves.
+It uses the same three rules as the [cleanup rules](./media-servers.md#cleanup-rules) and the same watch data. So **What's been watched** has to be on, and every media server has to have answered in the last two days. When you switch a rule on, reading what's been watched is switched on too. While Library lifecycle is on, it replaces the daily cleanup. The cleanup rules keep their settings, but they stop running by themselves.
 
 ## How it works
 
@@ -10,9 +10,9 @@ It uses the same three rules as the [cleanup rules](./media-servers.md#cleanup-r
 2. **Dry run.** The **Dry run** button saves the rules and lists the titles they would put on the shelf. Nothing is changed and nothing is removed.
 3. **Act for real.** The switch can only be turned on after a dry run with the rules as they are now. If you change a rule, it asks for a new dry run. It asks once more before it switches on. While it is on, the rules are locked.
 4. **The Leaving soon shelf.** Titles that match a rule are put on the shelf, with the days they have left. The first ones go on right away, then more once a day. The shelf is on **Home** for every signed-in account, and each title has a **Keep** button.
-5. **Removal.** When a title has used up its days and still matches, its files are removed the same way the cleanup removes them. They go to the recycle bin if it is on (Settings > System), otherwise they are deleted. The title stays in the library as missing and Mediarium stops looking for it. Every removal is written to Activity ("Library lifecycle removed ...").
+5. **Removal.** When a title has used up its days and still matches, its files are removed the same way the cleanup removes them. They go to the recycle bin if it is on (Settings > System > Server), otherwise they are deleted. The title stays in the library as missing and Mediarium stops looking for it. Every removal is written to Activity ("Library lifecycle removed ...").
 
-A title that stops matching (watched again, or downloaded again) leaves the shelf by itself. A run never removes a title it put on the shelf in that same run, because the days start when the title goes on the shelf. One run removes at most 50 titles.
+A title that stops matching (watched again, or downloaded again) leaves the shelf by itself. A run never removes a title that it put on the shelf in the same run, because the days start when the title goes on the shelf. One run removes at most 50 titles.
 
 ## Keep
 

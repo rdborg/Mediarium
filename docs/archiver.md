@@ -1,6 +1,6 @@
 # Channel archiver
 
-The Channel archiver follows YouTube channels and playlists and saves their videos to a folder you choose. It can save only the sound if you want music. It is **off** until you switch it on under **Settings > Basics > Media types**. It needs a copy of **yt-dlp** (a free command-line video downloader) that you supply yourself.
+The Channel archiver follows YouTube channels and playlists and saves their videos to a folder that you choose. It can save only the sound, if you want music. It is **off** until you switch it on under **Settings > Basics > Media types**. It needs a copy of **yt-dlp** (a free command-line video downloader) that you supply yourself.
 
 ## Read this first
 
@@ -12,11 +12,11 @@ Downloading from YouTube may break YouTube's terms of service. You are responsib
 2. Under **Settings > Basics > Media types**, the **Channel archiver** card has these fields:
    - **The yt-dlp file**: the full path, for example `/usr/local/bin/yt-dlp`. **Test** runs `yt-dlp --version` and shows the version it prints.
    - **Download folder**: where the videos go. Mediarium makes it if it is missing and checks that it can write there.
-   - **Format** for new channels: **Video, up to 1080p** (mp4), **Audio only, mp3** or **Audio only, m4a**. Each channel can have its own.
+   - **Format for new channels**: **Video, up to 1080p** (mp4), **Audio only, mp3** or **Audio only, m4a**. Each channel can have its own.
    - **Videos per check**: the most videos to download for one channel in one check (starts at 5, range 1 to 50).
-   - **Pause between downloads**: seconds to wait between two downloads (starts at 30, range 0 to 3600).
-   - **Check every**: hours between checks (starts at 12, range 1 to 168).
-   - **Longest for one video**: minutes (starts at 60, range 5 to 720). A download that takes longer is stopped.
+   - **Pause between downloads (seconds)**: how long to wait between two downloads (starts at 30, range 0 to 3600).
+   - **Check every (hours)**: the time between checks (starts at 12, range 1 to 168).
+   - **Longest for one video (minutes)**: starts at 60, range 5 to 720. Mediarium stops a download that takes longer.
    - **Other websites**: YouTube is allowed by default (`youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be`). To use any other website yt-dlp can read, add its name here first, for example `vimeo.com`. Only plain website names work, not full addresses or IP numbers.
 3. Tick **I have read this** under the warning, press **Save**, then switch **Channel archiver** on. The switch refuses, and says why, if the box is not ticked, there is no folder, or the yt-dlp file does not answer with a version.
 
@@ -36,11 +36,11 @@ Then set **The yt-dlp file** to `/usr/local/bin/yt-dlp` and **Download folder** 
 
 ## Following a channel
 
-In the card, **Follow** takes the address of a channel (`https://www.youtube.com/@name`) or a playlist, an optional folder name and a format. For a channel address, Mediarium adds `/videos` so the list holds videos and not the channel's tabs. Only `https` addresses on the allowed websites work.
+In the card, **Follow** takes the address of a channel (`https://www.youtube.com/@name`) or a playlist, an optional **Folder name** and a format. For a channel address, Mediarium adds `/videos` so the list holds videos and not the channel's tabs. Only `https` addresses on the allowed websites work.
 
 - A new channel starts from now. The videos already there are marked as seen and not downloaded. Tick **Also download the videos already there** to get the older videos too, a few at a time (Mediarium looks at the newest 200 videos of a channel).
-- The table shows each channel with its format, when it was last checked, how many videos are downloaded, waiting and failed, and what went wrong. **Check now** checks the channel straight away and tries failed videos again. **Remove** stops following it and leaves the files where they are.
-- Below it, the last 30 videos that were downloaded or failed, with the reason.
+- The table **Followed channels and playlists** shows each channel with its format, when it was last checked, and how many videos are downloaded, waiting and failed. It also shows what went wrong. **Check now** checks the channel straight away and tries the failed videos again. **Stop following** (or **Remove**) stops following the channel and leaves the files where they are.
+- Under the table, **Recent videos** lists the last 30 videos that were downloaded or failed, with the reason.
 
 ## How it runs
 
@@ -58,7 +58,7 @@ If you switch the module off, a running check stops after the video it is on. Yo
 
 ## How it keeps yt-dlp in check
 
-- Mediarium starts yt-dlp directly with a fixed list of options, never through a shell. It always uses `--ignore-config`, and the address always comes after `--`, so it can never be read as an option.
+- Mediarium starts yt-dlp directly with a fixed list of options, and never through a shell. It always uses `--ignore-config`. The address always comes after `--`, so yt-dlp can never read it as an option.
 - Addresses have to be `https` on an allowed website, with no user name or port.
 - File names do not come from yt-dlp's `-o` templates with text from the video. yt-dlp writes `<id>.<ext>` and Mediarium renames it.
 - Each download has a time limit. It also stops when you switch the module off or Mediarium stops.

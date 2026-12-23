@@ -20,7 +20,7 @@ The [install guide](./INSTALL.md) has the general background (folders, hardlinks
 /mnt/user/appdata/mediarium    ->  mapped as /config
 ```
 
-If you are starting fresh, create the `data` share (**Shares > Add Share**) and leave the rest to Mediarium. It creates the folders you name below. If you already have this layout for Radarr, Sonarr or SABnzbd, use it as it is.
+If you start fresh, create the `data` share (**Shares > Add Share**). Mediarium creates the folders you name below. If you already have this layout for Radarr, Sonarr or SABnzbd, use it as it is.
 
 ## Add the container
 
@@ -52,16 +52,17 @@ If you are starting fresh, create the `data` share (**Shares > Add Share**) and 
 
 Notes on the values:
 
-- **PUID 99 / PGID 100** are Unraid's usual `nobody` / `users`. Most Unraid apps use them. If your Radarr or Sonarr containers use other numbers, use theirs.
+- **PUID 99 / PGID 100** are Unraid's usual `nobody` / `users`. Most Unraid apps use them. If your Radarr or Sonarr containers use other numbers, use those numbers.
+- **UMASK** is optional. Add a **Variable** with the key `UMASK` (for example `002`) to choose the permissions of new files and folders. See [PUID, PGID and TZ](./INSTALL.md#puid-pgid-and-tz).
 - **The folder variables** say where your folders are *inside* `/data`. If your movies are at `/mnt/user/data/media/movies`, the value is `/data/media/movies`. For a brand-new setup you can use `/data/downloads`, `/data/movies` and `/data/tv`. Names are case sensitive.
 - **Downloads folder of its own:** if SABnzbd, NZBGet or qBittorrent also use `/mnt/user/data/downloads`, keep Mediarium in its own sub-folder (`/data/downloads/mediarium`). Mediarium cleans up leftovers in its own working folder.
-- **Unfinished downloads on the cache:** do you want the parts, repair and unpacking to happen on your cache pool, with only the finished file going to the array? Add one more path to the template (for example container path `/temp-downloads`, host path `/mnt/cache/mediarium-temp`, created first). Then enter `/temp-downloads` under **Settings > Downloading > Download rules > Temporary download folder**. See [Temporary download folder](downloads.md#temporary-download-folder).
+- **Unfinished downloads on the cache:** to do the downloading, repair and unpacking on your cache pool, and send only the finished file to the array, add one more path to the template (for example container path `/temp-downloads`, host path `/mnt/cache/mediarium-temp`, created first). Then enter `/temp-downloads` under **Settings > Downloading > Download rules > Temporary download folder**. See [Temporary download folder](downloads.md#temporary-download-folder).
 - **Config on the cache:** keep `appdata` on your cache pool (SSD) so the app stays quick. Don't put it on a network share.
 - **Torrent ports** are optional. Delete both torrent ports if you only use Usenet.
 
 ### Optional folders: music, ebooks and audiobooks
 
-Add one more **Variable** for each kind of media you use. The folder must exist. Unraid creates a missing share folder when Mediarium first needs it, but it is tidier to create it yourself.
+Add one more **Variable** for each kind of media you use. The folder must exist, so create it yourself before you start Mediarium.
 
 | Config Type | Name | Key | Value |
 |---|---|---|---|

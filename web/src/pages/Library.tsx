@@ -648,9 +648,9 @@ export default function Library({ pane = false }: { pane?: boolean }) {
         warning:
           n === 1
             ? noun === 'movie'
-              ? t('The files of this movie will be deleted for good.')
-              : t('The files of this show will be deleted for good.')
-            : t('The files of all {what} will be deleted for good.', { what }),
+              ? t('The files of this movie will be deleted permanently.')
+              : t('The files of this show will be deleted permanently.')
+            : t('The files of all {what} will be deleted permanently.', { what }),
       },
     })
     if (!answer) return

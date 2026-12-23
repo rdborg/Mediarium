@@ -69,7 +69,7 @@ function ProfileForm() {
       <div className="form-cols">
         <label>
           {t('Name')} <small style={{ color: 'var(--text-dim)' }}>{t('(shown in your greeting)')}</small>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t('Leave empty to use your username')} {...v.bind('name', name, setName)} />
+          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder={t('Same as your username')} {...v.bind('name', name, setName)} />
           <FieldError v={v} name="name" />
         </label>
         <label>
@@ -203,7 +203,7 @@ function APIKeys() {
   }
 
   async function remove(k: APIKey) {
-    if (!(await confirm({ title: t('Delete "{name}"?', { name: k.name }), body: <p>{t('It is already revoked and does nothing. This takes it off the list for good.')}</p>, confirmLabel: t('Delete key'), danger: true }))) return
+    if (!(await confirm({ title: t('Delete "{name}"?', { name: k.name }), body: <p>{t('It is already revoked and does nothing. This takes it off the list permanently.')}</p>, confirmLabel: t('Delete key'), danger: true }))) return
     try {
       await api.deleteAPIKey(k.id)
       toast.success(t('Key deleted.'))
@@ -261,25 +261,23 @@ function APIKeys() {
           </tbody>
         </table>
       )}
-      <div className="form-cols" style={{ alignItems: 'end' }}>
-        <label>
+      <div className="key-new">
+        <label className="key-name">
           {t('Name')}
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('for example: my script')} {...v.bind('name', name, setName)} />
-          <FieldError v={v} name="name" />
         </label>
-        <div>
-          <label className="check-row" style={{ marginBottom: 8 }}>
-            <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
-            <span>
-              {t('Read-only')} <small style={{ color: 'var(--text-dim)' }}>{t('(can look, never change; good for a dashboard)')}</small>
-            </span>
-          </label>
-          <button className="primary" onClick={create} disabled={busy}>
-            {t('Create key')}
-          </button>
-          <FormProblem v={v} action="key" />
-        </div>
+        <button className="primary" onClick={create} disabled={busy}>
+          {t('Create key')}
+        </button>
+        <label className="check-row key-ro">
+          <input type="checkbox" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
+          <span>
+            {t('Read-only')} <small style={{ color: 'var(--text-dim)' }}>{t('(can look, never change; good for a dashboard)')}</small>
+          </span>
+        </label>
       </div>
+      <FieldError v={v} name="name" />
+      <FormProblem v={v} action="key" />
     </fieldset>
   )
 }

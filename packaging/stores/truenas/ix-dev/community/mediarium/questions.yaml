@@ -157,7 +157,7 @@ questions:
                           - definitions/node_bind_ip
         - variable: torrent_port
           label: Torrent Port (TCP and UDP)
-          description: Optional. Lets other torrent peers connect to you. Keep it the same as the Listen port in Mediarium (Settings > Downloading > Usenet and torrents).
+          description: Optional. Lets other torrent peers connect to you. Keep it the same as the Listen port in Mediarium (Settings > Downloading > Torrents).
           schema:
             type: dict
             attrs:

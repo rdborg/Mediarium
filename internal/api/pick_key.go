@@ -65,6 +65,10 @@ func (k pickKey) above(other pickKey) bool {
 // compared with each other.
 type picker struct {
 	cands []pickCand
+	// smallest is the profile's "Prefer the smallest file": among releases
+	// that are equal in every other way, the smallest one is taken. It is the
+	// last rule of all.
+	smallest bool
 }
 
 type pickCand struct {
@@ -110,10 +114,40 @@ func (p *picker) best() (int, bool) {
 			win = i
 		}
 	}
+	if p.smallest && win >= 0 {
+		win = smallestEqual(tied, win)
+	}
 	if win < 0 { // every one is the older of some other: cannot happen, but never return nothing
 		win = 0
 	}
 	return tied[win].idx, true
+}
+
+// smallestEqual gives the index (in tied) of the smallest release among those
+// that are equal to tied[win] in everything preferAttr looks at. A release
+// whose size is not known is never taken over one whose size is.
+func smallestEqual(tied []pickCand, win int) int {
+	best := win
+	for i, c := range tied {
+		if i == win || !attrEqual(tied[win].res, c.res) || newerSameName(c.res, tied[win].res) != nil {
+			continue
+		}
+		if smallerThan(c.res, tied[best].res) {
+			best = i
+		}
+	}
+	return best
+}
+
+// attrEqual reports whether preferAttr cannot tell two releases apart.
+func attrEqual(a, b *indexers.Result) bool {
+	return !preferAttr(a, b) && !preferAttr(b, a)
+}
+
+// smallerThan reports whether a has a known size smaller than b's. A size of 0
+// means the indexer did not say.
+func smallerThan(a, b *indexers.Result) bool {
+	return a.SizeBytes > 0 && (b.SizeBytes <= 0 || a.SizeBytes < b.SizeBytes)
 }
 
 // keyFor is the pickKey of a release that profile accepts.

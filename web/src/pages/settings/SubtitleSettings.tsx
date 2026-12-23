@@ -101,7 +101,7 @@ function SubtitlesSection({ sources }: { sources: SubtitleSourceStatus[] | undef
         <fieldset style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', padding: 12 }}>
           <legend><TipLabel help="subtitles#normal-sdh-and-forced-subtitles">{t('Which kind of subtitle')}</TipLabel></legend>
           <p style={{ color: 'var(--text-dim)', margin: '0 0 10px' }}>
-            {t('Normal is the plain dialogue. SDH also describes sounds, for people who are deaf or hard of hearing. A forced track holds only the lines spoken in another language, such as a few words of a foreign tongue in a film. Plex, Jellyfin and Emby pick up the .sdh and .forced names.')}
+            {t('Normal is the plain dialogue. SDH also describes sounds, for people who are deaf or hard of hearing. A forced track holds only the lines spoken in another language, such as a few words of a foreign tongue in a movie. Plex, Jellyfin and Emby pick up the .sdh and .forced names.')}
           </p>
           <div className="subtitle-kinds">
             {languages.map((code) => (
@@ -255,7 +255,7 @@ function SourceRow({
   const searched = status.state === 'on' || status.state === 'limit'
   return (
     <li className={`source-row is-${status.state}`} id={`source-${status.id}`}>
-      <Switch
+      <Switch showState
         checked={searched}
         onChange={onToggle}
         disabled={!status.ready || busy}

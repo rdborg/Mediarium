@@ -5,6 +5,7 @@ import { t } from '../i18n'
 import Icon from './Icon'
 import { useToast } from './Toast'
 import TipLabel from './TipLabel'
+import InfoTip from './InfoTip'
 
 // Settings > People and access: sign-in through a reverse proxy that does the login
 // itself (Authelia, Authentik, Cloudflare Access...). Off until a header name
@@ -51,7 +52,7 @@ export default function ProxySignIn() {
         <Icon name="shield" size={14} /> {t('Sign in through your reverse proxy')}
       </legend>
       <p style={{ color: 'var(--text-dim)', marginTop: 0 }}>
-        {t("Only for a proxy that asks for the login itself, such as Authelia, Authentik or Cloudflare Access. It can pass the signed-in username on in a header, and Mediarium signs that account in without its own sign-in page. A plain reverse proxy (like the one on a Synology) doesn't need this: leave it off. Mediarium only believes the header when it comes straight from your proxy's address, and the name has to match an account here.")}{' '}
+        {t("Only for a proxy that asks for the login itself, such as Authelia, Authentik or Cloudflare Access. It can pass the signed-in username on in a header. Mediarium then signs that account in without its own sign-in page. A plain reverse proxy (like the one on a Synology) doesn't need this: leave it off.")} <InfoTip text={t("Mediarium only believes the header when it comes straight from your proxy's address. The name has to match an account here.")} />{' '}
         <a href={`${DOCS_URL}/security.md#sign-in-through-your-reverse-proxy`} target="_blank" rel="noreferrer">
           {t('How to set it up')}
         </a>

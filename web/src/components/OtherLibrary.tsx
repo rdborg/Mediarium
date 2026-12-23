@@ -8,6 +8,7 @@ import { useConfirm } from './ConfirmProvider'
 import { describeState } from './state'
 import Icon from './Icon'
 import { useToast } from './Toast'
+import { nzbTorrentAccept } from '../fileAccept'
 
 // The Other tab of the Library: things that are not movies, shows, music or
 // books. An item is made by name (nothing is looked up anywhere), or from an
@@ -150,7 +151,7 @@ function DownloadFields({ file, setFile, url, setUrl, fileInput }: { file: File 
     <>
       <label>
         {t('NZB or .torrent file')}
-        <input ref={fileInput} type="file" accept=".nzb,.torrent,application/x-bittorrent,application/x-nzb" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+        <input ref={fileInput} type="file" accept={nzbTorrentAccept()} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
       <label>
         {t('Or an address or magnet link')}

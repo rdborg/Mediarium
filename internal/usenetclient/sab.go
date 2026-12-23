@@ -260,21 +260,21 @@ func safeFileName(name string) string {
 }
 
 type sabSlot struct {
-	NZOID      string `json:"nzo_id"`
-	Filename   string `json:"filename"`
-	Name       string `json:"name"`
-	Status     string `json:"status"`
-	Cat        string `json:"cat"`
-	Category   string `json:"category"`
-	MB         string `json:"mb"`
-	MBLeft     string `json:"mbleft"`
-	Percentage string `json:"percentage"`
-	TimeLeft   string `json:"timeleft"`
-	Bytes      int64  `json:"bytes"`
-	Storage    string `json:"storage"`
-	Path       string `json:"path"`
-	FailMsg    string `json:"fail_message"`
-	Completed  int64  `json:"completed"`
+	NZOID      string     `json:"nzo_id"`
+	Filename   string     `json:"filename"`
+	Name       string     `json:"name"`
+	Status     string     `json:"status"`
+	Cat        string     `json:"cat"`
+	Category   string     `json:"category"`
+	MB         flexText   `json:"mb"`
+	MBLeft     flexText   `json:"mbleft"`
+	Percentage flexText   `json:"percentage"`
+	TimeLeft   flexText   `json:"timeleft"`
+	Bytes      flexNumber `json:"bytes"`
+	Storage    string     `json:"storage"`
+	Path       string     `json:"path"`
+	FailMsg    string     `json:"fail_message"`
+	Completed  flexNumber `json:"completed"`
 }
 
 func mbToBytes(s string) int64 {
@@ -343,13 +343,13 @@ func (s sabSlot) historyJob() Job {
 	if name == "" {
 		name = s.Filename
 	}
-	j := Job{ID: s.NZOID, Name: name, Category: s.category(), State: sabHistoryState(s.Status), StateText: s.Status, SizeBytes: s.Bytes}
+	j := Job{ID: s.NZOID, Name: name, Category: s.category(), State: sabHistoryState(s.Status), StateText: s.Status, SizeBytes: int64(s.Bytes)}
 	j.Path = s.Storage
 	if j.Path == "" {
 		j.Path = s.Path
 	}
 	if s.Completed > 0 {
-		j.AddedAt = time.Unix(s.Completed, 0)
+		j.AddedAt = time.Unix(int64(s.Completed), 0)
 	}
 	switch j.State {
 	case StateCompleted:
@@ -369,8 +369,8 @@ func (s sabSlot) queueJob(speed int64, queuePaused bool) Job {
 		name = s.Name
 	}
 	j := Job{ID: s.NZOID, Name: name, Category: s.category(), State: sabQueueState(s.Status, queuePaused), StateText: s.Status}
-	j.SizeBytes, j.RemainingBytes = mbToBytes(s.MB), mbToBytes(s.MBLeft)
-	if pct, err := strconv.ParseFloat(strings.TrimSpace(s.Percentage), 64); err == nil {
+	j.SizeBytes, j.RemainingBytes = mbToBytes(string(s.MB)), mbToBytes(string(s.MBLeft))
+	if pct, err := strconv.ParseFloat(strings.TrimSpace(string(s.Percentage)), 64); err == nil {
 		j.Progress = min(max(pct, 0), 100)
 	} else if j.SizeBytes > 0 {
 		j.Progress = float64(j.SizeBytes-j.RemainingBytes) / float64(j.SizeBytes) * 100
@@ -380,7 +380,7 @@ func (s sabSlot) queueJob(speed int64, queuePaused bool) Job {
 	}
 	if j.State == StateDownloading {
 		j.Speed = speed
-		j.ETASeconds = parseETA(s.TimeLeft)
+		j.ETASeconds = parseETA(string(s.TimeLeft))
 	}
 	return j
 }
@@ -388,7 +388,7 @@ func (s sabSlot) queueJob(speed int64, queuePaused bool) Job {
 type sabQueueAnswer struct {
 	Queue struct {
 		Paused    bool      `json:"paused"`
-		KBPerSec  string    `json:"kbpersec"`
+		KBPerSec  flexText  `json:"kbpersec"`
 		Slots     []sabSlot `json:"slots"`
 		SpeedText string    `json:"speed"`
 	} `json:"queue"`
@@ -405,7 +405,7 @@ func (c *sab) queue(ctx context.Context) ([]Job, error) {
 	if err := c.do(ctx, "queue", url.Values{"limit": {"500"}}, &a); err != nil {
 		return nil, err
 	}
-	kb, _ := strconv.ParseFloat(strings.TrimSpace(a.Queue.KBPerSec), 64)
+	kb, _ := strconv.ParseFloat(strings.TrimSpace(string(a.Queue.KBPerSec)), 64)
 	speed := int64(kb * 1024)
 	out := make([]Job, 0, len(a.Queue.Slots))
 	for _, s := range a.Queue.Slots {

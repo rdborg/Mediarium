@@ -293,3 +293,10 @@ label.field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px
 .settings-content .settings-pointer { margin: 0 0 14px; color: var(--text-dim); font-size: 0.86rem; text-wrap: balance; }
 .settings-content .settings-pointer a { color: var(--accent); }
 
+/* New API key: the name and the button on one line, the read-only choice under them */
+.settings-content .key-new { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; align-items: end; }
+.settings-content .key-new .key-name { display: grid; gap: 6px; min-width: 0; }
+.settings-content .key-new .key-name input { width: 100%; box-sizing: border-box; margin: 0; }
+.settings-content .key-new .key-ro { grid-column: 1 / -1; margin: 0; align-items: center; }
+.settings-content .key-new .key-ro input[type='checkbox'] { margin-top: 0; }
+@media (max-width: 480px) { .settings-content .key-new { grid-template-columns: minmax(0, 1fr); } }

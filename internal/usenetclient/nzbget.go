@@ -237,6 +237,11 @@ func (g nzbgetGroup) historyJob() Job {
 		j.State = StateCompleted
 	case kind == "WARNING" && reason == "SCRIPT":
 		j.State = StateCompleted
+	case kind == "DELETED" && reason == "HEALTH":
+		// NZBGet dropped it itself because too many articles were missing: the
+		// release is bad, nobody deleted it by hand.
+		j.State, j.ReleaseFault = StateFailed, true
+		j.FailMessage = "too many articles were missing, so NZBGet deleted it"
 	case kind == "DELETED":
 		j.State, j.Removed = StateFailed, true
 		j.FailMessage = "it was deleted in NZBGet"

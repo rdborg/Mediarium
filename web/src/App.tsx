@@ -9,9 +9,9 @@ import { ModulesProvider } from './ModulesContext'
 import AppShell from './components/AppShell'
 import TwoPane from './components/TwoPane'
 import ErrorBoundary from './components/ErrorBoundary'
+import LazyBoundary from './components/LazyBoundary'
 import Dashboard from './pages/Dashboard'
 import Splash from './components/Splash'
-import Login from './pages/Login'
 import MusicAlbumRedirect from './pages/MusicAlbumRedirect'
 import NotFound from './pages/NotFound'
 import SettingsLayout from './pages/settings/SettingsLayout'
@@ -62,6 +62,8 @@ function fetchPagesWhenIdle() {
 }
 
 // Pages most people open now and then are fetched when first opened, so the first load is smaller.
+// Only a visitor who is not signed in needs it.
+const Login = lazy(() => import('./pages/Login'))
 const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Profile = lazy(() => import('./pages/Profile'))
 const ImportLibrary = lazy(() => import('./pages/ImportLibrary'))
@@ -138,7 +140,13 @@ function Gate() {
     )
   }
   if (!user) {
-    return <Login />
+    return (
+      <LazyBoundary fallback={<LoadFailed />}>
+        <Suspense fallback={<Splash label={t('Loading')} />}>
+          <Login />
+        </Suspense>
+      </LazyBoundary>
+    )
   }
   if (needsWizard) {
     return (
@@ -245,6 +253,19 @@ function Gate() {
     </Routes>
     <GuidePopupHost />
     </>
+  )
+}
+
+// Shown in place of the sign-in page when its file cannot be loaded (the tab stayed open across an update).
+function LoadFailed() {
+  return (
+    <div className="splash" role="alert" style={{ gap: 14, padding: 24, textAlign: 'center' }}>
+      <div className="splash-name">Mediarium</div>
+      <p className="splash-hint">{t('The sign-in page could not be loaded. Reload the page to try again.')}</p>
+      <button type="button" className="primary" onClick={() => window.location.reload()}>
+        {t('Reload the page')}
+      </button>
+    </div>
   )
 }
 

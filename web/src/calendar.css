@@ -445,3 +445,6 @@ a.prog-card:hover { text-decoration: none; border-color: color-mix(in srgb, var(
   .prog-tiles { padding-left: 10px; }
   .prog-tiles.wide { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The filter row keeps its groups apart: the tick box and the Films list read as two controls, not one sentence. */
+.toolbar.cal-filters { gap: 10px 22px; align-items: center; }

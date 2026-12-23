@@ -17,7 +17,7 @@ One message a day, at most. It holds these fields and nothing else. The code is 
 | Field | What it holds |
 |---|---|
 | `schema` | The version of the message layout (a small whole number). |
-| `id` | A random 32-character number made on this install when you say Yes. It is not made from anything about you or the machine. It lets one install count once. |
+| `id` | A random ID of 32 characters (the digits 0 to 9 and the letters a to f), made on this install when you say Yes. It is not made from anything about you or the machine. It lets one install count once. |
 | `version` | The Mediarium version, such as `4.0.3`. |
 | `arch`, `docker` | `amd64`, `arm64` or `other`, and whether it runs in a container. |
 | `cores`, `memory` | Bands, such as `3-4` cores and `4-8 GB` of memory, never exact figures. |
@@ -25,7 +25,7 @@ One message a day, at most. It holds these fields and nothing else. The code is 
 | `library`, `accounts`, `indexers` | Bands for how many titles, accounts and indexers there are, such as `101-1000`. |
 | `media` | Which kinds of media are switched on: movies, tv, music, ebooks, audiobooks. |
 | `features` | Which of a fixed list of features are in use: usenet, torrents, vpn, proxy, debrid, download-client, irc, import-lists, requests, sso, passkeys, kobo, notifications, subtitles. |
-| `servers` | Which kinds of media server are connected: plex, jellyfin, emby, audiobookshelf, kavita, silo, webhook. |
+| `servers` | Which kinds of media server are connected: plex, jellyfin, emby, audiobookshelf, kavita, silo, tofa, webhook. |
 
 Every value is a number band, a yes or no, or a name from these fixed lists. The receiver checks them against the same lists. It throws away any message that has anything else in it.
 
@@ -41,7 +41,14 @@ Every value is a number band, a yes or no, or a name from these fixed lists. The
 
 ## Not comfortable sharing from the app?
 
-You can tell us about your setup once, by hand, on the website: <https://mediarium.app/survey/>. Every answer is chosen from a list: what it runs on, processor, memory, system, how it was installed, size, media servers, what it is used for and how you download. There is also one optional short note. Only the maintainer reads it, and it is never shown. The survey asks for no name or email address, and the app is not involved. It does not record your address and does not look up where you are. The country (and what you would like next) is only what you choose to say. The answers are kept apart from the numbers the app sends. Someone who does both may be counted twice, and nothing links the two. To keep robots out, the page asks the server for a signed one-time token, waits a few seconds and does a small piece of work in your browser. The same limit per address as above applies. The answers are deleted after 24 months. The totals appear on the same public page, marked as self-reported.
+You can tell the project about your setup once, by hand, on the website: <https://mediarium.app/survey/>. The app is not involved.
+
+- Every answer comes from a list: what it runs on, processor, memory, system, how it was installed, size, media servers, what it is used for and how you download.
+- There is one optional short note. Only the maintainer reads it, and it is never shown.
+- The survey asks for no name or email address. It does not record your address and does not look up where you are. The country (and what you would like next) is only what you choose to say.
+- The answers are kept apart from the numbers the app sends. Someone who does both may be counted twice, and nothing links the two.
+- To keep robots out, the page asks the server for a signed one-time token, waits a few seconds and does a small piece of work in your browser. The same limit per address as above applies.
+- The answers are deleted after 24 months. The totals appear on the same public page, marked as self-reported.
 
 ## Live numbers about the project
 

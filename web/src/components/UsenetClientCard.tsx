@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, type UsenetClientInput, type UsenetClientKind, type UsenetClientPriority, type UsenetClientSettings } from '../api'
+import { api, TORRENT_ROUTE_EVENT, type UsenetClientInput, type UsenetClientKind, type UsenetClientPriority, type UsenetClientSettings } from '../api'
 import { t } from '../i18n'
 import Icon from './Icon'
 import { useToast } from './Toast'
@@ -29,6 +29,7 @@ const blank: UsenetClientInput = {
   localPath: '',
   removeAfterImport: false,
   removeOnStop: true,
+  linkRoot: '',
 }
 
 function toInput(s: UsenetClientSettings): UsenetClientInput {
@@ -50,6 +51,7 @@ function toInput(s: UsenetClientSettings): UsenetClientInput {
     localPath: s.localPath,
     removeAfterImport: s.removeAfterImport,
     removeOnStop: s.removeOnStop,
+    linkRoot: s.linkRoot,
   }
 }
 
@@ -81,6 +83,12 @@ export default function UsenetClientCard({ onChanged }: { onChanged?: () => void
       .catch(() => setLoadFailed(true))
   }, [])
   useEffect(load, [load])
+  // "Symlinks may point into" is one setting for both cards: read it again
+  // when the other card saved it.
+  useEffect(() => {
+    window.addEventListener(TORRENT_ROUTE_EVENT, load)
+    return () => window.removeEventListener(TORRENT_ROUTE_EVENT, load)
+  }, [load])
 
   function set<K extends keyof UsenetClientInput>(key: K, value: UsenetClientInput[K]) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -111,11 +119,15 @@ export default function UsenetClientCard({ onChanged }: { onChanged?: () => void
   async function save() {
     setBusy(true)
     try {
-      const d = await api.saveUsenetClient(form)
+      // The folder is sent only when it was changed here, so a stale copy
+      // never overwrites what the torrent card saved.
+      const { linkRoot, ...rest } = form
+      const d = await api.saveUsenetClient(linkRoot !== savedInput.linkRoot ? form : rest)
       savedRef.current = d
       setSaved(d)
       setForm(toInput(d))
       onChanged?.()
+      window.dispatchEvent(new Event(TORRENT_ROUTE_EVENT))
       if (!d.kind) toast.success(t('Saved. Usenet releases are downloaded here again.'))
       else if (d.use) toast.success(t('Saved. Usenet releases now go to {name}.', { name: LABEL[d.kind as 'sabnzbd'] }))
       else toast.success(t('Saved. Usenet releases are still downloaded here.'))
@@ -254,6 +266,13 @@ export default function UsenetClientCard({ onChanged }: { onChanged?: () => void
             <label>
               {t('The same folder in Mediarium')}
               <input value={form.localPath} onChange={(e) => set('localPath', e.target.value)} placeholder="/data/usenet/complete" autoComplete="off" spellCheck={false} />
+            </label>
+            <label>
+              {t('Symlinks may point into')}
+              <input value={form.linkRoot} onChange={(e) => set('linkRoot', e.target.value)} placeholder="/mnt/remote" autoComplete="off" spellCheck={false} />
+              <small className="field-help">
+                {t('Only for clients that hand over symlinks to a mounted drive (AltMount, NzbDav, AIOStreams, Decypharr). Mediarium links to the file in this folder and never copies it.')}
+              </small>
             </label>
           </div>
           <label className="check-hint">

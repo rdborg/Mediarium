@@ -142,8 +142,18 @@ export function BulkTagMenu({ disabled, inSelection, onAdd, onRemove }: { disabl
     const onDown = (e: MouseEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false)
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      // Back to the Tags button, so the focus does not fall to the top of the page.
+      if (root.current?.contains(document.activeElement)) root.current.querySelector<HTMLElement>(':scope > button')?.focus()
+      setOpen(false)
+    }
     document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
   return (
     <div className="bulk-tags" ref={root}>

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime/debug"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -271,7 +272,15 @@ func SearchAll(ctx context.Context, instances []Instance, query string, categori
 			defer func() {
 				if r := recover(); r != nil {
 					slog.Error("indexers: search crashed", "indexer", inst.Name, "panic", fmt.Sprint(r), "stack", string(debug.Stack()))
-					outcomes[i] = Outcome{IndexerName: inst.Name, Err: fmt.Errorf("%s: the search failed because of an internal error", inst.Name)}
+					err := fmt.Errorf("%s: the search failed because of an internal error", inst.Name)
+					outcomes[i] = Outcome{IndexerName: inst.Name, Err: err}
+					// A crash that comes back on every search must pause the
+					// indexer like any other failure. The record is kept safe too:
+					// a second panic here would end the program.
+					func() {
+						defer func() { _ = recover() }()
+						inst.Tracker.RecordSearch(inst.ID, nil, err)
+					}()
 				}
 			}()
 			timeout := FeedWait(inst.BaseURL)
@@ -319,6 +328,9 @@ func SearchAll(ctx context.Context, instances []Instance, query string, categori
 					results = mergeByLink(results, byID)
 				}
 			}
+			// A release with nothing to download from is no use: an automatic
+			// search could pick it, and the grab could only fail.
+			results = slices.DeleteFunc(results, func(r Result) bool { return strings.TrimSpace(r.DownloadURL) == "" })
 			for j := range results {
 				results[j].Protocol = inst.Protocol
 				if results[j].Torrent {

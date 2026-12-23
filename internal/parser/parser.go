@@ -106,8 +106,8 @@ var (
 	yearRe = `((?:19|20)\d{2})`
 
 	tokens = []token{
-		{regexp.MustCompile(`(?i)\bproper\b`), func(r *Release, _ []string) { r.Proper = true }},
-		{regexp.MustCompile(`(?i)\brepack\b`), func(r *Release, _ []string) { r.Repack = true }},
+		{regexp.MustCompile(`(?i)\bproper\d?\b`), func(r *Release, _ []string) { r.Proper = true }},
+		{regexp.MustCompile(`(?i)\brepack\d?\b`), func(r *Release, _ []string) { r.Repack = true }},
 		{regexp.MustCompile(`(?i)\b3D\b`), func(r *Release, _ []string) { r.Is3D = true }},
 
 		{regexp.MustCompile(`(?i)\b(HDR10\+|HDR10Plus)(?:[^A-Za-z0-9]|$)`), func(r *Release, m []string) { r.HDR = "HDR10+" }},
@@ -168,6 +168,10 @@ var (
 		// ("...BluRay.REMUX...") — Remux is the more specific quality tier
 		// and should win when both are present.
 		{regexp.MustCompile(`(?i)\b(?:BD[. -]?)?Remux\b`), func(r *Release, _ []string) { r.Source = "Remux" }},
+
+		// Bit depth ("10bit", "Hi10P") is not part of a title, and the 10 in it is
+		// not an episode number. It only ends the title.
+		{regexp.MustCompile(`(?i)\b(?:10[ .-]?bit|hi10p?|8[ .-]?bit)\b`), func(_ *Release, _ []string) {}},
 
 		{regexp.MustCompile(`(?i)\b(x264|x265|h[. ]?264|h[. ]?265|hevc|avc|xvid|divx|av1)\b`), func(r *Release, m []string) { r.Codec = normalizeCodec(m[1]) }},
 
@@ -256,7 +260,11 @@ var (
 	airDateYearLastRe = regexp.MustCompile(`\b(\d{2})[.-](\d{2})[.-]((?:19|20)\d{2})\b`)
 	// batchBracketRe is the range an anime batch puts in brackets: "(01-12)".
 	batchBracketRe = regexp.MustCompile(`\.?[(\[](\d{1,4})-(\d{1,4})[)\]]`)
-	seasonPackRe   = regexp.MustCompile(`(?i)\bS(\d{1,2})(?:-S?(\d{1,2})|[\s.]+S(\d{1,2}))?\b`)
+	// "S01-S03", "S01-03", "S01 S03" and "S01.S02.S03" (the last season counts).
+	seasonPackRe = regexp.MustCompile(`(?i)\bS(\d{1,2})(?:-S?(\d{1,2})|(?:[\s.]+S\d{1,2})*[\s.]+S(\d{1,2}))?\b`)
+	// siteLeadRe is a website's name put in front of the release name:
+	// "www.example.com - Show.Name.S01E02". It is not part of the title.
+	siteLeadRe = regexp.MustCompile(`(?i)^www\.[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,6}[\s._]*-[\s._]+`)
 
 	// junkSuffixRe is what posting tools add after the group ("-GRP-postbot",
 	// "-GRP-Obfuscated"); trailingTagRe a site's tag after it ("-GRP[rarbg]").
@@ -455,6 +463,9 @@ func Parse(name string) Release {
 	// "[SubsPlease] Show - 01 (1080p) [ABCD1234]": the group comes first.
 	// A group at the end ("-ETHEL") still wins: a leading bracket can also
 	// be a site's tag ("[ www.example.org ] - Show.S01E01...-ETHEL").
+	if loc := siteLeadRe.FindStringIndex(name); loc != nil && loc[1] < len(name) {
+		name = name[loc[1]:]
+	}
 	leading := ""
 	if m := leadingGroupRe.FindStringSubmatch(name); m != nil {
 		leading = strings.TrimSpace(m[1])

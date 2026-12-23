@@ -2,7 +2,7 @@
 
 Cross-seeding means seeding the same files on more than one tracker. (Seeding is uploading files you already have to other people.) You download a release from tracker A. The same files are also on tracker B. You add tracker B's `.torrent` file to your client and point it at the files you already have. The client checks them, and you seed on both trackers from one copy on the disk. On private trackers this is a good way to build ratio without downloading anything again.
 
-**Mediarium doesn't do cross-seeding itself.** It would need your logins on every tracker. It would also need an exact match by size and file layout. A wrong match makes the client download again or report a bad hash, and some trackers punish that. Each tracker also has its own rules about cross-seeding. Programs made only for this already do the job well, and they work next to Mediarium when you use a torrent client of your own (see [Download clients](downloads.md#download-clients-qbittorrent-transmission-rdt-client-decypharr)). This page shows how to set that up so the two don't get in each other's way.
+**Mediarium doesn't do cross-seeding itself.** It would need your logins on every tracker. It would also need an exact match by size and file layout. A wrong match makes the client download again or report a bad hash, and some trackers punish that. Each tracker also has its own rules about cross-seeding. Programs made only for this job already do it well, and they work next to Mediarium when you use a torrent client of your own (see [Download clients](downloads.md#download-clients-qbittorrent-transmission-rdt-client-decypharr)). This page shows how to set that up so the programs do not get in each other's way.
 
 ## What you need
 
@@ -29,4 +29,4 @@ Cross-seeding means seeding the same files on more than one tracker. (Seeding is
 
 ## Will Mediarium do it itself later?
 
-It might, but only if enough people ask for it. The plan is a small, careful version for qBittorrent. It would be off by default and would show what it matches before it adds anything. If you want it, say so on [GitHub](https://github.com/rdborg/Mediarium/issues) and tell me which client and trackers you use. Until then, Qui or cross-seed next to Mediarium is the better way.
+It might, but only if enough people ask for it. The plan is a small, careful version for qBittorrent. It would be off by default, and it would show what it matches before it adds anything. If you want it, say so on [GitHub](https://github.com/rdborg/Mediarium/issues) and say which client and trackers you use. Until then, Qui or cross-seed next to Mediarium is the better way.

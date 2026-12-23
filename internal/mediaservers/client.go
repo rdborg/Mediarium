@@ -274,6 +274,8 @@ func (c *Client) Test(ctx context.Context, s Server) (TestResult, error) {
 		return c.embyTest(ctx, s)
 	case KindSilo:
 		return c.siloTest(ctx, s)
+	case KindTofa:
+		return c.tofaTest(ctx, s)
 	case KindAudiobookshelf:
 		return c.absTest(ctx, s)
 	case KindKavita:
@@ -293,6 +295,8 @@ func (c *Client) RefreshAll(ctx context.Context, s Server) error {
 		return explain(s, c.do(ctx, s, http.MethodPost, "/Library/Refresh", nil, nil, nil))
 	case KindSilo:
 		return c.siloRefreshAll(ctx, s)
+	case KindTofa:
+		return c.tofaRefreshAll(ctx, s)
 	case KindWebhook:
 		_, err := c.webhookRefresh(ctx, s, "", nil)
 		return err
@@ -332,6 +336,9 @@ func (c *Client) RefreshFolders(ctx context.Context, s Server, kind MediaKind, f
 	}
 	if s.Kind == KindSilo {
 		return c.siloRefreshFolders(ctx, s, kind, folders)
+	}
+	if s.Kind == KindTofa {
+		return c.tofaRefreshFolders(ctx, s, kind, folders)
 	}
 	if s.Kind.BookServer() {
 		// Book servers only keep books.
@@ -394,6 +401,8 @@ func (c *Client) Find(ctx context.Context, s Server, kind MediaKind, tmdbID int)
 		return c.siloFind(ctx, s, kind, tmdbID)
 	case KindAudiobookshelf, KindKavita:
 		return Item{}, false, nil // books are found by title (FindBook)
+	case KindTofa:
+		return Item{}, false, nil // no lookup by TMDB id for API keys, see KindTofa
 	case KindWebhook:
 		return Item{}, false, nil // a webhook has no titles to find
 	}

@@ -151,7 +151,7 @@ func (s *Server) handleSearchGrab(w http.ResponseWriter, r *http.Request) {
 	if _, inLibrary, err := s.MovieRepo.GetByTMDBID(match.TMDBID); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
-	} else if !inLibrary && !s.mayAddNew(w, r, auth.PermMovies) {
+	} else if !inLibrary && (!s.mayAddNew(w, r, auth.PermMovies) || !s.mayAskForAge(w, r, "movie", match.TMDBID)) {
 		return
 	}
 	userID, _ := requester(r)

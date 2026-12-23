@@ -46,10 +46,10 @@ export default function TheTVDBCard() {
         {state !== null && <span className={`badge ${set ? 'downloaded' : 'missing'}`}>{set ? t('connected') : t('not set up')}</span>}
       </h2>
       <p style={{ color: 'var(--text-dim)' }}>
-        {t('Shows come from TMDB. A few TMDB pages are missing seasons or episodes that TheTVDB has, Formula 1 for one. With your own TheTVDB key, Mediarium fills those in when it refreshes a show, but only where both count the episodes the same way. TMDB stays the source for everything else.')}
+        {t('Shows come from TMDB. A few TMDB pages are missing seasons or episodes that TheTVDB has, Formula 1 for one. With your own TheTVDB key, Mediarium fills those in when it refreshes a show. It does this only where both count the episodes the same way. TMDB stays the source for everything else.')}
       </p>
       <p style={{ color: 'var(--text-dim)' }}>
-        {t("A single show can also follow TheTVDB's episode order, which counts a double-length episode as two, the way many file names do. Choose it on the show's page under Episode order. That needs only the key; filling in shows can stay off.")}
+        {t("A single show can also follow TheTVDB's episode order. It counts a double-length episode as two, the way many file names do. Choose it on the show's page under Episode order. That needs only the key. Filling in shows can stay off.")}
       </p>
       <ol style={{ margin: '8px 0 14px', paddingLeft: 20 }}>
         <li style={{ marginBottom: 4 }}>

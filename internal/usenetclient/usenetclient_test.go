@@ -355,6 +355,8 @@ func TestNZBGetFailure(t *testing.T) {
 		{"WARNING/SPACE", usenetclient.StateFailed, false, false},
 		{"FAILURE/SCRIPT", usenetclient.StateFailed, false, false},
 		{"DELETED/MANUAL", usenetclient.StateFailed, false, true},
+		{"DELETED/HEALTH", usenetclient.StateFailed, true, false}, // NZBGet dropped it: too many articles missing
+		{"DELETED/DUPE", usenetclient.StateFailed, false, true},
 		{"WARNING/SCRIPT", usenetclient.StateCompleted, false, false},
 	}
 	for _, tc := range cases {

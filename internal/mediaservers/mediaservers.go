@@ -41,6 +41,8 @@ func (k Kind) Label() string {
 		return "Kavita"
 	case KindSilo:
 		return "Silo"
+	case KindTofa:
+		return "tofa"
 	case KindWebhook:
 		return "Webhook"
 	}
@@ -50,7 +52,7 @@ func (k Kind) Label() string {
 // ParseKind accepts a kind in any case.
 func ParseKind(s string) (Kind, bool) {
 	switch k := Kind(strings.ToLower(strings.TrimSpace(s))); k {
-	case KindPlex, KindJellyfin, KindEmby, KindSilo, KindAudiobookshelf, KindKavita, KindWebhook:
+	case KindPlex, KindJellyfin, KindEmby, KindSilo, KindTofa, KindAudiobookshelf, KindKavita, KindWebhook:
 		return k, true
 	}
 	return "", false

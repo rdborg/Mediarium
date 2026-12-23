@@ -1,8 +1,8 @@
 # Keep your settings in a file
 
-If you like to keep your setup in git, or you set up Mediarium from a script, you can keep the settings in one YAML file (a plain text format) and apply it. You run the command yourself. Mediarium does not read the file at start unless you switch that on (see [Settings file with a check](config-as-code.md)). So nothing changes behind your back, and you can still change anything on the Settings pages. You can also download, check and apply the same file from **Settings > System**, with a check first and a copy of the database before anything changes.
+You can keep all your settings in one YAML file (a plain text format) and apply it. This helps if you keep your setup in git or set up Mediarium from a script. You run the command yourself. Mediarium does not read the file at start unless you switch that on (see [Settings file with a check](config-as-code.md)). So nothing changes without you, and you can still change anything on the Settings pages. You can also download, check and apply the same file in **Settings > System > Backup and restore**. There, Mediarium checks the file first and copies the database before it changes anything.
 
-The command talks to your running Mediarium through its API (the interface programs use to talk to it). Every value is checked exactly as it is on the Settings pages. If Mediarium refuses a value, it tells you, and nothing is written for that block.
+The command talks to your running Mediarium through its API (the interface programs use to talk to it). Mediarium checks every value in the same way as the Settings pages do. If Mediarium refuses a value, it tells you, and it writes nothing for that block.
 
 ## What the file can hold
 
@@ -16,17 +16,17 @@ One block for each Settings page that holds a single set of values:
 | `proxy` | Settings > Downloading > VPN and proxy: the SOCKS5 or HTTP proxy for Usenet, indexers and torrents ([vpn.md](./vpn.md#a-socks5-or-http-proxy-instead)) |
 | `systemOptions` | The update options under Settings > Basics > General (daily check, overnight install, restart when stuck) |
 
-Things you can have several of are **lists**. Each item has a `name`, and Mediarium matches items by that name (capital letters do not matter):
+Things you can have several of are **lists**. Each item has a `name`. Mediarium matches items by that name. Capital letters do not matter.
 
 | List | Where it is in Mediarium |
 |---|---|
 | `indexers` | Settings > Finding releases > Indexers & Search (Newznab, Torznab and the sites from the site list) |
 | `usenetServers` | Settings > Downloading > Usenet |
-| `mediaServers` | Settings > Media servers and apps > Media servers (Plex, Jellyfin, Emby, Kodi) |
+| `mediaServers` | Settings > Media servers and apps > Media servers (Plex, Jellyfin, Emby, Silo, Audiobookshelf, Kavita and webhook servers) |
 | `qualityProfiles` | Settings > Finding releases > Quality |
 | `notifications` | Settings > Media servers and apps > Notifications (the `config:` lines are the fields of that kind of channel) |
 
-An item Mediarium does not have is **added**. An item it has is **changed** to match the file. An item that is not in the file is **left alone**. The file never deletes anything. To delete an item, use the Settings page.
+Mediarium **adds** an item that it does not have. It **changes** an item that it has to match the file. It **leaves alone** an item that is not in the file. The command never deletes anything. To delete an item, use the Settings page. (The Settings file card can delete items in replace mode, see [Settings file with a check](config-as-code.md#replace-mode).)
 
 Custom formats, import lists and accounts are not in the file yet.
 
@@ -50,6 +50,8 @@ indexers:
     protocol: usenet
     priority: 10         # 1 to 50, lower is tried first (25 = default)
     requestsPerDay: 25   # most requests a day (0 = none set)
+    grabsPerDay: 10      # most grabs a day (0 = none set)
+    manualOnly: false    # true: use this indexer only for searches you start yourself
     minSeeders: 5        # torrent indexers: skip releases with fewer seeders (0 = off, up to 1000)
     torrentRoute: client # torrent indexers: client, debrid or builtin (left out = the usual order)
     extraCategories:     # more category numbers to search, per kind: movies, tv, music, books, audiobooks
@@ -72,11 +74,11 @@ qualityProfiles:
 
 A server, indexer or media server added from the file is switched on, unless the file says `enabled: false`.
 
-In a quality profile, `fallback` lists other profiles by **name**, and each entry of `formatScores` names a custom format with `format:`. A profile used as a fallback has to be in Mediarium already, or come earlier in the file. A custom format has to be in Mediarium already, because custom formats are not in the file. If a name is not found, Mediarium reports it for that profile and leaves the profile as it is.
+In a quality profile, `fallback` lists other profiles by **name**. Each entry of `formatScores` names a custom format with `format:`. A profile used as a fallback must be in Mediarium already, or come earlier in the file. A custom format must be in Mediarium already, because custom formats are not in the file. If Mediarium does not find a name, it reports that for the profile and does not change the profile.
 
-For an indexer from the site list, use `kind: cardigann`, the `definitionId`, and the site's own settings under `settings:`. A password or cookie there can be `${NAME}` too. The names under `settings:` are checked against the site's own settings, so a typo stops the command like any other. (If Mediarium can't read the list of sites, they are sent on unchecked.) Newznab and Torznab indexers have no `settings:`.
+For an indexer from the site list, use `kind: cardigann`, the `definitionId`, and the site's own settings under `settings:`. A password or cookie there can be `${NAME}` too. Mediarium checks the names under `settings:` against the site's own settings, so a typo stops the command like any other. (If Mediarium cannot read the list of sites, it sends them without a check.) Newznab and Torznab indexers have no `settings:`.
 
-You can't change an indexer's `kind` and `definitionId` once it is added. The same goes for the `protocol` and `apiKey` of an indexer from the site list. To change them, remove the indexer and add it again. The file still accepts these fields, but for an indexer Mediarium already has, they are not compared or sent.
+You cannot change the `kind` and `definitionId` of an indexer after you add it. The same is true for the `protocol` and `apiKey` of an indexer from the site list. To change them, remove the indexer and add it again. The file still accepts these fields. For an indexer that Mediarium already has, it does not compare or send them.
 
 ## Start from what you have
 
@@ -84,9 +86,9 @@ You can't change an indexer's `kind` and `definitionId` once it is added. The sa
 docker exec -e MEDIARIUM_API_KEY=your-key mediarium /app/app config export -o /config/mediarium.yml
 ```
 
-An administrator makes the API key on the **Profile** page. The command writes the file inside the container, so use a folder that is mounted (`/config` is). Passwords and keys are never exported.
+An administrator makes the API key in **Settings > People and access > Security**, under **API keys**. The command writes the file inside the container, so use a folder that is mounted (`/config` is). Mediarium never exports passwords and keys.
 
-Open the file and **delete every line you do not want to control**. A line that is not in the file is left alone. A short file is a good file:
+Open the file and **delete every line you do not want to control**. Mediarium leaves alone anything that is not in the file. A short file is a good file:
 
 ```yaml
 settings:
@@ -108,18 +110,18 @@ debrid:
 
 ## Secrets
 
-An export writes `<secret>` where Mediarium has a password or key saved. It means "keep the one that is saved". If the file adds a new item and has `<secret>` for it, the password still has to be entered. The first line of the file, `formatVersion: 1`, is the version of the file format. Mediarium refuses a file from a newer version.
+An export writes `<secret>` where Mediarium has a password or key saved. It means "keep the one that is saved". If the file adds a new item and has `<secret>` for it, you must still enter the password. The line `formatVersion: 1` is the version of the file format. Mediarium refuses a file from a newer version.
 
-To use a real password or key, write it as `${NAME}`. When you apply the file, Mediarium replaces it with the environment variable `NAME`. So the secret never has to be in the file or in git. `${NAME:-fallback}` uses `fallback` when `NAME` is not set. A `${NAME}` with no value and no fallback stops the command before anything is changed.
+To use a real password or key, write it as `${NAME}`. When you apply the file, Mediarium replaces it with the value of the environment variable `NAME`. So the secret does not have to be in the file or in git. `${NAME:-fallback}` uses `fallback` when `NAME` is not set. A `${NAME}` with no value and no fallback stops the command before it changes anything.
 
 Mediarium accepts these values but never shows them back:
 
 - in `settings`: `tmdbApiKey`, `openSubtitlesApiKey`, `openSubtitlesUsername`, `openSubtitlesPassword`, `subdlApiKey`, `traktClientId` and `simklClientId`
 - `password` in `downloadClient` and `proxy`
 - `apiKey` in `debrid`
-- in the lists: the `password` of a Usenet server, the `apiKey` of an indexer (and the passwords of a site's `settings`), and the `token` of a media server
+- in the lists: the `password` of a Usenet server, the `apiKey` of an indexer (and the passwords of a site's `settings`), and the `token` and `apiKey` of a media server
 
-Because they can't be compared, they are sent again every time you apply.
+Mediarium cannot compare these values, so it sends them again every time you apply.
 
 ## See what would change, then apply
 
@@ -130,11 +132,11 @@ docker exec -e MEDIARIUM_API_KEY=your-key -e TRANSMISSION_PASSWORD=... mediarium
 
 `diff` (or `apply -n`) prints one line per difference, for example `settings.huntIntervalHours: 6 -> 12`, and changes nothing. `apply` makes the changes and prints what it did. If you run it again, it says there is nothing to change.
 
-- A name that is not one of Mediarium's settings (a typo) stops the command before anything is changed. The name is listed.
-- If Mediarium refuses a block, it reports it and still applies the other blocks. The exit code is then 1, so a script can tell.
-- A few things can't be done with an API key, for security (for example switching on pushed updates, `systemOptions.allowPush`). Mediarium says so. Do those on the Settings page.
+- A name that is not one of Mediarium's settings (a typo) stops the command before it changes anything. The command lists the name.
+- If Mediarium refuses a block, the command reports it and still applies the other blocks. The exit code is then 1, so a script can tell.
+- An API key cannot do a few things, for security (for example, switching on pushed updates with `systemOptions.allowPush`). Mediarium says so. Do those on the Settings page.
 
-Options for all three commands: `--url` (the address of your Mediarium; the default is `http://127.0.0.1:8264`, or `$MEDIARIUM_URL`) and `--key` (the API key; the default is `$MEDIARIUM_API_KEY`). Put options before the file name.
+Options for all three commands: `--url` (the address of your Mediarium) and `--key` (the API key; the default is `$MEDIARIUM_API_KEY`). The default address is `$MEDIARIUM_URL`. If that is not set, it is `http://127.0.0.1:` and the port Mediarium uses (8264 unless you changed it). Put options before the file name.
 
 Outside Docker, the same command is `mediarium config apply mediarium.yml` (the program file is the `app` binary).
 

@@ -76,7 +76,13 @@ func (s *Server) respondEReader(w http.ResponseWriter, u *auth.User, status int,
 // GET /api/auth/ereader
 func (s *Server) handleGetEReader(w http.ResponseWriter, r *http.Request) {
 	if u, ok := s.ereaderUser(w, r); ok {
-		s.respondEReader(w, u, http.StatusOK, nil)
+		s.respondEReader(w, u, http.StatusOK, func(p *ereaderPayload) {
+			if r.Header.Get("X-API-Key") != "" {
+				// The Kobo address keeps working after a key is revoked, so a
+				// key is told that it exists and never what it is.
+				p.Kobo.Path = ""
+			}
+		})
 	}
 }
 

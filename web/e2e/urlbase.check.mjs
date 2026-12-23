@@ -108,7 +108,7 @@ check(otherApps.includes(`${origin}${prefix}/radarr`), `the Other apps page show
 await shot('3-other-apps')
 
 // 7. Files that browsers fetch by themselves.
-for (const path of ['/manifest.webmanifest', '/push-sw.js', '/favicon.svg', '/fonts/HostGrotesk-Variable.ttf']) {
+for (const path of ['/manifest.webmanifest', '/push-sw.js', '/favicon.svg', '/fonts/HostGrotesk-Variable.woff2']) {
   const r = await context.request.get(`${origin}${prefix}${path}`)
   check(r.status() === 200, `${prefix}${path} answers 200 (got ${r.status()})`)
 }

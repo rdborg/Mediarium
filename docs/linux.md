@@ -26,7 +26,7 @@ id
 
 The last command prints your `uid` and `gid`. Those are your `PUID` and `PGID`.
 
-Do you want music too? Make the folder inside `/srv/data`. For example, run `sudo mkdir -p /srv/data/music` and `sudo chown $(id -u):$(id -g) /srv/data/music`. Then remove the `#` in front of `MUSIC_DIR=/data/music` in the compose file. Ebooks and audiobooks (`EBOOKS_DIR`, `AUDIOBOOKS_DIR`) work the same way. Nothing more needs mapping. To add one later, create the folder, add the line and run `docker compose up -d` again.
+Do you want music too? Make the folder inside `/srv/data`. Run `sudo mkdir -p /srv/data/music` and `sudo chown $(id -u):$(id -g) /srv/data/music`. Then remove the `#` in front of `MUSIC_DIR=/data/music` in the compose file. Ebooks and audiobooks (`EBOOKS_DIR`, `AUDIOBOOKS_DIR`) work the same way. Nothing more needs mapping. To add one later, create the folder, add the line and run `docker compose up -d` again.
 
 ## 3. Create the compose file and start
 

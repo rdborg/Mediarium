@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, isViewer, type CalendarEntry } from '../api'
 import { useAuth } from '../AuthContext'
 import CalendarGrid from '../components/CalendarGrid'
@@ -90,7 +91,7 @@ export default function Calendar() {
             </label>
             {filmsShown && (
               <label className="inline-field">
-                {t('Films')}
+                {t('Movies')}
                 <select value={film} onChange={(e) => patchUi({ film: e.target.value })}>
                   <option value="">{t('Every release')}</option>
                   <option value="cinema">{t('In cinemas')}</option>
@@ -99,7 +100,7 @@ export default function Calendar() {
               </label>
             )}
           </div>
-          {entries.length === 0 && <p style={{ color: 'var(--text-dim)' }}>{t('Nothing is scheduled yet. Monitored movies and shows appear here once their release or air dates are known.')}</p>}
+          {entries.length === 0 && <p style={{ color: 'var(--text-dim)', textWrap: 'balance' }}>{t('Nothing is scheduled yet. Monitored movies and shows appear here once their release or air dates are known.')} <Link to="/search">{t('Search for a movie or show')}</Link></p>}
           <CalendarGrid entries={shown} zone={zone} />
           <div className="cal-foot">
             {entries.some((e) => e.kind === 'episode' && e.airAt) && <ZonePicker pref={zonePref} onPick={pickZone} />}

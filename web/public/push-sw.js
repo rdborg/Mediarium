@@ -3,9 +3,11 @@
 // reached it answers a page that was asked for with a short "can't be reached"
 // page (offline.html) instead of the browser's own error. It also keeps the
 // built scripts and styles (the files under /assets/, whose names change with
-// their content) so the app opens fast. It never keeps a page, an API answer
-// or anything else: those come from the server each time, so the app never
-// shows stale data. Each build writes its own id and file list below (see
+// their content) so the app opens fast. It also keeps the finished pictures
+// the server sends from /api/img/ (posters, backdrops: the server marks them
+// immutable), because a phone empties its own picture cache often. It never
+// keeps a page or any other API answer: those come from the server each
+// time, so the app never shows stale data. Each build writes its own id and file list below (see
 // vite.config.ts), which changes this file and so makes browsers pick up the
 // new version.
 
@@ -20,6 +22,9 @@ const OFFLINE_CACHE = 'mediarium-offline-v1'
 const ASSET_CACHE = 'mediarium-assets-' + BUILD
 const ASSET_PREFIX = base + '/assets/'
 const OFFLINE_PAGE = base + '/offline.html'
+const IMG_CACHE = 'mediarium-img-v1'
+const IMG_PREFIX = base + '/api/img/'
+const IMG_MAX = 500 // pictures kept; the oldest go first
 const OFFLINE_FILES = [OFFLINE_PAGE, base + '/offline.js']
 
 self.addEventListener('install', (event) => {
@@ -71,6 +76,35 @@ async function asset(req) {
   return res
 }
 
+// A picture from /api/img/: from the saved copy if there is one, else from the
+// network. Only a finished picture is saved (the server marks it immutable;
+// the quick JPEG it sends while the AVIF is still being made is not), and only
+// when it was answered fine. The cache matches on the Accept header as the
+// server's Vary says, so a JPEG is never given to a page that asked for AVIF.
+async function picture(event) {
+  const req = event.request
+  let cache
+  try {
+    cache = await caches.open(IMG_CACHE)
+    const hit = await cache.match(req)
+    if (hit) return hit
+  } catch {
+    return fetch(req)
+  }
+  const res = await fetch(req)
+  if (res.status === 200 && res.type === 'basic' && /\bimmutable\b/.test(res.headers.get('Cache-Control') || '')) {
+    const copy = res.clone()
+    event.waitUntil(
+      cache
+        .put(req, copy)
+        .then(() => cache.keys())
+        .then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - IMG_MAX)).map((k) => cache.delete(k))))
+        .catch(() => undefined),
+    )
+  }
+  return res
+}
+
 // Makes sure the page for a missing server is saved. It is saved when the
 // worker installs; this tries again after a page loaded fine, in case that
 // first try failed (a slow start, a flaky connection).
@@ -111,6 +145,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(async () => (await caches.match(base + '/offline.js')) || Response.error()))
   } else if (req.method === 'GET' && new URL(req.url).origin === self.location.origin && new URL(req.url).pathname.startsWith(ASSET_PREFIX)) {
     event.respondWith(asset(req))
+  } else if (req.method === 'GET' && !req.headers.has('range') && new URL(req.url).origin === self.location.origin && new URL(req.url).pathname.startsWith(IMG_PREFIX)) {
+    event.respondWith(picture(event))
   }
 })
 

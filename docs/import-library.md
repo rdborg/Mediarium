@@ -1,6 +1,6 @@
 # Importing a library you already have
 
-If your movies and shows are already in folders, Mediarium can find them and add them to its library **without moving, renaming or deleting anything**. Only an administrator can do this. Coming from Radarr or Sonarr? [migrate.md](./migrate.md) brings over more than files (indexers, quality profiles and monitoring). This page is for a plain folder of media.
+If your movies and shows are already in folders, Mediarium can find them and add them to its library **without moving, renaming or deleting anything**. Only administrators can do this. Coming from Radarr or Sonarr? [migrate.md](./migrate.md) brings over more than files (indexers, quality profiles and monitoring). This page is for a plain folder of media.
 
 Open **Library** and press **Import existing** (or **Import what you already have** when the library is empty). The button opens the import for the tab you're on: Movies or TV. The same page is at `/import`, and `/import?kind=tv` opens it on TV shows.
 
@@ -13,16 +13,16 @@ Open **Library** and press **Import existing** (or **Import what you already hav
    - A new show gets the **Daily** numbering type when most of its files (at least three, and 60 percent or more) are named by date, and either the movie database calls the show a talk show or news, or none of the files has a season and episode number. Then searching and importing keep working by date. A show that is already in your library, or one whose numbering type you changed, keeps its type.
    - When the show lists several episodes on one day, a `Part 2` after the date says which. Without it, or when the day isn't listed, the file is left out and the report says so.
    - Episodes in a `Specials` folder (`S00E01`) count as season 0.
-   - Sample clips, extras folders and hidden files are skipped. One example is the `._Movie.mkv` stubs macOS leaves on a drive.
+   - Mediarium skips sample clips, extras folders and hidden files. One example is the `._Movie.mkv` stubs that macOS leaves on a drive.
    - Titles in any script work (Japanese, Chinese, Russian, Greek and so on). Two different titles of the same year are kept apart, and accents are ignored when titles are compared.
 2. **Review.** Every title shows what was found on disk and the match Mediarium picked, with a small **Movie** or **TV** tag. Confident matches are ticked.
    - When the choices include two shows with the same name, each gets its country or year after the title (Shameless (UK)). A folder named `Shameless (UK)` is matched to the UK one (see [Shows with the same name](./library.md#shows-with-the-same-name)).
    - A **Check match** row starts on the likeliest film. The same title and year come first (a film's original title counts, so `La vita è bella (1997)` finds Life Is Beautiful). Then come titles with the same year, so a folder named in another language or script still starts on the right film. Titles the movie database flags as adult never come before others.
-   - If a match is wrong, pick another from the list or press **Search...** and look it up by hand.
+   - If a match is wrong, pick another from the list or press **Search…** and look it up by hand.
    - Files Mediarium couldn't read are listed under the table.
    - The buttons above the table show just one kind of row: **Unmatched**, **Check match**, **Matched** or **Already in library**. This helps on a second pass over a big library.
-3. **Choose what happens next** (see below), or just press **Import**.
-4. **Confirm.** This answers in about a second, however many titles you chose. Every title is added to the library straight away with what the scan already knows: its name, year, the file, and the quality read from the file name. The titles show in the Library at once, with a "Getting details..." mark until their posters and summaries arrive.
+3. **Choose what happens next** (see [Nothing is downloaded by surprise](#nothing-is-downloaded-by-surprise)), or just press **Import**.
+4. **Confirm.** This takes about a second, however many titles you chose. Mediarium adds every title to the library at once, with what the scan already knows: the name, the year, the file and the quality that it read from the file name. The titles show in the Library right away, with a "Getting details…" mark until their posters and summaries arrive.
 
 ![The import review: the folder box, the switch to watch titles for better versions with what happens next, and a table of what was found on disk with the match for each](images/import-review.png)
 
@@ -34,7 +34,7 @@ The quality (for example `WEBDL-1080p`) is read from each file name, for movies 
 
 ## Anime numbered by TheTVDB seasons
 
-Sonarr counts some anime in far more seasons than the movie database does. One Piece is 23 seasons in Sonarr and one long season in the movie database. So a file named `One Piece - S23E10 - 1100 - Title.mkv` has no season 23 episode 10 to go to. Mediarium reads the number counted from the first episode (the `1100`) from the file name. It also reads it from names that only carry that number, such as `[Group] One Piece - 1100 [1080p].mkv`. For an anime it then puts the file on that episode of the show's own order, the same order **Episode numbering: Anime** uses. A new show that the movie database calls Japanese animation is set to Anime when it is imported. If TheXEM or the anime lists (sites that map anime episode numbers between databases) are already known for the show, a file without that number is placed through them too.
+Sonarr counts some anime in far more seasons than the movie database does. For example, One Piece has 23 seasons in Sonarr and one long season in the movie database. So a file named `One Piece - S23E10 - 1100 - Title.mkv` has no season 23 episode 10 to go to. Mediarium reads the number counted from the first episode (the `1100`) from the file name. It also reads it from names that only carry that number, such as `[Group] One Piece - 1100 [1080p].mkv`. For an anime it then puts the file on that episode of the show's own order, the same order **Episode numbering: Anime** uses. A new show that the movie database calls Japanese animation is set to Anime when it is imported. If TheXEM or the anime lists (sites that map anime episode numbers between databases) are already known for the show, a file without that number is placed through them too.
 
 Files that carry only the TheTVDB season and episode, as Sonarr names them (`One Piece - S22E41 - Title.mkv` in a `Season 22` folder), are placed too, for a show set to Anime. Mediarium tries these rules in this order, and only uses one when the answer is certain:
 
@@ -63,14 +63,14 @@ After you confirm, the server fills in the rest, a few titles at a time: poster,
 
 ## Nothing is downloaded by surprise
 
-An import adds the titles **without monitoring** and set to **leave what you have alone**. Nothing is searched for or downloaded, whatever your quality profile says. Two switches on the review page change that, and the text under them says what will happen.
+An import adds the titles **without monitoring** and set to **leave what you have alone**. Mediarium searches for nothing and downloads nothing, whatever your quality profile says. Two switches on the review page change that. The text under each switch says what will happen.
 
 - **Watch these titles for new episodes and better versions** (for movies: **for better versions**). On, the titles are monitored and no longer left alone. A show picks up new episodes as they come out, and files below your quality profile's target can be replaced when the profile allows better versions. Off, Mediarium never replaces your files.
 - **Also look for missing episodes** (shows only). On, the episodes of an imported show that aren't on your disk are wanted, so Mediarium searches for them and downloads them, and picks up new episodes as they come out. The show is monitored, but its files are only replaced if the first switch is on too. Off, missing episodes stay missing.
 
 A show or movie that was in the library before the import keeps its monitoring. You can change a single title later on its page, under **Better versions**.
 
-Automation starts looking after the details are in, because a show has no episode list until then.
+Automation starts after the details are in, because a show has no episode list before that.
 
 ### Start monitoring afterwards
 
@@ -95,7 +95,7 @@ An imported title's **added date is the date of its file** (for a show, its newe
 
 ## Where the numbers come from
 
-Getting details takes one request to the movie database per movie, and one for the show plus one for each season of a show (the seasons are asked for at the same time). Mediarium works on five titles at once. Confirming never waits for these requests.
+Getting details takes one request to the movie database for each movie. For a show, it takes one request for the show and one for each season (Mediarium asks for the seasons at the same time). Mediarium works on five titles at once. Confirming never waits for these requests.
 
 ## For scripts
 

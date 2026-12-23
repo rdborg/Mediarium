@@ -41,7 +41,8 @@ const (
 	stepProtocol
 	stepDebrid
 	stepSeeders
-	stepFirst // equal in everything: the one found first stays
+	stepSmaller // equal in everything else: the profile prefers the smaller file
+	stepFirst   // equal in everything: the one found first stays
 )
 
 // rankStepOf finds the first step in which hi is ahead of lo. Both are
@@ -73,6 +74,8 @@ func rankStepOf(profile quality.Profile, hi *indexers.Result, lo *indexers.Resul
 		return stepDebrid, hk, lk
 	case hi.SeedersKnown && lo.SeedersKnown && hi.Seeders > lo.Seeders:
 		return stepSeeders, hk, lk
+	case profile.PreferSmallest && newerSameName(hi, lo) == nil && attrEqual(hi, lo) && smallerThan(hi, lo):
+		return stepSmaller, hk, lk
 	}
 	return stepFirst, hk, lk
 }
@@ -103,6 +106,8 @@ func whyAboveNext(profile quality.Profile, hi, lo *indexers.Result) releaseReaso
 		text = "It ranks above the next release because your settings put its protocol first."
 	case stepSeeders:
 		text = fmt.Sprintf("It ranks above the next release because it has more seeders: %d against %d.", hi.Seeders, lo.Seeders)
+	case stepSmaller:
+		text = "It ranks above the next release because the two are equal in every other way and this profile prefers the smallest file."
 	default:
 		text = "It ranks above the next release because the two are equal and it was found first."
 	}
@@ -132,7 +137,13 @@ func setRankNotes(payloads []searchResultPayload, found []indexers.Result, profi
 		if keys[i] != keys[j] {
 			return keys[i].above(keys[j])
 		}
-		return preferOver(&found[j], &found[i])
+		if preferOver(&found[j], &found[i]) {
+			return true
+		}
+		if profile.PreferSmallest && newerSameName(&found[i], &found[j]) == nil && attrEqual(&found[i], &found[j]) {
+			return smallerThan(&found[i], &found[j])
+		}
+		return false
 	})
 	for n, i := range order {
 		if n+1 < len(order) {

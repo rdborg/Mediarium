@@ -12,7 +12,7 @@ Find it under **Settings > Downloading > VPN and proxy**. It's optional. Nothing
 
 ## Add a connection
 
-1. Pick your provider in **Add a VPN connection**. The list is in alphabetical order, from AirVPN to Windscribe, with **Your own WireGuard server** and **Not listed / any other provider** at the end. Choosing a provider shows short steps for getting its WireGuard file and a link to the provider's own page. It also shows a warning if that provider has something that trips people up. For Mullvad and Surfshark, every customer gets the same DNS servers, so Mediarium fills those in. It never touches your keys. Every provider ends up with the same fields. If yours isn't on the list, pick **Not listed** and carry on from step 3. The [provider list](#providers-and-where-to-get-the-file) below says what each one needs.
+1. Pick your provider in **Add a VPN connection**. The list is in alphabetical order, from AirVPN to Windscribe, with **Your own WireGuard server** and **Not listed / any other provider** at the end. When you choose a provider, the page shows short steps for getting its WireGuard file and a link to the provider's own page. It also shows a warning if that provider has something that trips people up. Mullvad and Surfshark give every customer the same DNS servers, so Mediarium fills those in. It never touches your keys. Every provider ends up with the same fields. If yours is not on the list, pick **Not listed / any other provider** and carry on from step 3. The [provider list](#providers-and-where-to-get-the-file) below says what each one needs.
 2. Get your WireGuard details from your provider, using the steps and link on the page. Mediarium never asks for your VPN account login. You copy the values from your provider's own page.
 3. The quickest way is to paste your whole WireGuard `.conf` file into **Paste your .conf file**, or press **Or choose the file**. Every field below is filled in from it, including the preshared key, DNS servers and allowed IPs. Only the first `[Peer]` is used. Or fill in the form by hand:
 
@@ -93,7 +93,7 @@ While a connection is switched on but not working, torrents wait instead of conn
 
 A torrent that started without a VPN doesn't keep going from your home address once a VPN connects, or once the kill switch is switched on while none is connected (or a switched-on VPN is down). Within about a minute it is stopped with "the VPN connection changed" (a torrent that was only seeding just stops seeding). Press **Retry** to carry on through the VPN.
 
-**The "Torrenting without a VPN" notice.** The dashboard warns when you have a torrent indexer and no VPN is connected. If your torrent client already runs behind a VPN of its own (a Gluetun container, for example), press **My download client is already behind a VPN** on the notice, or switch the same option on here under **Settings > Downloading > VPN and proxy**. The notice then stays away (administrators only). Switch the option off to show it again. The notice is also left out by itself when the built-in torrent client is off and your torrents go to an external client, since Mediarium doesn't connect to any peers then. In scripts it is `vpnNoticeAcknowledged` in `/api/settings` (setting `vpn.notice_acknowledged`).
+**The "Torrenting without a VPN" notice.** The dashboard warns you when you have a torrent indexer and no VPN is connected. Your torrent client may already run behind a VPN of its own (a Gluetun container, for example). If so, press **My download client is already behind a VPN** on the notice, or switch the same option on under **Settings > Downloading > VPN and proxy**. The notice then stays away (administrators only). Switch the option off to show it again. Mediarium also leaves the notice out by itself when the built-in torrent client is off and your torrents go to an external client, because Mediarium connects to no peers then. In scripts, the option is `vpnNoticeAcknowledged` in `/api/settings` (setting `vpn.notice_acknowledged`).
 
 **Check my IP address** appears while connected. It makes a real request through the tunnel and shows the public address the internet sees, so you can check that it is your VPN's address and not your own.
 
@@ -124,10 +124,10 @@ When a host name has both kinds of address and your container can reach IPv6, Me
 
 ### Speed
 
-The built-in VPN runs entirely inside Mediarium, so it needs no special container rights. The tunnel itself is fast (well over 100 MB/s on a home server). What sets the speed is the path to the VPN server. The further away it is, the more an occasional lost packet slows each connection down. Mediarium's tunnel uses CUBIC (the same way of handling loss that Linux uses), so a connection recovers from a loss quickly. Two things help most:
+The built-in VPN runs entirely inside Mediarium, so it needs no special container rights. The tunnel itself is fast (well over 100 MB/s on a home server). The path to the VPN server sets the speed. The further away the server is, the more an occasional lost packet slows each connection. Mediarium's tunnel uses CUBIC (the way Linux handles loss), so a connection recovers from a loss quickly. Two things help most:
 
 - **A VPN server near you.** Pick one in your own country or the next one over.
-- **More peers for torrents.** Behind a VPN, other peers can only connect to you through a forwarded port, and most providers don't forward one. Then only the peers you reach yourself count, and a torrent with few peers stays slow. A download client outside Mediarium also gets peers that connect to it, which is why it can be faster on the same line.
+- **More peers for torrents.** Behind a VPN, other peers can connect to you only through a forwarded port, and most providers do not forward one. Then only the peers you reach yourself count, and a torrent with few peers stays slow. A download client outside Mediarium also gets peers that connect to it, so it can be faster on the same line.
 
 ## The kill switch
 

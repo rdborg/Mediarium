@@ -90,8 +90,7 @@ export default function ArchiverSettingsCard() {
         <Icon name="warning" size={18} />
         <div>
           <p>{t("Downloading from YouTube may break YouTube's terms of service.")}</p>
-          <p>{t('You are responsible for what you download')}</p>
-          <p>{t('and for having the right to keep it.')}</p>
+          <p>{t('You are responsible for what you download and for having the right to keep it.')}</p>
           <p>{t('Mediarium does not include yt-dlp.')}</p>
         </div>
       </div>

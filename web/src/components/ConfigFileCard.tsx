@@ -165,7 +165,7 @@ export default function ConfigFileCard() {
         </button>
       </div>
       <div style={{ marginTop: 10 }}>
-        <Switch
+        <Switch showState
           checked={replace}
           onChange={(v) => {
             setReplace(v)

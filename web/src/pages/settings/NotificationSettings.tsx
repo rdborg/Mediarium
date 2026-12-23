@@ -25,6 +25,7 @@ const EVENTS: { key: string; label: string; hint: string }[] = [
   { key: 'subtitle', label: t('Subtitles'), hint: t('A subtitle was downloaded') },
   { key: 'health', label: t('Something is wrong'), hint: t('Your Usenet provider or an indexer stopped working, for example because a subscription expired') },
   { key: 'update', label: t('New version'), hint: t('A new version of Mediarium is available') },
+  { key: 'request', label: t('Requests'), hint: t('Someone asked for a movie, show, artist or book.') },
   { key: 'digest', label: t('Weekly summary'), hint: t('A short summary once a week of what arrived, what failed and what is still missing') },
   { key: 'clientdown', label: t('Download client down'), hint: t('A download client cannot be reached, for example because it stopped or the network is down') },
   { key: 'clientup', label: t('Download client back'), hint: t('A download client that was down can be reached again') },
@@ -69,7 +70,7 @@ const TAGLINE: Record<string, string> = {
   apprise: t('Pass messages to an Apprise server, which can reach dozens of services.'),
 }
 
-const DEFAULT_EVENTS = ['imported', 'failed', 'health', 'update']
+const DEFAULT_EVENTS = ['imported', 'failed', 'health', 'update', 'request']
 
 // What one form holds while you fill it in: not saved anywhere until you press
 // Add (or Save changes).

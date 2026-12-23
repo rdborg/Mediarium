@@ -237,6 +237,9 @@ type profilePayload struct {
 	// ScoreBeforeSubQuality: inside one quality group the custom-format score
 	// counts before the built-in quality order.
 	ScoreBeforeSubQuality bool `json:"scoreBeforeSubQuality"`
+	// PreferSmallest: among releases equal in every other way, the smallest
+	// file is taken.
+	PreferSmallest bool `json:"preferSmallest"`
 }
 
 type formatScorePayload struct {
@@ -295,7 +298,7 @@ func toProfilePayload(p quality.Profile, inUse int) profilePayload {
 	return profilePayload{ID: p.ID, Name: p.Name, Allowed: allowed, Cutoff: string(p.Cutoff), UpgradeAllowed: p.UpgradeAllowed,
 		MustContain: must, MustNotContain: mustNot, Preferred: prefs, Fallback: fallback, InUse: inUse, MaxSizeGB: p.MaxSizeGB,
 		FormatScores: scores, MinFormatScore: p.MinFormatScore, CutoffFormatScore: p.CutoffFormatScore, NoSeasonPacks: p.NoSeasonPacks,
-		SkipBadReleases: p.SkipBadReleases, ScoreBeforeSubQuality: p.ScoreBeforeSubQuality, QualityOrder: toQualityItemPayloads(p.QualityOrder)}
+		SkipBadReleases: p.SkipBadReleases, ScoreBeforeSubQuality: p.ScoreBeforeSubQuality, PreferSmallest: p.PreferSmallest, QualityOrder: toQualityItemPayloads(p.QualityOrder)}
 }
 
 type profileRequest struct {
@@ -327,6 +330,9 @@ type profileRequest struct {
 	// ScoreBeforeSubQuality: off for a new profile when left out; left out, an
 	// update keeps the saved one.
 	ScoreBeforeSubQuality *bool `json:"scoreBeforeSubQuality"`
+	// PreferSmallest: off for a new profile when left out; left out, an update
+	// keeps the saved one.
+	PreferSmallest *bool `json:"preferSmallest"`
 }
 
 func (req profileRequest) toProfile(id int64) quality.Profile {
@@ -367,6 +373,7 @@ func (req profileRequest) toProfile(id int64) quality.Profile {
 	}
 	p.SkipBadReleases = req.SkipBadReleases == nil || *req.SkipBadReleases
 	p.ScoreBeforeSubQuality = req.ScoreBeforeSubQuality != nil && *req.ScoreBeforeSubQuality
+	p.PreferSmallest = req.PreferSmallest != nil && *req.PreferSmallest
 	return p
 }
 
@@ -428,7 +435,7 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p := req.toProfile(id)
-	if req.QualityOrder == nil || req.Fallback == nil || req.MaxSizeGB == nil || req.FormatScores == nil || req.MinFormatScore == nil || req.CutoffFormatScore == nil || req.NoSeasonPacks == nil || req.SkipBadReleases == nil || req.ScoreBeforeSubQuality == nil {
+	if req.QualityOrder == nil || req.Fallback == nil || req.MaxSizeGB == nil || req.FormatScores == nil || req.MinFormatScore == nil || req.CutoffFormatScore == nil || req.NoSeasonPacks == nil || req.SkipBadReleases == nil || req.ScoreBeforeSubQuality == nil || req.PreferSmallest == nil {
 		saved, err := s.QualityRepo.Get(id)
 		if err != nil {
 			writeProfileError(w, err)
@@ -460,6 +467,9 @@ func (s *Server) handleUpdateProfile(w http.ResponseWriter, r *http.Request) {
 		}
 		if req.ScoreBeforeSubQuality == nil {
 			p.ScoreBeforeSubQuality = saved.ScoreBeforeSubQuality
+		}
+		if req.PreferSmallest == nil {
+			p.PreferSmallest = saved.PreferSmallest
 		}
 	}
 	if err := s.keepKnownFormats(&p); err != nil {

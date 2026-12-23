@@ -107,7 +107,7 @@ export default function TorrentOptionsPanel({ listenPort, variant = 'activity' }
       )}
       {variant === 'settings' && (
         <div className="torrent-options" style={{ borderTop: 0, marginTop: 0, paddingTop: 0 }}>
-          <Switch
+          <Switch showState
             checked={opts.portMapping.enabled}
             disabled={busy}
             onChange={(on) => void save({ portMapping: on }, on ? t('Mediarium will ask the router to open the port.') : t('Mediarium will not ask the router.'))}
@@ -116,14 +116,14 @@ export default function TorrentOptionsPanel({ listenPort, variant = 'activity' }
             learnMore="downloads#opening-the-port-on-your-router"
             description={t('Asks the router with UPnP, then NAT-PMP, so peers can connect to you. It is never used with a VPN or proxy.')}
           />
-          <Switch
+          <Switch showState
             checked={opts.allowLocalAddresses}
             disabled={busy}
             onChange={(on) => void save({ allowLocalAddresses: on }, t('Saved. It applies when Mediarium restarts.'))}
             label={t('Let torrents use trackers on my own network')}
             description={t('Off by default: a torrent can name any tracker or web seed, and one on your home network or this computer could be used to reach things there. Turn it on only if you run a tracker or web seed at home. Applies when Mediarium restarts.')}
           />
-          <Switch
+          <Switch showState
             checked={opts.seedFromLibrary}
             disabled={busy}
             onChange={(on) => void save({ seedFromLibrary: on }, t('Saved. It applies to torrents you add from now on.'))}
@@ -132,7 +132,7 @@ export default function TorrentOptionsPanel({ listenPort, variant = 'activity' }
             learnMore="downloads#seed-from-the-library"
             description={t('After the import, the torrent seeds from the file in your library and the extra copy in the downloads folder is removed. A hardlinked import already needs no extra space.')}
           />
-          <Switch
+          <Switch showState
             checked={opts.sequentialDefault}
             disabled={busy}
             onChange={(on) => void save({ sequentialDefault: on }, t('Saved.'))}
@@ -141,7 +141,7 @@ export default function TorrentOptionsPanel({ listenPort, variant = 'activity' }
             learnMore="downloads#download-in-order"
             description={t('First piece to last, so a video can be played while it downloads. Each torrent can choose for itself under Details.')}
           />
-          <Switch
+          <Switch showState
             checked={opts.skipJunk}
             disabled={busy}
             onChange={(on) => void save({ skipJunk: on }, t('Saved.'))}
@@ -150,7 +150,7 @@ export default function TorrentOptionsPanel({ listenPort, variant = 'activity' }
             learnMore="downloads#choosing-files"
             description={t('Sample clips and .nfo, .txt, .exe and .url files are not downloaded.')}
           />
-          <Switch
+          <Switch showState
             checked={opts.packOnlyWanted}
             disabled={busy}
             onChange={(on) => void save({ packOnlyWanted: on }, t('Saved.'))}

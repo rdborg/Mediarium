@@ -123,7 +123,7 @@ func buildMediaServer(req mediaServerRequest, base mediaservers.Server) (mediase
 	if strings.TrimSpace(req.Kind) != "" {
 		kind, ok := mediaservers.ParseKind(req.Kind)
 		if !ok {
-			return out, fmt.Errorf("Unknown media server type %q. Use Plex, Jellyfin, Emby, Silo, Audiobookshelf, Kavita or Webhook.", req.Kind)
+			return out, fmt.Errorf("Unknown media server type %q. Use Plex, Jellyfin, Emby, Silo, tofa, Audiobookshelf, Kavita or Webhook.", req.Kind)
 		}
 		out.Kind = kind
 	}

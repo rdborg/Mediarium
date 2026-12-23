@@ -99,7 +99,7 @@ export default function PlexWatchlistCard() {
               discover: <Link to="/discover">{t('Discover')}</Link>,
             })}
           </p>
-          <Switch
+          <Switch showState
             checked={st.autoAdd}
             disabled={busy}
             onChange={(v) => void run(async () => setSt(await api.setPlexWatchlist(v)))}

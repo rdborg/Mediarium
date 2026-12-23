@@ -363,7 +363,7 @@ func (s *Server) grabFromSearchTV(w http.ResponseWriter, r *http.Request, req gr
 		return
 	}
 	if !ok {
-		if !s.mayAddNew(w, r, auth.PermTV) {
+		if !s.mayAddNew(w, r, auth.PermTV) || !s.mayAskForAge(w, r, "tv", match.TMDBID) {
 			return
 		}
 		userID, byline := requester(r)

@@ -77,7 +77,7 @@ func (s *Server) cleanupWorkDir(dir string, protocol indexers.Protocol) {
 		return
 	}
 	if isClientView(dir) {
-		s.afterClientImport(dir)
+		s.afterClientImport(dir, protocol)
 	}
 	s.removeWorkDir(dir)
 }

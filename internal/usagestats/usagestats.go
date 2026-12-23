@@ -44,7 +44,7 @@ type Payload struct {
 var (
 	MediaKinds = []string{"movies", "tv", "music", "ebooks", "audiobooks"}
 	Features   = []string{"usenet", "torrents", "vpn", "proxy", "debrid", "download-client", "irc", "import-lists", "requests", "sso", "passkeys", "kobo", "notifications", "subtitles"}
-	Servers    = []string{"plex", "jellyfin", "emby", "audiobookshelf", "kavita", "silo", "webhook"}
+	Servers    = []string{"plex", "jellyfin", "emby", "audiobookshelf", "kavita", "silo", "tofa", "webhook"}
 	Arches     = []string{"amd64", "arm64", "other"}
 
 	CoresBands    = []string{"1-2", "3-4", "5-8", "9-16", "17+"}

@@ -15,7 +15,7 @@ test('deleting files is never ticked by default', () => {
     for (const usage of [null, { files: 0, bytes: 0 }, { files: 4, bytes: 5e9 }]) {
       const o = removeOption(noun, usage)
       assert.equal(o.defaultChecked, false)
-      assert.match(String(o.warning), new RegExp(`this ${noun} will be deleted for good`))
+      assert.match(String(o.warning), new RegExp(`this ${noun} will be deleted permanently`))
     }
   }
 })

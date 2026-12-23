@@ -218,7 +218,7 @@ func registerMovie(tx *sql.Tx, batchID int64, opts ImportOptions, e ImportEntry,
 	}
 	known := err == nil
 	if e.DuplicateOf != "" {
-		note := fmt.Sprintf("Same film as another folder in this import. The copy in use is %s.", e.DuplicateOf)
+		note := fmt.Sprintf("Same movie as another folder in this import. The copy in use is %s.", e.DuplicateOf)
 		return recordImportItem(tx, batchID, e, 0, ImportDuplicate, ImportDone, note, nil, false)
 	}
 	if known && Status(status) == StatusDownloaded {

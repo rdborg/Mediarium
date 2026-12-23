@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"unicode"
 )
 
 // The first-run setup rule.
@@ -90,7 +91,10 @@ const adminAPIKeyMin = 32
 // page stays open as if none were set. main calls it once at start, before the
 // server listens.
 func (s *Server) CreateAdminFromEnv() {
-	username, password, key := strings.TrimSpace(s.cfg.AdminUsername), s.cfg.AdminPassword, s.cfg.AdminAPIKey
+	// The key is sent in a header, and a header loses the spaces and line breaks
+	// around its value on the way in, so a key kept with them (a .env file saved
+	// with Windows line endings) could never match what a client sends.
+	username, password, key := strings.TrimSpace(s.cfg.AdminUsername), s.cfg.AdminPassword, strings.TrimSpace(s.cfg.AdminAPIKey)
 	if username == "" && password == "" && key == "" {
 		return
 	}
@@ -103,6 +107,9 @@ func (s *Server) CreateAdminFromEnv() {
 	}
 	if problem == "" && key != "" && len(key) < adminAPIKeyMin {
 		problem = fmt.Sprintf("MEDIARIUM_ADMIN_API_KEY needs at least %d characters.", adminAPIKeyMin)
+	}
+	if problem == "" && strings.ContainsFunc(key, unicode.IsControl) {
+		problem = "MEDIARIUM_ADMIN_API_KEY can't hold line breaks or other control characters, because a client could not send it in a header."
 	}
 	if problem != "" {
 		slog.Warn("first-run setup: the MEDIARIUM_ADMIN_ variables were not used", "problem", problem)

@@ -436,7 +436,7 @@ export default function Dashboard() {
   const unreadErrors = useUnreadErrors(admin)
 
   // One failed refresh must not replace a dashboard that is already showing.
-  if (error && !data) return <p className="error-text">{error}</p>
+  if (error && !data) return <p className="error-text">{error} <button onClick={loadDashboard}>{t('Try again')}</button></p>
   if (!data) {
     return (
       <div className="dashboard">

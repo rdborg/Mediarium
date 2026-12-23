@@ -1,8 +1,8 @@
 # Move from Radarr, Sonarr, Prowlarr, SABnzbd and other apps
 
-Already running Radarr, Sonarr, Prowlarr, SABnzbd or NZBGet, on a Synology NAS or anywhere else? Mediarium can copy your setup over, so you don't have to type it all again. It moves no files. Your movies and shows stay where they are. The page is **Settings > System > Move from other apps**, and only administrators can open it. You can also bring over Jackett, NZBHydra2, Overseerr/Jellyseerr, Ombi, Bazarr, Medusa and SickChill (see the table below).
+Already running Radarr, Sonarr, Prowlarr, SABnzbd or NZBGet, on a Synology NAS or anywhere else? Mediarium can copy your setup over, so you do not have to enter it all again. It moves no files. Your movies and shows stay where they are. The page is **Settings > System > Move from other apps**, and only administrators can open it. You can also bring over Jackett, NZBHydra2, Overseerr/Jellyseerr, Ombi, Bazarr, Medusa and SickChill (see the table below).
 
-It is **read-only on the other side**. Every request Mediarium sends to the other apps is a plain `GET` (a read). The one exception is NZBGet, which only takes JSON-RPC requests sent with `POST`. There Mediarium calls only the read-only methods `version` and `config`. Nothing in those apps is changed, so you can run Mediarium next to them and switch over when you are ready.
+Mediarium only **reads** from the other apps. Every request that Mediarium sends to them is a plain `GET` (a read). The one exception is NZBGet, which only takes JSON-RPC requests sent with `POST`. For NZBGet, Mediarium calls only the read-only methods `version` and `config`. Mediarium changes nothing in those apps, so you can run it next to them and switch over when you are ready.
 
 ## Contents
 
@@ -39,7 +39,7 @@ It is **read-only on the other side**. Every request Mediarium sends to the othe
 
 **No search is started** for anything imported. Monitored titles with no file yet are picked up by Mediarium's regular automatic search, like any other wanted title (see [Running both side by side](#running-both-side-by-side) to avoid downloading things twice), or you can search them yourself.
 
-**Running it again is safe.** An import never adds something twice: movies and shows are matched by TMDB id, indexers by address (or site), and Usenet servers by host and username. Running it again only adds what's new, and links files that weren't found the first time (after you fix the folder mapping, for example).
+**Running it again is safe.** An import never adds something twice: movies and shows are matched by TMDB id, indexers by address (or site), and Usenet servers by host and username. Running it again only adds what is new, and links files that Mediarium did not find the first time (after you fix the folder mapping, for example).
 
 ## Before you start
 
@@ -68,7 +68,7 @@ You need each app's address and its **API key**, for the apps you want to import
 | NZBHydra2 | `http://<nas-ip>:5076` | **Config → Main → Security → API key** (and tick "Enable API key" if it's off). Enter the address without `/api`. |
 | NZBGet | `http://<nas-ip>:6789` | No API key. NZBGet uses a **username and password** (**Settings → Security → ControlUsername / ControlPassword**; the defaults are `nzbget` and `tegbzn6789`). |
 
-If you gave an app a **URL base** (for example `/radarr`), include it: `http://192.168.1.20:7878/radarr`. The quickest way to get the right address is to open the app in your browser and copy what the address bar shows, up to the port (and URL base).
+If you gave an app a **URL base** (for example `/radarr`), include it: `http://192.168.1.20:7878/radarr`. The quickest way to get the right address is to open the app in your browser and copy the address bar, up to the port (and URL base).
 
 ## Step 2: Preview
 
@@ -125,7 +125,7 @@ Under **3. What will be imported**, each app has a card with a tick box. Untick 
 
 You can keep the old apps running while you get used to Mediarium.
 
-- **Avoid downloading things twice.** Radarr/Sonarr and Mediarium would both search for monitored titles that have no file. Until you switch, either turn off **Automatic searching and downloading** in Mediarium (Settings > Finding releases > Automatic searching; the Import step has the same switch, **Pause automatic searching while I test**), or unmonitor those titles in one of the two apps.
+- **Avoid downloading things twice.** Radarr/Sonarr and Mediarium would both search for monitored titles that have no file. Until you switch, either turn off **Automatic searching and downloading** in Mediarium (**Search and download automatically** under Settings > Finding releases > Automatic searching; the Import step has the same switch, **Pause automatic searching while I test**), or unmonitor those titles in one of the two apps.
 - **Files downloaded by Radarr or Sonarr after the import** aren't known to Mediarium yet. Run the import again (it only adds what's new), or use **Import existing** on the Library page ([import-library.md](./import-library.md)).
 - Mediarium downloads with its own built-in Usenet and torrent downloaders into its own downloads folder, not through SABnzbd. Both use connections from your Usenet provider's limit, so if downloads fail with "too many connections", lower the connections in one of them.
 
@@ -139,7 +139,7 @@ When Mediarium does everything you need, run the import once more to pick up any
 - **"the API key was not accepted"**: copy the key again from the place in [Step 1](#step-1-find-the-addresses-and-api-keys). For SABnzbd, use the API Key, not the NZB Key.
 - **"this address is Sonarr, not Radarr"**: the addresses are swapped.
 - **"answered 404"**: check the URL base (the part after the port, if you set one in the app).
-- **Many titles "folder not found"**: the folder mapping is wrong, or the folder isn't mounted into Mediarium's container. The root folder list in the preview shows where each root folder ends up.
+- **Many titles say "folder not found"**: the folder mapping is wrong, or the folder isn't mounted into Mediarium's container. The root folder list in the preview shows where each root folder ends up.
 - **Episodes left out** ("aren't listed on TMDB for this show"): TMDB and TheTVDB sometimes number seasons differently (common with anime and long-running shows). For an anime, a file whose name carries the episode number counted from the start of the show (`One Piece - S23E10 - 1100`) is placed on that episode instead, see [Anime numbered by TheTVDB seasons](./import-library.md#anime-numbered-by-thetvdb-seasons). The other files stay on disk, and Mediarium doesn't track them.
 
 ## API

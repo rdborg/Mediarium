@@ -4,6 +4,7 @@ import { plural, t } from '../i18n'
 import { applyTrashSizes, type SizeChange } from '../trashSizes'
 import { useConfirm } from './ConfirmProvider'
 import Switch from './Switch'
+import InfoTip from './InfoTip'
 import { useToast } from './Toast'
 import TipLabel from './TipLabel'
 import Collapsible from './Collapsible'
@@ -158,7 +159,7 @@ function SizeTableEditor({ kind, onEnabled }: { kind: Kind; onEnabled: (on: bool
         onChange={setEnabled}
         disabled={!saved || busy}
         label={t('Use these size limits')}
-        description={t('Off, the numbers below do nothing. Runtimes come from TMDB; when one is missing, a film counts as {film} minutes and an episode as 45.', { film: FILM_MINUTES })}
+        description={t('Off, the numbers below do nothing. Runtimes come from TMDB; when one is missing, a movie counts as {film} minutes and an episode as 45.', { film: FILM_MINUTES })}
         showState
       />
       <div className="size-trash">
@@ -202,9 +203,9 @@ function SizeTableEditor({ kind, onEnabled }: { kind: Kind; onEnabled: (on: bool
           <thead>
             <tr>
               <th style={{ textAlign: 'left' }}>{t('Quality')}</th>
-              <th style={{ textAlign: 'left' }}><TipLabel text={t('Releases smaller than this are skipped. A film of 2 hours at 4 MB a minute comes to about 0.5 GB.')}>{t('Smallest (MB a minute)')}</TipLabel></th>
+              <th style={{ textAlign: 'left' }}><TipLabel text={t('Releases smaller than this are skipped. A movie of 2 hours at 4 MB a minute comes to about 0.5 GB.')}>{t('Smallest (MB a minute)')}</TipLabel></th>
               <th style={{ textAlign: 'left' }}><TipLabel text={t('Releases bigger than this are skipped. Leave it empty for no upper limit, which is usual for remuxes and 4K.')}>{t('Largest (MB a minute)')}</TipLabel></th>
-              <th style={{ textAlign: 'left' }}>{t('For a film of {n} minutes', { n: FILM_MINUTES })}</th>
+              <th style={{ textAlign: 'left' }}>{t('For a movie of {n} minutes', { n: FILM_MINUTES })}</th>
             </tr>
           </thead>
           <tbody>
@@ -290,7 +291,7 @@ export default function SizeLimitsCard() {
     <section className="card size-limits span-all">
       <h2><TipLabel help="quality#size-limits-per-quality">{t('Size limits')}</TipLabel></h2>
       <p style={{ color: 'var(--text-dim)' }}>
-        {t("The smallest and largest release to take for each quality, in megabytes for each minute of the film or episode. A release outside them is skipped by automatic searches and marked in the list when you search yourself; you can still pick it by hand. They come on top of the built-in minimums and a profile's largest size: the tightest one wins. A release that doesn't say its size always passes, and a season pack is only checked against the smallest.")}
+        {t("The smallest and largest release to take for each quality, in megabytes for each minute of the movie or episode. A release outside them is skipped by automatic searches. When you search yourself, it is marked in the list, and you can still pick it by hand.")} <InfoTip text={t("These limits come on top of the built-in minimums and a profile's largest size. The tightest one wins. A release that doesn't say its size always passes. A season pack is only checked against the smallest.")} />
       </p>
       <p style={{ color: 'var(--text-dim)' }}>{t('Movies and TV each have their own table, so the TRaSH sizes for one never change the other.')}</p>
       <Switch
@@ -301,7 +302,7 @@ export default function SizeLimitsCard() {
         description={t('Skips releases that are much smaller than a real release of that quality should be (fakes and samples). Turn it off if you have short shows or small encodes.')}
         showState
       />
-      <Collapsible id="size-limits" label={t('Size limits')} summary={summary}>
+      <Collapsible id="size-limits" label={t('Limits per quality')} showLabel summary={summary}>
       <div className="seg" role="tablist" aria-label={t('Size limits')} style={{ marginBottom: 14 }}>
         {tabs.map((tab) => (
           <button key={tab.id} id={`size-tab-${tab.id}`} role="tab" aria-selected={kind === tab.id} aria-controls={`size-panel-${tab.id}`} className={kind === tab.id ? 'active' : ''} onClick={() => setKind(tab.id)}>

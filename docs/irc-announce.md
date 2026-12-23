@@ -55,7 +55,7 @@ Press **Add a connection** and pick the **announcement style** that looks like t
 | **The tracker's web address** | For example `https://tracker.example.org`. Your key is only ever sent to this address. |
 | **Only freeleech releases** | Skips anything the announcement doesn't mark as freeleech (a download that doesn't count against your ratio). |
 
-New connections are saved **off**. Switch one on from its card. The card then says **Connecting**, **Connected, joining the channel** and **Listening**, and tells you what went wrong if it can't. **Show the log** lists the last 50 announcements and what became of each: **Grabbed**, **Skipped** (with the reason in words), **Seen before**, **Not read** (the line didn't fit the template) or **Failed**. Mediarium waits longer before trying again after each failed attempt, and a wrong password or a ban is retried only every 15 minutes, because networks ban bots that keep knocking.
+New connections are saved **off**. Switch one on from its card. The card then says **Connecting**, **Connected, joining the channel** and **Listening**, and it tells you what went wrong if it cannot connect. **Show the log** lists the last 50 announcements and what became of each one: **Grabbed**, **Skipped** (with the reason in words), **Seen before**, **Not read** (the line did not fit the template) or **Failed**. Mediarium waits longer before trying again after each failed attempt. After a wrong password or a ban, it retries only every 15 minutes, because networks ban bots that keep knocking.
 
 The connection goes through your **proxy** if you set one up for indexers (**Settings > Downloading > VPN and proxy**). The built-in VPN is for torrent traffic and isn't used for IRC.
 

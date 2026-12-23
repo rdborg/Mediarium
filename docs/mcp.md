@@ -10,9 +10,9 @@ Mediarium can talk to chat programs and voice assistants that support MCP, the M
 - "Add the show with TVDB id 123."
 - "Find a show like Lupin, add it, and download the first season once I say so." (needs [Let assistants pick releases and start downloads](#let-an-assistant-start-downloads) switched on)
 
-Questions are answered straight away. Anything that changes something is shown first and only happens after you say yes.
+The assistant answers questions at once. When it wants to change something, it shows you the change first. The change happens only after you say yes.
 
-It is off until you switch it on. There is nothing to install, because it is part of Mediarium.
+MCP is off until you switch it on. There is nothing to install, because it is part of Mediarium.
 
 ## Switch it on
 
@@ -20,13 +20,13 @@ It is off until you switch it on. There is nothing to install, because it is par
 2. Under **Let AI assistants connect (MCP)** switch it on. The address appears with a copy button.
 3. Make an API key for the assistant: press **Make a key for other apps** on the same page, or use **Settings > People and access > Security > API keys**. For a key that may only ask questions, tick **Read-only** when you make it.
 
-Only an administrator's key works. A key of a basic account is refused. (Programs that can sign in by themselves don't need a key, see [Sign in instead of a key](#sign-in-instead-of-a-key).) You can switch MCP **on** only from the web page while you are signed in, never with an API key. This way a leaked key can't switch it on.
+Only an administrator's key works. Mediarium refuses the key of a basic account. (Programs that can sign in by themselves do not need a key, see [Sign in instead of a key](#sign-in-instead-of-a-key).) You can switch MCP **on** only on the web page while you are signed in, never with an API key. So a leaked key cannot switch it on.
 
 ## Connect your assistant
 
-The address is `http://<mediarium>:8264/mcp`. Use your own host and port. If Mediarium is behind a reverse proxy (a program in front of it that passes web traffic on) and you set `URL_BASE`, put that path in front: `https://home.example.com/mediarium/mcp`. Mediarium also answers at `/api/mcp`. The key goes in the `Authorization` header as `Bearer <your key>`. The `X-Api-Key` header works too.
+The address is `http://<mediarium>:8264/mcp`. Use your own host and port. Suppose Mediarium is behind a reverse proxy (a program in front of it that passes web traffic on) and you set `URL_BASE`. Then put that path in front: `https://home.example.com/mediarium/mcp`. Mediarium also answers at `/api/mcp`. Send the key in the `Authorization` header as `Bearer <your key>`. The `X-Api-Key` header works too.
 
-Most programs that support MCP over the web take a block like this in their settings file:
+Most programs that support MCP over the web take a block like this in their settings file.
 
 ```json
 {
@@ -39,7 +39,7 @@ Most programs that support MCP over the web take a block like this in their sett
 }
 ```
 
-Some programs use a `servers` block and want the kind spelled out:
+Some programs use a `servers` block and need the `type`:
 
 ```json
 {
@@ -53,7 +53,7 @@ Some programs use a `servers` block and want the kind spelled out:
 }
 ```
 
-A program that can only start a local command, not call an address, can go through the small `mcp-remote` bridge:
+A program that can only start a local command, and cannot call an address, can use the small `mcp-remote` bridge:
 
 ```json
 {
@@ -68,7 +68,7 @@ A program that can only start a local command, not call an address, can go throu
 
 **Home Assistant** and programs that only know the sign-in (no key field): see the next sections.
 
-To try it without any assistant, ask Mediarium directly:
+To try it without an assistant, call Mediarium directly:
 
 ```
 curl -s http://192.168.1.20:8264/mcp \
@@ -79,24 +79,24 @@ curl -s http://192.168.1.20:8264/mcp \
 
 ## Sign in instead of a key
 
-Some programs can't be given a key. They look for a sign-in by themselves, the way "Sign in with Google" works, and then ask you to approve in the browser. Mediarium supports that (OAuth 2.1 with PKCE, as the MCP specification describes it). It works next to the keys, and keys work exactly as before.
+Some programs cannot take a key. They start a sign-in by themselves, in the way "Sign in with Google" works, and then ask you to approve in the browser. Mediarium supports this (OAuth 2.1 with PKCE, as the MCP specification describes it). It works next to keys. Keys work as before.
 
 This is what happens:
 
-1. The program asks the MCP address and is told where the sign-in is.
+1. The program calls the MCP address. Mediarium tells it where the sign-in is.
 2. It opens a Mediarium page in your browser.
 3. You sign in the usual way (password, single sign-on, passkey) and press **Allow**. Only an administrator can press Allow.
 4. The program gets its own tokens.
 
 On the Allow page you can untick **Let it make changes too**, so the program can only ask questions. A token that only reads is treated like a read-only key.
 
-Tokens last an hour and renew themselves quietly for 90 days of use. They belong to the administrator who approved. They stop working when that person is made a basic user, switched off, removed, or changes their password, and when you disconnect the app.
+An access token lasts one hour. The program renews it by itself for up to 90 days. The tokens belong to the administrator who approved. They stop working when that person becomes a basic user, is switched off, is removed or changes their password. They also stop when you disconnect the app.
 
-You see and end all of this on **Settings > Media servers and apps > Other apps**, under **Connected apps**: the program's name, the account, what it may do, when it connected and when it was last used, with a **Revoke** button.
+You see and end all of this in **Settings > Media servers and apps > Other apps**, under **Connected apps**. The list shows the name of the program, the account, what it may do, when it connected and when it was last used. Each row has a **Revoke** button.
 
 ### Home Assistant
 
-Home Assistant's *Model Context Protocol* integration only uses the sign-in, not keys. There are two ways, depending on what your version asks for.
+Home Assistant's *Model Context Protocol* integration uses the sign-in, not keys. There are two ways. Which one you need depends on what your version asks for.
 
 **Automatic (nothing to copy):**
 
@@ -112,11 +112,11 @@ Home Assistant's *Model Context Protocol* integration only uses the sign-in, not
 3. In Home Assistant open **Settings > Devices & services**, the three dots at the top right, **Application credentials**, **Add application credentials**. Pick **Model Context Protocol** and paste the ID and the secret.
 4. Add the **Model Context Protocol** integration with the Mediarium address and approve in the browser as above.
 
-If Home Assistant can't find the sign-in, open `https://<your address>/.well-known/oauth-authorization-server` in a browser. It should show a short block of text with `issuer` and `token_endpoint`. If you see a web page or nothing at all, the address Home Assistant uses doesn't reach Mediarium, or MCP is off. Behind a reverse proxy, pass on the `Host` and `X-Forwarded-Proto` headers so Mediarium knows its public address. A proxy on another machine also has to be listed in `TRUSTED_PROXIES` (see [security](./security.md#trusted_proxies)). If Home Assistant still can't connect, use the API key route above. It keeps working.
+If Home Assistant cannot find the sign-in, open `https://<your address>/.well-known/oauth-authorization-server` in a browser. It should show a short block of text with `issuer` and `token_endpoint`. If you see a web page or nothing at all, the address that Home Assistant uses does not reach Mediarium, or MCP is off. Behind a reverse proxy, pass on the `Host` and `X-Forwarded-Proto` headers. Then Mediarium knows its public address. A proxy on another machine must also be listed in `TRUSTED_PROXIES` (see [security](./security.md#trusted_proxies)). If Home Assistant still cannot connect, use the API key route above.
 
 ### Other clients
 
-Programs that support the MCP sign-in (VS Code, MCP Inspector and others) need only the address of Mediarium's MCP endpoint. They read the rest from these places and register themselves:
+Programs that support the MCP sign-in (VS Code, MCP Inspector and others) need only the address of Mediarium's MCP endpoint. They read the rest from the addresses below and register themselves:
 
 | What | Address |
 |---|---|
@@ -127,7 +127,7 @@ Programs that support the MCP sign-in (VS Code, MCP Inspector and others) need o
 | Sign in | `GET /oauth/authorize` (code flow, PKCE `S256` required, scopes `mcp:read` and `mcp:write`) |
 | Tokens | `POST /oauth/token` (`authorization_code` and `refresh_token`) |
 
-If you set `URL_BASE`, put the prefix in front of all of them. A program that asks for a client ID and secret (and doesn't register itself) uses a client from **Register a client** on the Other apps page. A client with a secret may leave out PKCE. A client without a secret may not.
+If you set `URL_BASE`, put the prefix in front of all of them. A program that asks for a client ID and secret, and does not register itself, uses a client from **Register a client** on the Other apps page. A client with a secret may leave out PKCE. A client without a secret must use PKCE.
 
 ## What an assistant can do
 
@@ -148,7 +148,7 @@ If you set `URL_BASE`, put the prefix in front of all of them. A program that as
 | `profiles_list` | Quality profiles with their qualities (and their own order and groups, when they have one), size limit, preferred terms and custom formats. |
 | `release_group_report` | The titles that are **not** from a given release group, for movies or TV. |
 
-Sizes are in GB of 1024 MB, the way file managers show them. The release group comes from the release name; for titles that were imported from an existing library it is read from the file name, and titles where it can't be told are counted as unknown.
+Sizes are in GB of 1024 MB, as file managers show them. The release group comes from the release name. For titles imported from an existing library, Mediarium reads it from the file name. If Mediarium cannot tell the group, it counts the title as unknown.
 
 **Changes** (an administrator's key that is not read-only):
 
@@ -161,11 +161,11 @@ Sizes are in GB of 1024 MB, the way file managers show them. The release group c
 | `retry_failed_download` | Blocks the release of a failed download and searches for another. |
 | `add_preferred_term` | Adds a preferred term with a score to a profile, or changes the score of one that is there. |
 
-Each of these needs `confirm: true`. Called without it, the tool changes nothing. It answers with what it would do and tells the assistant to ask you. Only when you agree does the assistant call it again with `confirm` set. The changes run through the same code as the web pages, so the same checks apply. For example, a title that is already in the library is refused, and so is a profile that doesn't exist.
+Each of these needs `confirm: true`. Without it, the tool changes nothing. It answers with what it would do and tells the assistant to ask you. When you agree, the assistant calls the tool again with `confirm` set. The changes run through the same code as the web pages, so the same checks apply. For example, Mediarium refuses a title that is already in the library and a profile that does not exist.
 
 ### Let an assistant start downloads
 
-Picking one specific release and downloading it is a separate permission. It is **off** until you switch it on. Go to **Settings > Media servers and apps > Other apps**, and under **Let AI assistants connect (MCP)** switch on **Let assistants pick releases and start downloads**. Like the main MCP switch, you can turn it on only from the web page while you are signed in, never with an API key. With it off, the tools below don't show up in the assistant's list, and calling them anyway is refused with a plain message. The same goes for `add_movie`, `add_series` and `search_now` from the table above. Adding a title or searching for it starts a search that downloads by itself, so those three need the same switch. Everything else in the change table still works with the switch off.
+Choosing one release and downloading it is a separate permission. It is **off** until you switch it on. Go to **Settings > Media servers and apps > Other apps**. Under **Let AI assistants connect (MCP)**, switch on **Let assistants pick releases and start downloads**. As with the main MCP switch, you can turn it on only on the web page while you are signed in, never with an API key. With the switch off, the tools below do not appear in the assistant's list. If the assistant calls them anyway, Mediarium refuses with a plain message. The same is true for `add_movie`, `add_series` and `search_now` from the table above. Adding a title or searching for it starts a search that downloads by itself, so those three need the same switch. The other tools in the change table work with the switch off.
 
 | Tool | What it does |
 |---|---|
@@ -179,21 +179,21 @@ How the two calls work:
 1. The assistant calls `grab_release` with only the `release_id`. Nothing happens. Mediarium answers with what would be downloaded (release name, size, which title) and a `confirm_token`.
 2. The assistant tells you and asks. Only if you say yes does it call `grab_release` again with the same `release_id` and the `confirm_token`. Now the release goes into the download queue, through the same code as pressing **Download** on a release in the web app.
 
-The token works **once**, only for that release and that account, and runs out after 5 minutes. A made-up, used, expired or mixed-up token downloads nothing and is used up by trying it. A newer preview of the same release replaces the older token. A release id is kept for 30 minutes, then the assistant has to search again. If you switch the setting off between the two calls, the second one is refused. Tokens and release ids live in memory only, so a restart of Mediarium clears them.
+The token works **once**, only for that release and that account. It runs out after 5 minutes. A made-up, used, expired or mixed-up token downloads nothing, and trying it uses it up. A newer preview of the same release replaces the older token. Mediarium keeps a release id for 30 minutes. After that, the assistant must search again. If you switch the setting off between the two calls, Mediarium refuses the second call. Tokens and release ids live in memory only, so a restart of Mediarium clears them.
 
 A whole request such as "find a show like Lupin and download it" then goes: the assistant suggests titles, you pick one, `add_series` previews and adds it (after your yes), `find_releases` lists releases, `grab_release` previews one, and the download starts after your second yes.
 
-Besides the tools, Mediarium offers two resources (a library summary and the health items) and three ready-made prompts (a health check, a look at failed downloads, and a release group check). Programs that show prompts list them.
+Mediarium also offers two resources (a library summary and the health items) and three ready-made prompts (a health check, a look at failed downloads, and a release group check). Programs that show prompts list them.
 
 ## Good to know
 
-- **The yes is the assistant's to give.** Mediarium can't see whether you really said yes in the chat. It only sees `confirm: true` in the call, or the `confirm_token` of a download. The token makes it a deliberate second step, so a program that never asks can't start a download by accident or by one stray call. But it can't prove that a person agreed. An assistant that is told to, or tricked by text it reads, could send it without asking. Keep **Let assistants pick releases and start downloads** off unless you trust the program. If you don't fully trust a program, give it a **read-only key**. It then only sees the question tools and can't change anything.
-- **Use HTTPS when you can.** Keys and tokens travel in a header, and the sign-in sends the browser back with a one-time code. Plain `http` on your home network is fine for many people. Across the internet, put Mediarium behind HTTPS (a reverse proxy).
-- **Tokens are revocable.** You can disconnect each connected app on the Other apps page, and it stops at once. Mediarium keeps only a hash of every token, so a copy of its database doesn't give them away. A refresh token that is used a second time is treated as stolen, and the whole connection ends. The one-time code is valid for 60 seconds.
-- **A registered client's name is what the registering program called itself.** The Allow page therefore also shows the address the browser goes to afterwards. If the name and the address don't fit together, press Deny.
-- **Make a key just for it**, named after the program. Revoke it under **Settings > People and access > Security > API keys** and it stops working at once. If you switch MCP off on the Other apps page, the address stops answering (404) for every key.
-- **Your library leaves the house.** What a tool answers (titles, file names, sizes, request names) goes to the assistant, and from there to whoever runs it. A voice assistant or chat program that runs fully on your own machine keeps it at home. A hosted one does not.
-- **Limits.** A request can be up to 256 KB. One key can send about 20 requests a second (with a burst of 100) before it is asked to wait. A long answer is cut, and says so. Nothing is kept between requests (no sessions).
-- **Mistakes come back as plain answers.** If a tool can't do what was asked (an unknown kind, an argument that isn't a number, a search that took too long, an unexpected crash), it answers with a short explanation marked as an error. It never sends an empty reply or a failed connection. Numbers and yes/no values sent as text ("5", "true") are accepted. A search that finds nothing says "No titles matched" and how many titles the library holds. If an assistant still reports an empty "error communicating with the MCP server", look for a `mcp: a tool was slow` line in the log. It means the call took longer than the assistant waited.
-- **The log** has one line per tool call with the tool's name, how it went and how big the answer was. It never has the arguments or the key.
-- **Not here yet:** music and books can be searched by name, but they have no change tools, and there is no way to delete anything.
+- **The assistant gives the yes, not you.** Mediarium cannot see whether you said yes in the chat. It sees only `confirm: true` in the call, or the `confirm_token` of a download. The token makes the download a deliberate second step, so one stray call cannot start a download by accident. But the token cannot prove that a person agreed. An assistant could send it without asking, if it is told to or if text that it reads tricks it. Keep **Let assistants pick releases and start downloads** off unless you trust the program. If you do not fully trust a program, give it a **read-only key**. Then it sees only the question tools and cannot change anything.
+- **Use HTTPS when you can.** Keys and tokens travel in a header. The sign-in sends the browser back with a one-time code. Plain `http` on your home network is fine for many people. Across the internet, put Mediarium behind HTTPS (a reverse proxy).
+- **You can revoke tokens.** You can disconnect each connected app on the Other apps page, and it stops at once. Mediarium keeps only a hash of every token, so a copy of its database does not give them away. If a refresh token is used a second time, Mediarium treats it as stolen and ends the whole connection. The one-time code is valid for 60 seconds.
+- **The name of a registered client is the name that the program chose for itself.** So the Allow page also shows the address that the browser goes to afterwards. If the name and the address do not fit together, press **Deny**.
+- **Make a key just for each program**, and name it after the program. If you revoke the key in **Settings > People and access > Security > API keys**, it stops working at once. If you switch MCP off on the Other apps page, the address answers 404 for every key.
+- **Your library data leaves your home.** What a tool answers (titles, file names, sizes, request names) goes to the assistant, and from there to whoever runs it. A voice assistant or chat program that runs fully on your own machine keeps the data at home. A hosted one does not.
+- **Limits.** A request can be up to 256 KB. One account can send about 20 requests a second (with a burst of 100) before Mediarium asks it to wait. A tool call can take up to 60 seconds. Mediarium cuts a long answer and says so. Mediarium keeps nothing between requests (no sessions).
+- **Mistakes come back as plain answers.** Suppose a tool cannot do what was asked (an unknown kind, an argument that is not a number, a search that took too long, an unexpected crash). It then answers with a short explanation marked as an error. It never sends an empty reply or a failed connection. Mediarium accepts numbers and yes/no values sent as text ("5", "true"). A search that finds nothing says "No titles matched" and how many titles the library holds. An assistant may still report an empty "error communicating with the MCP server". Then look for a `mcp: a tool was slow` line in the log. It means the call took longer than the assistant waited.
+- **The log** has one line per tool call with the name of the tool, how it went and how big the answer was. It never has the arguments or the key.
+- **Not here yet:** you can search music and books by name, but there are no tools that change them. No tool can delete anything.

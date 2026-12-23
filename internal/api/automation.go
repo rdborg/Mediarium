@@ -429,7 +429,7 @@ func pickBestResult(results []indexers.Result, profile quality.Profile, wantYear
 // preferring a matching release year when the movie's year is known.
 // Returns nil if nothing in results is acceptable.
 func pickBestFor(results []indexers.Result, profile quality.Profile, wantYear int) *indexers.Result {
-	var pk picker
+	pk := picker{smallest: profile.PreferSmallest}
 	for i := range results {
 		release := results[i].Parsed()
 		if !profile.Accepts(release) {
@@ -458,7 +458,7 @@ func pickBestFor(results []indexers.Result, profile quality.Profile, wantYear in
 // re-checking already-downloaded movies, as opposed to pickBestResult's
 // "anything profile-accepted" bar for movies with nothing downloaded yet.
 func pickUpgradeResult(results []indexers.Result, profile quality.Profile, currentTier quality.Tier, currentRelease string, wantYear int) *indexers.Result {
-	var pk picker
+	pk := picker{smallest: profile.PreferSmallest}
 	for i := range results {
 		release := results[i].Parsed()
 		if !profile.IsUpgradeOverRel(currentTier, currentRelease, results[i].Title, release) {

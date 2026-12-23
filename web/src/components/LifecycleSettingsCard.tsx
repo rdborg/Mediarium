@@ -112,7 +112,7 @@ export default function LifecycleSettingsCard() {
         >
           {t('Save rules')}
         </button>
-        <Switch
+        <Switch showState
           checked={acting}
           disabled={!!busy || (!acting && !canAct)}
           onChange={(v) =>

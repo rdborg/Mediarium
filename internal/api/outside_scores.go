@@ -214,7 +214,7 @@ func (s *Server) handleTitleScores(w http.ResponseWriter, r *http.Request) {
 	tmdb, err := strconv.Atoi(r.PathValue("tmdbId"))
 	imdbID := strings.TrimSpace(r.URL.Query().Get("imdb"))
 	if (kind != "movie" && kind != "tv") || err != nil || tmdb <= 0 {
-		writeError(w, http.StatusBadRequest, "That isn't a film or show.")
+		writeError(w, http.StatusBadRequest, "That isn't a movie or show.")
 		return
 	}
 	out := struct {

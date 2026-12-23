@@ -10,6 +10,7 @@ test('each kind of failure gets its own explanation', () => {
     ['extract movie.rar: password protected', 'usenet', /locked with a password/],
     ["couldn't unpack the download: extract movie.rar: archive is password protected, and the password that came with it is wrong", 'usenet', /came with a password/],
     ["Couldn't save the downloaded data. The disk is full. Free up some space and try again.", 'usenet', /ran out of space/],
+    ["couldn't move the file: open /movies/Heat (1995): permission denied", 'usenet', /could not write to a folder/],
     ['something nobody has seen before', 'usenet', /could not be finished/],
   ]
   for (const [msg, proto, want] of cases) {

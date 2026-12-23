@@ -348,8 +348,11 @@ func (t *Tunnel) PublicIP(ctx context.Context) (string, error) {
 // instead of making a live call to a third party (tests use local
 // fixtures over live network calls).
 func (t *Tunnel) publicIPFrom(ctx context.Context, url string) (string, error) {
+	// One request, so no connection is kept: a new transport per call would
+	// otherwise leave an idle connection (and its goroutines) open for good.
 	client := &http.Client{
-		Transport: &http.Transport{DialContext: t.DialContext},
+		Timeout:   30 * time.Second,
+		Transport: &http.Transport{DialContext: t.DialContext, DisableKeepAlives: true},
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {

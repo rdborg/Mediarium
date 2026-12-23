@@ -14,14 +14,14 @@ Mediarium is one Docker image. Every platform below runs that same image with th
 | Raspberry Pi 3, 4 or 5 with a **64-bit** OS | Docker Compose | [linux.md](./linux.md#raspberry-pi) |
 | Windows or Mac with Docker Desktop | Docker Compose. Fine for trying it out | [INSTALL.md](./INSTALL.md#using-a-docker-app) |
 
-The image is `ghcr.io/rdborg/mediarium:latest` (also on Docker Hub as `rdborg/mediarium:latest`), built for `linux/amd64` and `linux/arm64`. `ghcr.io/rdborg/mediarium:latest-full` is the same image with a Cloudflare helper built in (see [INSTALL.md](./INSTALL.md#optional-getting-past-cloudflare-checks)). Every release also has tags with its version number, for example `:4.1.0` and `:4.1` (and `:4.1.0-full` and `:4.1-full`). See [Updating](./INSTALL.md#updating).
+The image is `ghcr.io/rdborg/mediarium:latest`, built for `linux/amd64` and `linux/arm64`. `ghcr.io/rdborg/mediarium:latest-full` is the same image with a Cloudflare helper built in (see [INSTALL.md](./INSTALL.md#optional-getting-past-cloudflare-checks)). Every release also has tags with its version number, for example `:4.2.1` and `:4.2` (and `:4.2.1-full` and `:4.2-full`). See [Updating](./INSTALL.md#updating).
 
 ## Not available
 
 | What | Where it stands |
 |---|---|
 | Linux without Docker (`.deb`, `.rpm`, systemd) | Not planned for now |
-| One-click entries in app stores (Unraid Community Applications, TrueNAS, CasaOS/ZimaOS, Umbrel, Proxmox helper scripts, Helm) | Not planned for now. The Docker install above does the same job. [Tell us](https://github.com/rdborg/Mediarium/issues/new/choose) which one you would use |
+| One-click entries in app stores (Unraid Community Applications, TrueNAS, CasaOS/ZimaOS, Umbrel, Proxmox helper scripts, Helm) | Not planned for now. The Docker install above does the same job. [Open an issue](https://github.com/rdborg/Mediarium/issues/new/choose) and say which one you would use |
 | Synology Package Center (`.spk`) | Not possible with a Docker app. Use Container Manager instead ([synology.md](./synology.md)) |
 | Raspberry Pi with a 32-bit OS (`armv7`) | Not supported |
 

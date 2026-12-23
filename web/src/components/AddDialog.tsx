@@ -341,8 +341,8 @@ function AddForm({
               <input type="checkbox" checked={addCollection} onChange={(e) => setAddCollection(e.target.checked)} disabled={busy} />
               <span>
                 <span className="has-tip">
-                  {t('Add the other films of this collection too')}
-                  <InfoTip text={t('Adds the rest of the collection with the same quality profile, folder, monitoring and search choice as this film. Films you already have are left alone.')} />
+                  {t('Add the other movies of this collection too')}
+                  <InfoTip text={t('Adds the rest of the collection with the same quality profile, folder, monitoring and search choice as this movie. Movies you already have are left alone.')} />
                 </span>
                 <small style={{ display: 'block', color: 'var(--text-dim)', fontWeight: 400 }}>{collection.name}</small>
               </span>

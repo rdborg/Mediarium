@@ -95,6 +95,7 @@ export default function Dropdown({ value, options, onChange, label, disabled, ti
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={id}
+        aria-activedescendant={open ? `${id}-o${active}` : undefined}
       >
         {icon && <Icon name={icon} size={15} className="dd-lead" />}
         {current?.warn && <Icon name="warning" size={14} className="dd-warn" />}
@@ -107,6 +108,7 @@ export default function Dropdown({ value, options, onChange, label, disabled, ti
             <li
               key={o.value}
               role="option"
+              id={`${id}-o${i}`}
               aria-selected={o.value === value}
               className={`${i === active ? 'active' : ''}${o.value === value ? ' selected' : ''}${o.dim ? ' dim' : ''}`}
               onMouseEnter={() => setActive(i)}

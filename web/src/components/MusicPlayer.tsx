@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { api, type TrackGainInfo } from '../api'
 import { useModules } from '../ModulesContext'
 import { t } from '../i18n'
@@ -26,11 +26,15 @@ import {
 } from '../musicQueue'
 import Icon from './Icon'
 import MusicMenu from './MusicMenu'
-import NowPlayingPanel from './MusicPanel'
 import { albumCoverUrl, PlayerContext, PlayerTimeContext, trackUrl, useMusicPlayer, usePlayerTime, type PanelTab, type PlayerApi } from './musicPlayerContext'
 import { useToast } from './Toast'
 import '../player.css'
 import { withBase } from '../base'
+
+import LazyBoundary from './LazyBoundary'
+
+// The now-playing window is fetched when it is first opened.
+const NowPlayingPanel = lazy(() => import('./MusicPanel'))
 
 // The music player: one pair of audio elements for the whole app (see
 // musicEngine.ts), so a song keeps playing while you move between pages, and a
@@ -777,7 +781,13 @@ export function MiniPlayer() {
   const toggleTab = (tab: PanelTab) => p.setPanel(p.panel === tab ? null : tab)
   return (
     <div className="mp-dock">
-      {p.panel && <NowPlayingPanel />}
+      {p.panel && (
+        <LazyBoundary>
+          <Suspense fallback={null}>
+            <NowPlayingPanel />
+          </Suspense>
+        </LazyBoundary>
+      )}
       <section className="mini-player" aria-label={t('Music player')}>
         <Cover albumId={c.albumId} />
         <div className="mp-info">

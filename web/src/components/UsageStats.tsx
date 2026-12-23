@@ -119,6 +119,12 @@ export default function UsageStatsPrompt() {
 function AskDialog({ state, choose, askLater }: { state: UsageStatsState; choose: (c: 'yes' | 'no') => Promise<void>; askLater: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   useFocusTrap(box)
+  // Escape is "Ask me later", never a Yes or a No.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && askLater()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [askLater])
   return createPortal(
     <div className="modal-backdrop">
       <div ref={box} tabIndex={-1} className="modal stats-ask" role="dialog" aria-modal="true" aria-labelledby="stats-ask-title">

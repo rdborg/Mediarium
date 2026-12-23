@@ -12,6 +12,7 @@ import { FieldError, FormProblem, useValidation } from '../useValidation'
 import { useReveal } from '../useReveal'
 import { plural, t, tx } from '../i18n'
 import TipLabel from './TipLabel'
+import InfoTip from './InfoTip'
 import AddFormatsPicker from './AddFormatsPicker'
 import Collapsible from './Collapsible'
 import QualityOrderEditor from './QualityOrderEditor'
@@ -53,6 +54,7 @@ interface Draft {
   noSeasonPacks: boolean
   skipBad: boolean
   scoreFirst: boolean
+  preferSmallest: boolean
 }
 
 const linesOf = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean)
@@ -144,6 +146,7 @@ const draftFrom = (p: QualityProfile, ladder: string[]): Draft => ({
   noSeasonPacks: !!p.noSeasonPacks,
   skipBad: p.skipBadReleases !== false,
   scoreFirst: !!p.scoreBeforeSubQuality,
+  preferSmallest: !!p.preferSmallest,
 })
 
 const blankDraft = (tiers: string[]): Draft => ({
@@ -163,6 +166,7 @@ const blankDraft = (tiers: string[]): Draft => ({
   noSeasonPacks: false,
   skipBad: true,
   scoreFirst: false,
+  preferSmallest: false,
 })
 
 // "1080p copy", or "1080p copy 2" when that name is taken.
@@ -295,6 +299,7 @@ export default function QualityProfilesSection({ rev = 0, onChanged, advanced = 
         noSeasonPacks: draft.noSeasonPacks,
         skipBadReleases: draft.skipBad,
         scoreBeforeSubQuality: draft.scoreFirst,
+        preferSmallest: draft.preferSmallest,
       }
       if (draft.id) await api.updateProfile(draft.id, body)
       else await api.createProfile(body)
@@ -469,6 +474,12 @@ export default function QualityProfilesSection({ rev = 0, onChanged, advanced = 
             <small>{t('Inside one quality group, the higher score wins first. The usual order (Bluray over WEB-DL) only settles equal scores.')}</small>
           </span>
         </label>
+        <label className="check-hint">
+          <input type="checkbox" checked={draft.preferSmallest} onChange={(e) => setDraft({ ...draft, preferSmallest: e.target.checked })} />
+          <span>
+            <TipLabel text={t('When two releases are equal in every other way, the smaller file is taken. Quality, language, score, indexer priority and seeders still decide first.')}>{t('Prefer the smallest file')}</TipLabel>
+          </span>
+        </label>
       </div>
       <div className="grid-form profile-form-col">
         <fieldset className="profile-fieldset">
@@ -498,7 +509,7 @@ export default function QualityProfilesSection({ rev = 0, onChanged, advanced = 
             </label>
             <div className="anime-terms-help">
               <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem', margin: 0 }}>
-                {t("For anime, the release group often matters more than anything else: the same episode comes out from several groups, and they differ in speed, in how it is encoded and in which languages it keeps. Give the groups you like a higher score. A term such as Dual Audio works the same way. The button adds a few well-known groups to start from; change their scores to what suits you.")}
+                {t("For anime, the release group often matters most. The same episode comes out from several groups. They differ in speed, in how it is encoded and in which languages it keeps. Give the groups you like a higher score. A term such as Dual Audio works the same way.")} <InfoTip text={t("The button adds a few well-known groups to start from. Change their scores to what suits you.")} />
               </p>
               <button type="button" className="btn-sm" onClick={() => setDraft({ ...draft, preferred: addAnimeTerms(draft.preferred) })}>
                 {t('Add anime groups')}

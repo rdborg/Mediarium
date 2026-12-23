@@ -5,6 +5,7 @@ import DelayProfileCard from '../../components/DelayProfileCard'
 import Dropdown from '../../components/Dropdown'
 import Icon from '../../components/Icon'
 import Switch from '../../components/Switch'
+import InfoTip from '../../components/InfoTip'
 import { AUDIO_LANGUAGES } from '../../languages'
 import { useAutosaveSetting } from '../../useAutosave'
 import QualityProfilesSection from '../../components/QualityProfiles'
@@ -62,7 +63,7 @@ function AutomationSection() {
       />
       <AutomationIntervals />
       <QuietForAWhile />
-      <Switch
+      <Switch showState
         checked={unmonitorDownloaded.value}
         onChange={unmonitorDownloaded.change}
         disabled={!unmonitorDownloaded.loaded || unmonitorDownloaded.saving}
@@ -71,7 +72,7 @@ function AutomationSection() {
         learnMore="quality#automatic-searching"
         description={t("It won't be searched again, not even for a better version, and a file you delete isn't fetched again.")}
       />
-      <Switch
+      <Switch showState
         checked={unmonitorFinished.value}
         onChange={unmonitorFinished.change}
         disabled={!unmonitorFinished.loaded || unmonitorFinished.saving}
@@ -86,7 +87,7 @@ function AutomationSection() {
         description={t("A movie isn't searched for before its release date and an episode isn't searched for before it airs. The title's history says what it is waiting for. Search now always looks.")}
         showState
       />
-      <Switch
+      <Switch showState
         checked={seasonPacks.value}
         onChange={seasonPacks.change}
         disabled={!seasonPacks.loaded || seasonPacks.saving}
@@ -134,7 +135,7 @@ function LanguageSection() {
     <section className="card">
       <h2><TipLabel help="quality#audio-language">{t('Audio language')}</TipLabel></h2>
       <p style={{ color: 'var(--text-dim)' }}>
-        {t("List the languages you'd watch in, best first. A release in an earlier language is picked over one in a later language, and releases with two or more audio tracks count when one of them matches. With one language, a release that names only that language is picked over a multi-language one. With several, like German and English, a multi-language release that has the first one is picked over a plain one, because it also carries the others. Releases with no language in the name count as English. Releases only in some other language, like GERMAN, are skipped.")}
+        {t("List the languages you'd watch in, best first. A release in an earlier language is picked over one in a later language. A release with two or more audio tracks counts when one of them matches. A release with no language in the name counts as English. A release only in some other language, like GERMAN, is skipped.")} <InfoTip text={t("With one language, a release that names only that language is picked over a multi-language one. With several, like German and English, a multi-language release that has the first one is picked over a plain one, because it also carries the others.")} />
       </p>
       <ol className="lang-order">
         {list.map((l, i) => (
@@ -178,7 +179,7 @@ function LanguageSection() {
         onChange={ignoreExtra.change}
         disabled={!ignoreExtra.loaded || ignoreExtra.saving}
         label={t("Extra languages don't change the ranking")}
-        description={t("Off, a release with more audio languages than yours is placed above or below one in just your language, as described above. On, the other languages a release carries are ignored: it only counts which language on your list it has, the first one best, and then the quality and your preferred terms decide. Releases still have to be in one of your languages to be taken.")}
+        description={t("On, the other languages in a release are ignored. Only the language it has from your list counts, the first one best. Then the quality and your preferred terms decide. A release still has to be in one of your languages to be taken. Off, a release with more audio languages than yours is placed above or below one in just your language, as described above.")}
         showState
       />
     </section>
@@ -202,7 +203,7 @@ function TitleLanguagesSection() {
     <section className="card">
       <h2><TipLabel help="quality#releases-named-in-your-language">{t('Also search titles in')}</TipLabel></h2>
       <p style={{ color: 'var(--text-dim)' }}>
-        {t("A film or show is often posted under its local title. Choose languages here and Mediarium also searches your indexers for the titles TMDB lists in them, such as the Russian name, and takes releases named that way. It uses at most four extra titles for each movie or show. This doesn't change which audio language you want. Empty means English and the audio languages above only.")}
+        {t("A movie or show is often posted under its local title. Choose languages here. Mediarium then also searches your indexers for the titles TMDB lists in them, such as the Russian name. It takes releases named that way. Empty means English and the audio languages above only.")} <InfoTip text={t("It uses at most four extra titles for each movie or show. This doesn't change which audio language you want.")} />
       </p>
       {list.length > 0 && (
         <ol className="lang-order">
@@ -308,7 +309,7 @@ function AddDefaultsSection() {
         onChange={monitored.change}
         disabled={!monitored.loaded || monitored.saving}
         label={t('Monitor new titles by default')}
-        description={t('The starting choice in the add dialog for films, shows and artists. You can still change it for each title.')}
+        description={t('The starting choice in the add dialog for movies, shows and artists. You can still change it for each title.')}
         showState
       />
       <Switch

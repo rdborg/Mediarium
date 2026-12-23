@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../i18n'
 import { useFocusTrap } from '../useFocusTrap'
@@ -8,6 +8,11 @@ import { useFocusTrap } from '../useFocusTrap'
 export default function ViewerNotice({ onClose }: { onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null)
   useFocusTrap(box)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={box} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-label={t('This account can only look')}>

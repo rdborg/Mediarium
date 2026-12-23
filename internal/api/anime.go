@@ -173,7 +173,7 @@ func (s *Server) handlePutAnimeSettings(w http.ResponseWriter, r *http.Request) 
 	if req.MoviesPath != nil {
 		p := strings.TrimSpace(*req.MoviesPath)
 		if p != "" {
-			clean, problem := s.checkExtraFolders([]string{p}, "", s.moviesRoot(), s.tvRoot(), "anime films")
+			clean, problem := s.checkExtraFolders([]string{p}, "", s.moviesRoot(), s.tvRoot(), "anime movies")
 			if problem != "" {
 				writeError(w, http.StatusBadRequest, problem)
 				return

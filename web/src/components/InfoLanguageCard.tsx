@@ -121,7 +121,7 @@ export default function InfoLanguageCard({ headingLevel = 2 }: { headingLevel?: 
           <Icon name="globe" size={14} /> {t('Use {language}, like the screen', { language: suggestedName })}
         </button>
       )}
-      <Switch
+      <Switch showState
         checked={folders}
         onChange={(on) => void chooseFolders(on)}
         disabled={busy}

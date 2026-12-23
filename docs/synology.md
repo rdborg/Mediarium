@@ -64,7 +64,7 @@ docker
 
 Already have a shared folder with your movies and TV in it? Use that one and add a `downloads` folder inside it.
 
-Folder names are case sensitive. `Movies` and `movies` are different folders. The name in the compose text below has to match the real one exactly.
+Folder names are case sensitive. `Movies` and `movies` are different folders. The name in the compose file below has to match the real one exactly.
 
 ### The other way: separate shared folders
 
@@ -73,11 +73,11 @@ If your movies, TV and downloads already live in different shared folders (for e
 - Usenet downloads are deleted after the copy, so you only lose a little time.
 - Torrents keep seeding (sharing the file with other people) from the downloads folder. The file takes double the space until it stops seeding.
 
-If that is fine with you, use the second compose text in step 5. You can move to one shared folder later.
+If that is fine with you, use the second compose file in step 5. You can move to one shared folder later.
 
 ## 4. Create the folders first
 
-Do this before you create the project. If a folder you map doesn't exist, Container Manager refuses to start the project and shows an error like this:
+Do this before you create the project. If a folder you map does not exist, Container Manager does not start the project. It shows an error like this:
 
 ```
 Bind mount failed: '/volume1/Media/downloads' does not exist
@@ -164,7 +164,7 @@ services:
 1. In your browser open `http://<your-nas-address>:8264`, for example `http://192.168.1.20:8264`.
 2. Create your administrator account.
 3. **Media types:** leave Movies and TV shows on. Tick Music if you want it.
-4. **Library paths:** the boxes show the folders from your compose text, for example `/data/Movies`, `/data/tv` and `/data/downloads`. Each one should say **writable** and **Mapped to your device**, and you should see a green **Same filesystem. Hardlinking will work.** below the boxes. A folder that isn't mapped shows the exact line to add to your compose text.
+4. **Library paths:** the boxes show the folders from your compose file, for example `/data/Movies`, `/data/tv` and `/data/downloads`. Each one should say **writable** and **Mapped to your device**, and you should see a green **Same filesystem. Hardlinking will work.** below the boxes. A folder that isn't mapped shows the exact line to add to your compose file.
 5. **Connect services** needs nothing from you. On **Indexers & Search** and **Usenet provider** you can choose **Skip for now**. Do this if you plan to bring them over from Prowlarr and SABnzbd ([Move from other apps](./migrate.md)).
 6. **Quality & naming** asks which media player you use, so your files are named the way it likes. **Media server** is optional. It connects Plex, Jellyfin or Emby, so "Watch in" links work from the start.
 
@@ -173,10 +173,10 @@ Downloads run **one at a time**. Each one is downloaded, repaired (PAR2 files fi
 ## 7. Troubleshooting
 
 **"Bind mount failed: '/volume1/Media/downloads' does not exist"**
-A folder in the compose text doesn't exist. Create it in File Station with exactly that name (capital letters count), then start the project again. If it still fails, stop the project, choose **Action > Build**, then **Start**.
+A folder in the compose file doesn't exist. Create it in File Station with exactly that name (capital letters count), then start the project again. If it still fails, stop the project, choose **Action > Build**, then **Start**.
 
 **The wizard shows `/movies`, `/tv` and `/downloads`, or says "not a mapped folder"**
-Mediarium shows the folders your compose text gives it. If you see the short names above, the `DOWNLOADS_DIR`, `MOVIES_DIR` and `TV_DIR` lines are missing, or you changed the text after the first start. Fix the text (**Project > mediarium > YAML**), stop the project, choose **Action > Build**, then **Start**. If the wizard offers to switch a saved folder to the one your compose text maps, accept it.
+Mediarium shows the folders your compose file gives it. If you see the short names above, the `DOWNLOADS_DIR`, `MOVIES_DIR` and `TV_DIR` lines are missing, or you changed the text after the first start. Fix the text (**Project > mediarium > YAML**), stop the project, choose **Action > Build**, then **Start**. If the wizard offers to switch a saved folder to the one your compose file maps, accept it.
 
 **"This folder isn't mapped to your server yet"**
 Docker only sees folders you map. The message shows the line to add under `volumes:`, for example `- /volume1/Media/Music:/music`. The part before the colon is the folder on your NAS. The part after it is the name Mediarium uses. Create the NAS folder first, add the line, then choose **Action > Build** and **Start**.
@@ -232,7 +232,7 @@ The [security guide](./security.md) has the full checklist, and covers other pro
 You can keep Radarr, Sonarr and SABnzbd running while you try Mediarium. They share the library folders. Each app keeps its own port and its own downloads.
 
 - **Bring your settings over:** [Move from Radarr, Sonarr, Prowlarr, SABnzbd and other apps](./migrate.md) imports your indexers, Usenet servers and library, so you don't type everything again.
-- **Let only one app download each title.** If Radarr and Mediarium both search for the same movie, you can download it twice. While you try Mediarium, add only new titles to it. Or turn off monitoring in Radarr and Sonarr for the titles Mediarium looks after.
+- **Let only one app download each title.** If Radarr and Mediarium both search for the same movie, you can download it twice. While you try Mediarium, add only new titles to it. Or turn off monitoring in Radarr and Sonarr for the titles Mediarium handles.
 - **Give Mediarium its own downloads folder.** Mediarium cleans up leftovers in its own download folder, so it must not share one with SABnzbd or qBittorrent. If your other apps use `/volume1/Media/downloads`, use `DOWNLOADS_DIR=/data/downloads/mediarium` instead. Mediarium creates that folder.
 - **Plex, Jellyfin and Emby** keep working as before. Connect them under **Settings > Media servers and apps > Media servers** so they refresh when Mediarium adds something ([media-servers.md](./media-servers.md)).
 - **Usenet connections:** Mediarium and SABnzbd both count against your provider's connection limit. If a download stops with "too many connections", stop SABnzbd or lower the number in one of them. Mediarium lowers its own number by itself when the provider asks for that (see [downloads.md](./downloads.md#usenet-connections)).

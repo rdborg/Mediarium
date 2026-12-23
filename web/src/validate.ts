@@ -165,9 +165,9 @@ export function isPort(value: unknown): boolean {
   return n >= 1 && n <= 65535
 }
 
-export function port(value: unknown, label = t('Port')): Message {
+export function port(value: unknown, _label = t('Port')): Message {
   if (blank(value)) return null
-  return isPort(value) ? null : t('{label} must be a number between 1 and 65535.', { label })
+  return isPort(value) ? null : t('Use a port number from 1 to 65535.')
 }
 
 // ---- Numbers --------------------------------------------------------------
@@ -181,31 +181,31 @@ export interface RangeOptions {
   allowBlank?: boolean
 }
 
-/** A whole number (or a decimal, if asked) within limits. `label` starts the sentence, e.g. "Connections". */
-export function numberRange(value: unknown, label: string, opts: RangeOptions = {}): Message {
+/** A whole number (or a decimal, if asked) within limits. The message sits under the field, so it needs no label; `label` is kept so the callers stay as they are. */
+export function numberRange(value: unknown, _label: string, opts: RangeOptions = {}): Message {
   const { min, max, decimal = false, allowBlank = true } = opts
   const s = str(value).trim()
-  if (s === '') return allowBlank ? null : rangeMessage(label, decimal, min, max)
+  if (s === '') return allowBlank ? null : rangeMessage(decimal, min, max)
   const n = Number(s)
-  if (!Number.isFinite(n) || (!decimal && !Number.isInteger(n))) return rangeMessage(label, decimal, min, max)
-  if ((min !== undefined && n < min) || (max !== undefined && n > max)) return rangeMessage(label, decimal, min, max)
+  if (!Number.isFinite(n) || (!decimal && !Number.isInteger(n))) return rangeMessage(decimal, min, max)
+  if ((min !== undefined && n < min) || (max !== undefined && n > max)) return rangeMessage(decimal, min, max)
   return null
 }
 
 // The whole sentence for a number that is out of range, so each language can
-// word it its own way.
-function rangeMessage(label: string, decimal: boolean, min?: number, max?: number): string {
-  const vars = { label, min: min ?? 0, max: max ?? 0 }
+// word it its own way. It tells the person what to type.
+function rangeMessage(decimal: boolean, min?: number, max?: number): string {
+  const vars = { min: min ?? 0, max: max ?? 0 }
   if (decimal) {
-    if (min !== undefined && max !== undefined) return t('{label} must be a number between {min} and {max}.', vars)
-    if (min !== undefined) return t('{label} must be a number of {min} or more.', vars)
-    if (max !== undefined) return t('{label} must be a number of {max} or less.', vars)
-    return t('{label} must be a number.', vars)
+    if (min !== undefined && max !== undefined) return t('Use a number from {min} to {max}.', vars)
+    if (min !== undefined) return t('Use a number of {min} or more.', vars)
+    if (max !== undefined) return t('Use a number of {max} or less.', vars)
+    return t('Use a number.')
   }
-  if (min !== undefined && max !== undefined) return t('{label} must be a whole number between {min} and {max}.', vars)
-  if (min !== undefined) return t('{label} must be a whole number of {min} or more.', vars)
-  if (max !== undefined) return t('{label} must be a whole number of {max} or less.', vars)
-  return t('{label} must be a whole number.', vars)
+  if (min !== undefined && max !== undefined) return t('Use a whole number from {min} to {max}.', vars)
+  if (min !== undefined) return t('Use a whole number of {min} or more.', vars)
+  if (max !== undefined) return t('Use a whole number of {max} or less.', vars)
+  return t('Use a whole number.')
 }
 
 /** A whole number of at least 1. */
@@ -263,7 +263,7 @@ export function hostPort(value: string, example = 'vpn.example.com:51820'): Mess
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) || v.includes('/') || /\s/.test(v)) return t('Enter the address and port only, like {example}.', { example })
   const m = /^(?:\[([^\]]+)\]|([^:]+)):(\d+)$/.exec(v)
   if (!m) return t('Add the port after the address, like {example}.', { example })
-  if (!isPort(m[3])) return t('The port must be a number between 1 and 65535.')
+  if (!isPort(m[3])) return t('Use a port number from 1 to 65535.')
   if (!isHostOrIP(m[1] ?? m[2])) return t("That doesn't look like a server name or IP address. It should look like {example}.", { example })
   return null
 }

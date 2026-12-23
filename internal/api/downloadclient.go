@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/rdborg/mediarium/internal/books"
+	"github.com/rdborg/mediarium/internal/indexers"
 	"github.com/rdborg/mediarium/internal/netguard"
 	"github.com/rdborg/mediarium/internal/organizer"
 	"github.com/rdborg/mediarium/internal/plainerror"
@@ -397,10 +399,21 @@ func readClientHash(path string) (hash string, keep bool) {
 		return "", false
 	}
 	lines := strings.Fields(string(b))
-	if len(lines) == 0 {
+	if len(lines) == 0 || !isInfoHash(lines[0]) {
 		return "", false
 	}
 	return lines[0], len(lines) > 1 && lines[1] == "keep"
+}
+
+// isInfoHash reports whether v looks like a torrent's hash (40 or 64 hex
+// characters). Clients also take words such as "all" where a hash goes, so
+// anything else is never passed on.
+func isInfoHash(v string) bool {
+	if len(v) != 40 && len(v) != 64 {
+		return false
+	}
+	_, err := hex.DecodeString(v)
+	return err == nil
 }
 
 func writeClientHash(path, hash string, keep bool) {
@@ -464,8 +477,16 @@ func mapClientPath(p, remote, local string) string {
 // they are in the client's folder (content: the torrent's folder, or the one
 // file of a single-file torrent; then only that file, never others next to
 // it). Folders are made for real; links already there from an earlier try
-// are made again. It returns how many files it linked.
+// are made again. A subfolder that can't be read is left out, so one bad
+// folder does not fail the whole import; if nothing at all could be read,
+// that is an error. It returns how many files it linked.
 func buildClientView(content, viewDir string) (int, error) {
+	return buildClientViewWith(content, viewDir, filepath.WalkDir)
+}
+
+// buildClientViewWith is buildClientView with the folder walk given, so a test
+// can make a folder fail that a test machine cannot make unreadable.
+func buildClientViewWith(content, viewDir string, walk func(root string, fn fs.WalkDirFunc) error) (int, error) {
 	info, err := os.Lstat(content)
 	if err != nil {
 		return 0, err
@@ -491,16 +512,29 @@ func buildClientView(content, viewDir string) (int, error) {
 		return 1, viewLink(content, filepath.Join(viewDir, filepath.Base(content)))
 	}
 	n := 0
-	err = filepath.WalkDir(content, func(p string, d fs.DirEntry, err error) error {
+	skipped := 0
+	var firstSkipped error
+	err = walk(content, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return err
+			if p == content {
+				return err // the torrent's own folder can't be read
+			}
+			// A subfolder (or an entry) that can't be read costs its own files,
+			// not the whole download.
+			skipped++
+			if firstSkipped == nil {
+				firstSkipped = err
+			}
+			rel, _ := filepath.Rel(content, p)
+			slog.Debug("download client view: skipped something that can't be read", "item", rel, "err", err)
+			return nil
 		}
 		rel, err := filepath.Rel(content, p)
 		if err != nil || rel == "." {
 			return err
 		}
-		if rel == clientHashFile || rel == clientContentFile {
-			return nil
+		if organizer.ReservedName(d.Name()) && !d.IsDir() {
+			return nil // a name Mediarium keeps for its own notes
 		}
 		at := filepath.Join(viewDir, rel)
 		if d.IsDir() {
@@ -512,6 +546,9 @@ func buildClientView(content, viewDir string) (int, error) {
 		n++
 		return viewLink(p, at)
 	})
+	if err == nil && n == 0 && skipped > 0 {
+		return 0, firstSkipped
+	}
 	return n, err
 }
 
@@ -597,9 +634,9 @@ func (s *Server) importDownloaded(src, dest string, policy organizer.ConflictPol
 		slog.Warn("download client: refused a symlink", "path", clientFile, "err", err)
 		name := filepath.Base(clientFile)
 		if root == "" {
-			return res, fmt.Errorf("%s is a symlink. Symlinks from your download client are only imported when you say where they may point. If your client makes them on purpose (Decypharr does), set \"Symlinks may point into\" under Settings > Downloading > Torrents to the folder they lead to", name)
+			return res, fmt.Errorf("%s is a symlink. Symlinks from your download client are only imported when you say where they may point. If your client makes them on purpose (Decypharr does), set \"Symlinks may point into\" under Settings > Downloading (in Torrents or Usenet) to the folder they lead to", name)
 		}
-		return res, fmt.Errorf("%s is a symlink that leads outside %s, so it wasn't imported. Set \"Symlinks may point into\" under Settings > Downloading > Torrents to the folder your client's symlinks lead to", name, root)
+		return res, fmt.Errorf("%s is a symlink that leads outside %s, so it wasn't imported. Set \"Symlinks may point into\" under Settings > Downloading (in Torrents or Usenet) to the folder your client's symlinks lead to", name, root)
 	}
 	return res, err
 }
@@ -672,9 +709,19 @@ next:
 // on, the torrent is removed from the client. Its files go too, unless they
 // are symlinks (Decypharr), which the library's new links still need, or the
 // torrent was in the client before Mediarium asked for it.
-func (s *Server) afterClientImport(dir string) {
-	if id := readUsenetJob(dir); id != "" {
-		s.afterUsenetImport(id)
+//
+// The notes in the folder are only followed for the kind of download that
+// writes them, and a torrent is only removed when the client says it is this
+// download's own: strangers make the releases, and nothing in one may decide
+// what is deleted from a client.
+func (s *Server) afterClientImport(dir string, protocol indexers.Protocol) {
+	if protocol == indexers.ProtocolUsenet {
+		if id := readUsenetJob(dir); id != "" {
+			s.afterUsenetImport(id, dir)
+		}
+		return
+	}
+	if protocol != indexers.ProtocolTorrent {
 		return
 	}
 	cfg := s.downloadClientConfig()
@@ -682,18 +729,42 @@ func (s *Server) afterClientImport(dir string) {
 		return
 	}
 	hash, keep := readClientHash(filepath.Join(dir, clientHashFile))
-	if hash == "" || keep {
+	queueID, ok := queueDirID(filepath.Base(dir))
+	if hash == "" || keep || !ok {
 		return
 	}
 	deleteFiles := !clientViewHasLinks(dir)
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	c := newDownloadClient(cfg.Kind, cfg.URL, cfg.Username, cfg.Password)
-	if err := c.Delete(ctx, hash, deleteFiles); err != nil {
+	t, found, err := c.Info(ctx, hash)
+	if err != nil {
+		slog.Warn("download client: couldn't look up an imported torrent", "hash", hash, "err", err)
+		return
+	}
+	if !found {
+		return
+	}
+	if !ownTorrent(cfg.Kind, t, queueID) {
+		slog.Warn("download client: not removing a torrent that isn't tagged as this download's", "hash", hash, "queueId", queueID)
+		return
+	}
+	if err := c.Delete(ctx, t.Hash, deleteFiles); err != nil {
 		slog.Warn("download client: couldn't remove an imported torrent", "hash", hash, "err", err)
 		return
 	}
 	slog.Info("download client: removed an imported torrent", "hash", hash, "withFiles", deleteFiles)
+}
+
+// ownTorrent reports whether t is the torrent Mediarium added for this queue
+// item. qBittorrent and Transmission always keep the tag it was added with.
+// The programs that copy the qBittorrent API may not report tags at all, and
+// then a torrent without any is taken at its hash.
+func ownTorrent(kind string, t qbit.Torrent, queueID int64) bool {
+	if t.HasTag(clientTag(queueID)) {
+		return true
+	}
+	return kind != qbit.QBittorrent && kind != qbit.Transmission && strings.TrimSpace(t.Tags) == ""
 }
 
 // clientViewHasLinks reports whether any of the client's files behind the

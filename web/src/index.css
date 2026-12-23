@@ -54,7 +54,7 @@
     --accent-pressed: #075a52;
     --accent-subtle: rgba(11, 122, 111, 0.1);
     --on-accent: #ffffff;
-    --focus-ring: rgba(11, 122, 111, 0.4);
+    --focus-ring: #0b7a6f;
 
     --accent-2: #6a4fd8;
     --accent-2-subtle: rgba(106, 79, 216, 0.1);
@@ -82,7 +82,7 @@
   --accent-pressed: #075a52;
   --accent-subtle: rgba(11, 122, 111, 0.1);
   --on-accent: #ffffff;
-  --focus-ring: rgba(11, 122, 111, 0.4);
+  --focus-ring: #0b7a6f;
 
   --accent-2: #6a4fd8;
   --accent-2-subtle: rgba(106, 79, 216, 0.1);
@@ -293,6 +293,8 @@ button:focus-visible {
 .grid-form > :not(label) {
   grid-column: 1 / -1;
 }
+
+.grid-form > button { justify-self: start; }
 
 .grid-form > label:has(> input[type='checkbox']) {
   grid-column: 1 / -1;
@@ -695,9 +697,9 @@ td {
 .has-state .switch-track { border-color: var(--text-dim); }
 .has-state input:checked + .switch-track { background: var(--success); border-color: var(--success); }
 
-.switch-text { display: flex; flex-direction: column; gap: 2px; }
+.switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .switch-label { font-weight: 600; }
-.switch-desc { color: var(--text-dim); font-size: 0.85rem; }
+.switch-desc { color: var(--text-dim); font-size: 0.85rem; overflow-wrap: anywhere; }
 
 .notice {
   padding: 12px 14px;

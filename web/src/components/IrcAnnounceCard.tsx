@@ -9,6 +9,7 @@ import { firstError, hostOrIP, port as portCheck, required, url as urlCheck } fr
 import { useConfirm } from './ConfirmProvider'
 import Icon from './Icon'
 import Switch from './Switch'
+import InfoTip from './InfoTip'
 import { useToast } from './Toast'
 import '../irc.css'
 import TipLabel from './TipLabel'
@@ -81,7 +82,7 @@ export default function IrcAnnounceCard() {
         <Icon name="chat" size={14} /> <TipLabel help="indexers#grabbing-from-irc-announcements">{t('IRC announce')}</TipLabel>
       </legend>
       <p>
-        {t('Trackers post every new release in an IRC channel within seconds of the upload. Mediarium can listen there and download a release you want right away, instead of waiting for the next check. It only ever downloads titles that are in your library and wanted, with the same quality rules as everywhere else. Nothing runs until you add a connection and switch it on.')}
+        {t('Trackers post every new release in an IRC channel within seconds of the upload. Mediarium can listen there and download a release you want right away, instead of waiting for the next check. Nothing runs until you add a connection and switch it on.')} <InfoTip text={t('It only ever downloads titles that are in your library and wanted. It uses the same quality rules as everywhere else.')} />
       </p>
       {data && connections.length === 0 && editing === null && <p>{t('No connections yet.')}</p>}
       {connections.length > 0 && (
@@ -123,7 +124,7 @@ function ConnectionCard({ c, logOpen, onToggle, onEdit, onRemove, onLog }: { c: 
           <span className="irc-dot" aria-hidden="true" />
           {STATES[st.key]()}
         </span>
-        <Switch checked={c.enabled} onChange={onToggle} label={c.enabled ? t('On') : t('Off')} />
+        <Switch showState checked={c.enabled} onChange={onToggle} label={c.enabled ? t('On') : t('Off')} />
       </div>
       <p className="irc-meta">
         {c.server}:{c.port} · {c.channels.map((ch) => ch.name).join(', ')} · {c.nick}

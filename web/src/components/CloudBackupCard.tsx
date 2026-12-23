@@ -4,6 +4,7 @@ import { DOCS_URL } from '../docs'
 import { formatBytes, timeAgo } from '../format'
 import Icon from './Icon'
 import Switch from './Switch'
+import InfoTip from './InfoTip'
 import TestButton from './TestButton'
 import { useToast } from './Toast'
 import { plural, t } from '../i18n'
@@ -120,7 +121,7 @@ export default function CloudBackupCard() {
         <Icon name="cloud" size={14} /> <TipLabel help="backups-updates#cloud-backups">{t('Cloud backups')}</TipLabel>
       </legend>
       <p style={{ color: 'var(--text-dim)', marginTop: 0 }}>
-        {t("A copy of each nightly backup somewhere off this server, so a dead disk or a stolen NAS doesn't take your setup with it. Works with Backblaze B2, Wasabi, Cloudflare R2, Amazon S3, MinIO and other S3-style storage, or a WebDAV folder (Nextcloud, ownCloud, most NAS boxes). Only settings and the database are copied, never media. Each copy is locked with your passphrase before it leaves, so the storage company can't read it.")}{' '}
+        {t("A copy of each nightly backup somewhere off this server, so a dead disk or a stolen NAS doesn't take your setup with it. Only settings and the database are copied, never media. Each copy is locked with your passphrase before it leaves, so the storage company can't read it.")} <InfoTip text={t("Works with Backblaze B2, Wasabi, Cloudflare R2, Amazon S3, MinIO and other S3-style storage, or a WebDAV folder (Nextcloud, ownCloud, most NAS boxes).")} />{' '}
         <a href={`${DOCS_URL}/INSTALL.md#cloud-backups`} target="_blank" rel="noreferrer">
           {t('How to set it up')}
         </a>

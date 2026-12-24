@@ -142,7 +142,7 @@ Outside Docker, the same command is `mediarium config apply mediarium.yml` (the 
 
 ## OpenTofu and Terraform
 
-If you manage your servers with OpenTofu or Terraform, a community provider can set up Mediarium from the same code: which modules are on, the OpenSubtitles and OMDb accounts, and the media server Mediarium refreshes. It can also make sure the settings file above is applied at start. It uses the API and an administrator's API key, so it needs nothing inside the container. It is made by a user, not by the Mediarium project: [eduvhc/terraform-provider-mediarium](https://github.com/eduvhc/terraform-provider-mediarium).
+A community provider, not part of Mediarium, can set up modules, accounts and your media server, and apply the settings file at start: [eduvhc/terraform-provider-mediarium](https://github.com/eduvhc/terraform-provider-mediarium).
 
 ## Idea or missing block
 

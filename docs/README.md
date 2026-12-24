@@ -44,6 +44,7 @@ The screenshots in these pages come from demo mode. The movies, shows, artists, 
 | Connect Plex, Jellyfin or Emby (library refresh after imports, "Watch in" links, finding the token or API key, path mapping) | [media-servers.md](./media-servers.md) |
 | Run a script of your own after each import (what it is told, how to try it) | [scripts.md](./scripts.md) |
 | Keep your settings in a YAML file (for git or a deploy script) and apply it | [config-file.md](./config-file.md) |
+| Set up modules, accounts and media servers from OpenTofu or Terraform (a community provider) | [config-file.md](./config-file.md#opentofu-and-terraform) |
 | Download your settings as one file, check a file and see what it would change, then apply it (or apply it at start) | [config-as-code.md](./config-as-code.md) |
 | Connect Overseerr, Jellyseerr, Homepage, Homarr, nzb360, LunaSea or Ruddarr (apps made for Radarr, Sonarr and Lidarr) | [other-apps.md](./other-apps.md) |
 | Watch downloads from nzb360 and other phone apps (the built-in downloaders answer like SABnzbd and qBittorrent) | [download-apps.md](./download-apps.md) |

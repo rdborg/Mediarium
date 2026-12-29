@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/rdborg/mediarium/internal/auth"
 	"github.com/rdborg/mediarium/internal/blocklist"
 	"github.com/rdborg/mediarium/internal/download"
 	"github.com/rdborg/mediarium/internal/indexers"
@@ -357,9 +358,26 @@ func (s *Server) handleSetBlocklistScope(w http.ResponseWriter, r *http.Request)
 }
 
 func (s *Server) handleClearBlocklist(w http.ResponseWriter, r *http.Request) {
+	count, err := s.Blocklist.Count()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
 	if err := s.Blocklist.Clear(); err != nil {
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
+	trigger := "the API"
+	if user := auth.UserFromContext(r.Context()); user != nil && user.Username != "" {
+		trigger = user.Username + " via the API"
+	}
+	_ = s.QueueRepo.LogActivity(0, "blocklist", fmt.Sprintf("Cleared the blocklist (%d %s removed; triggered by %s)", count, pluralEntries(count), trigger))
 	writeJSON(w, http.StatusOK, nil)
+}
+
+func pluralEntries(n int) string {
+	if n == 1 {
+		return "entry"
+	}
+	return "entries"
 }

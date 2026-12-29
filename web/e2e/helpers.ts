@@ -39,3 +39,9 @@ export async function openNav(page: Page) {
   await expect(button).toBeVisible()
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click()
 }
+
+// A tap on a menu link closes the drawer on a tablet or phone, a moment after the
+// page changes. Wait for that before you open the menu again.
+export async function navClosed(page: Page) {
+  if (narrow(page)) await expect(menuToggle(page)).toHaveAttribute('aria-expanded', 'false')
+}

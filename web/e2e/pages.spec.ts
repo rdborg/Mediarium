@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectNoErrors, menuToggle, openNav, watchErrors } from './helpers'
+import { expectNoErrors, navClosed, openNav, watchErrors } from './helpers'
 
 // Every main page opens without an error on a new, empty install.
 const PAGES: [string, RegExp][] = [
@@ -82,6 +82,7 @@ test('the Library and Settings menus open only on a click, and only one at a tim
   await library.click()
   await expect(library).toHaveAttribute('aria-expanded', 'true')
   await expect(settings).toHaveAttribute('aria-expanded', 'false')
+  await navClosed(page)
   await openNav(page)
   await settings.click()
   await expect(settings).toHaveAttribute('aria-expanded', 'true')
@@ -107,17 +108,21 @@ test('the Library entry lists its kinds, and each one opens the Library on that 
   // the tap opens the Library page, which closes the drawer on a tablet or phone;
   // wait for that so the menu is not reopened just before it closes
   await expect(page).toHaveURL(/\/library/)
-  if (page.viewportSize()!.width <= 900) await expect(menuToggle(page)).toHaveAttribute('aria-expanded', 'false')
+  await navClosed(page)
   await openNav(page)
   await expect(movies).toBeVisible()
   await shows.click()
   await expect(page).toHaveURL(/\/library\?kind=tv$/)
+  // this tap closes the drawer as well, and its links can't be found while it is closed
+  await navClosed(page)
+  await openNav(page)
   await expect(shows).toHaveAttribute('aria-current', 'page')
   await expect(movies).not.toHaveAttribute('aria-current', 'page')
   // inside the Library the menu stays open
-  await openNav(page)
   await movies.click()
   await expect(page).toHaveURL(/\/library\?kind=movie$/)
+  await navClosed(page)
+  await openNav(page)
   await expect(movies).toHaveAttribute('aria-current', 'page')
 })
 

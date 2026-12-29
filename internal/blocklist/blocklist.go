@@ -584,6 +584,15 @@ func (r *Repo) Clear() error {
 	return nil
 }
 
+// Count returns how many entries are currently blocklisted.
+func (r *Repo) Count() (int, error) {
+	var total int
+	if err := r.db.QueryRow(`SELECT COUNT(*) FROM blocklist`).Scan(&total); err != nil {
+		return 0, fmt.Errorf("count blocklist: %w", err)
+	}
+	return total, nil
+}
+
 // CountRecent counts entries for a movie (movieID) or series (seriesID)
 // added since the given time — the guard that stops automatic retries from
 // chewing through an endless list of bad releases.

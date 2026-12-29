@@ -12,7 +12,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -56,6 +58,9 @@ var (
 	soulseekQueuedFor = 6 * time.Hour
 	// soulseekStalledFor is how long a started download may get no data.
 	soulseekStalledFor = 30 * time.Minute
+	// soulseekYieldAfter is how long a download may do nothing but wait before
+	// it gives its place in the download line to the next one.
+	soulseekYieldAfter = time.Minute
 )
 
 type soulseekConfig struct {
@@ -188,12 +193,19 @@ func (f soulseekFolder) size() int64 {
 	return n
 }
 
+// reBracketYear is a folder name that starts with the year in brackets:
+// "(2014) Album" or "[2014] - Album". A release name has the year at the end.
+var reBracketYear = regexp.MustCompile(`^[(\[]((?:19|20)\d\d)[)\]][\s._-]*(\S.*)$`)
+
 // title names a folder as a release, the way a release name reads: the
 // folder's own name, with the artist in front when the folder doesn't say it
 // (a folder is often just "Album (2014)" inside one named after the artist),
 // then the format.
 func (f soulseekFolder) title(artist string) string {
 	name := slskd.BaseName(f.dir)
+	if m := reBracketYear.FindStringSubmatch(name); m != nil {
+		name = m[2] + " (" + m[1] + ")"
+	}
 	if !strings.Contains(strings.ToLower(name), strings.ToLower(artist)) {
 		name = artist + " - " + name
 	}
@@ -250,6 +262,8 @@ type soulseekRun struct {
 	Releases []musicReleasePayload
 	Line     searchedIndexer
 	Show     bool
+	// offers are the same folders as an automatic search judges them.
+	offers []soulseekOffer
 }
 
 // soulseekAlbumRun asks Soulseek for an album and always says what happened:
@@ -307,6 +321,7 @@ func (s *Server) soulseekAlbumRun(ctx context.Context, artist music.Artist, albu
 		query   string
 		resps   []slskd.Response
 		out     []musicReleasePayload
+		offers  []soulseekOffer
 		folders int
 	)
 	for _, q := range queries {
@@ -317,7 +332,7 @@ func (s *Server) soulseekAlbumRun(ctx context.Context, artist music.Artist, albu
 			code, reason, detail := soulseekFailure(err, cfg.Key)
 			return fail(code, reason, detail)
 		}
-		out, folders = s.soulseekReleases(resps, artist, album, profile)
+		out, offers, folders = s.soulseekReleases(resps, artist, album, profile)
 		if len(out) > 0 {
 			break
 		}
@@ -329,7 +344,7 @@ func (s *Server) soulseekAlbumRun(ctx context.Context, artist music.Artist, albu
 		line.Status = searchFound
 	}
 	slog.Info("soulseek: album search done", "album", album.Title, "query", query, "responses", len(resps), "folders", folders, "releases", len(out), "state", state, "took", time.Since(start).Round(time.Millisecond))
-	return soulseekRun{Releases: out, Line: line, Show: true}
+	return soulseekRun{Releases: out, Line: line, Show: true, offers: offers}
 }
 
 // extra is the run's line for the table, when there is one to show.
@@ -352,7 +367,7 @@ func (s *Server) soulseekAlbumReleases(ctx context.Context, artist music.Artist,
 
 // soulseekReleases turns the answers to a search into releases, one for each
 // folder with the album's tracks. It also says how many folders had audio.
-func (s *Server) soulseekReleases(resps []slskd.Response, artist music.Artist, album music.Album, profile music.Profile) ([]musicReleasePayload, int) {
+func (s *Server) soulseekReleases(resps []slskd.Response, artist music.Artist, album music.Album, profile music.Profile) ([]musicReleasePayload, []soulseekOffer, int) {
 	want := 0
 	if tracks, err := s.MusicRepo.ListTracks(album.ID); err == nil {
 		want = len(tracks)
@@ -377,6 +392,8 @@ func (s *Server) soulseekReleases(resps []slskd.Response, artist music.Artist, a
 		folders = folders[:soulseekMaxResults]
 	}
 	out := make([]musicReleasePayload, 0, len(folders))
+	offers := make([]soulseekOffer, 0, len(folders))
+	blocked := s.searchSkipKeys()
 	for _, f := range folders {
 		grab := soulseekGrab{User: f.user}
 		for _, x := range f.files {
@@ -384,11 +401,16 @@ func (s *Server) soulseekReleases(resps []slskd.Response, artist music.Artist, a
 		}
 		title := f.title(artist.Name)
 		rel := music.ParseRelease(title)
+		link := encodeSoulseek(grab)
+		offers = append(offers, soulseekOffer{files: len(f.files), want: want, res: indexers.Result{
+			Title: title, IndexerName: "Soulseek · " + f.user, Protocol: indexers.ProtocolSoulseek, DownloadURL: link, SizeBytes: f.size(),
+		}})
 		p := musicReleasePayload{
-			Title: title, IndexerName: "Soulseek · " + f.user, Protocol: string(indexers.ProtocolSoulseek), DownloadURL: s.offered.ref(encodeSoulseek(grab)),
+			Title: title, IndexerName: "Soulseek · " + f.user, Protocol: string(indexers.ProtocolSoulseek), DownloadURL: s.offered.ref(link),
 			SizeBytes: f.size(), Artist: rel.Artist, Album: rel.Album, Year: rel.Year, Format: string(rel.Format), Bitrate: rel.Bitrate, BitDepth: rel.BitDepth,
 			Quality: string(rel.Tier()), AcceptedBy: musicAcceptedBy(profile, rel.Tier()),
 			PeerSpeed: f.speed, PeerQueue: f.queue, PeerFree: f.free,
+			Blocklisted: soulseekBlocked(blocked, title, link, album.ID),
 		}
 		if !complete(f) {
 			p.Rejections = append(p.Rejections, fmt.Sprintf("It has %d of the album's %d tracks.", len(f.files), want))
@@ -399,7 +421,7 @@ func (s *Server) soulseekReleases(resps []slskd.Response, artist music.Artist, a
 		p.Rejections = append(p.Rejections, profile.Rejections(rel.Tier(), albumCurrentTier(album))...)
 		out = append(out, p)
 	}
-	return out, audio
+	return out, offers, audio
 }
 
 // downloadSoulseek asks slskd for a release's files, waits for them, and
@@ -440,6 +462,14 @@ func (s *Server) downloadSoulseek(ctx context.Context, queueID int64, downloadUR
 			if errors.Is(err, slskd.ErrUserOffline) {
 				return "", badRelease(fmt.Errorf("the Soulseek user %s is offline", g.User))
 			}
+			// slskd also answers with an error of its own when the user can't be
+			// reached or refuses the files. That is the user's fault only when
+			// slskd itself is connected.
+			if errors.Is(err, slskd.ErrNotQueued) {
+				if st, serr := c.Server(ctx); serr == nil && st.Online() {
+					return "", badRelease(fmt.Errorf("the Soulseek user %s didn't accept the request for the files", g.User))
+				}
+			}
 			return "", fmt.Errorf("slskd couldn't queue the files: %w", err)
 		}
 		s.queueEvent(queueID, "download", queue.LevelInfo, fmt.Sprintf("Asked slskd for %d files from %s", len(ask), g.User))
@@ -452,6 +482,21 @@ func (s *Server) downloadSoulseek(ctx context.Context, queueID int64, downloadUR
 	started := time.Now()
 	lastMove, lastBytes := time.Now(), int64(-1)
 	retries := map[string]int{}
+	queueWait := s.soulseekQueueWait()
+	idleSince := started
+	// giveUp ends the download as the user's fault. slskd would otherwise keep
+	// the files in its queue and fetch them later, next to another copy.
+	giveUp := func(list []slskd.Transfer, why error) (string, error) {
+		for _, t := range soulseekTries(list, wanted) {
+			if t.State.Done() {
+				continue
+			}
+			if err := c.Cancel(ctx, g.User, t.ID); err != nil {
+				slog.Warn("soulseek: cancel a file that is no longer needed", "queueId", queueID, "err", err)
+			}
+		}
+		return "", badRelease(why)
+	}
 	for {
 		list, err := c.Downloads(ctx, g.User)
 		if err != nil {
@@ -495,7 +540,7 @@ func (s *Server) downloadSoulseek(ctx context.Context, queueID int64, downloadUR
 			if len(again) > 0 {
 				if err := c.Enqueue(ctx, g.User, again); err != nil {
 					if errors.Is(err, slskd.ErrUserOffline) {
-						return "", badRelease(fmt.Errorf("the Soulseek user %s went offline", g.User))
+						return giveUp(list, fmt.Errorf("the Soulseek user %s went offline", g.User))
 					}
 					slog.Warn("soulseek: ask again for the files that failed", "queueId", queueID, "err", err)
 				} else {
@@ -513,13 +558,19 @@ func (s *Server) downloadSoulseek(ctx context.Context, queueID int64, downloadUR
 			if got != lastBytes {
 				lastBytes, lastMove = got, time.Now()
 			}
+			if moving {
+				idleSince = time.Now()
+			} else if s.dispatch != nil && time.Since(idleSince) > soulseekYieldAfter {
+				// Only waiting in the user's queue: other downloads may go first.
+				s.dispatch.Yield(queueID)
+			}
 			switch {
 			case moving && time.Since(lastMove) > soulseekStalledFor:
-				return "", badRelease(fmt.Errorf("nothing came from %s on Soulseek for %s", g.User, soulseekStalledFor))
-			case !moving && time.Since(lastMove) > soulseekQueuedFor:
+				return giveUp(list, fmt.Errorf("nothing came from %s on Soulseek for %s", g.User, waitText(soulseekStalledFor)))
+			case !moving && time.Since(lastMove) > queueWait:
 				// Also when some files came and the rest sit in the user's queue (or
 				// slskd lost them): nothing has arrived for this long.
-				return "", badRelease(fmt.Errorf("the files waited in %s's queue on Soulseek for %s without starting", g.User, soulseekQueuedFor))
+				return giveUp(list, fmt.Errorf("the files waited in %s's queue on Soulseek for %s without starting", g.User, waitText(queueWait)))
 			}
 		}
 		select {
@@ -628,11 +679,21 @@ type soulseekPayload struct {
 	// Warning is set when the save worked but Soulseek will still be skipped:
 	// the downloads folder is empty, or slskd is not logged in to Soulseek.
 	Warning string `json:"warning,omitempty"`
+	// Automatic music searches: whether they ask Soulseek, the order of the
+	// sources ("" = best quality) and the longest wait in a user's queue.
+	Automatic    bool   `json:"automatic"`
+	SourceOrder  string `json:"sourceOrder"`
+	QueueMinutes int    `json:"queueMinutes"`
 }
 
 func (s *Server) soulseekState() soulseekPayload {
 	cfg := s.soulseekConfig()
-	return soulseekPayload{URL: cfg.URL, HasKey: cfg.Key != "", Folder: cfg.Folder}
+	auto, _ := s.Settings.Get(settings.KeySoulseekAuto)
+	order, _ := s.Settings.Get(settings.KeyMusicSourceOrder)
+	return soulseekPayload{
+		URL: cfg.URL, HasKey: cfg.Key != "", Folder: cfg.Folder,
+		Automatic: auto == "1", SourceOrder: order, QueueMinutes: int(s.soulseekQueueWait() / time.Minute),
+	}
 }
 
 func (s *Server) handleGetSoulseek(w http.ResponseWriter, r *http.Request) {
@@ -647,6 +708,10 @@ func (s *Server) handlePutSoulseek(w http.ResponseWriter, r *http.Request) {
 		Key    string `json:"apiKey"`
 		Folder string `json:"folder"`
 		Remove bool   `json:"remove"`
+		// Left out = as it is.
+		Automatic    *bool   `json:"automatic"`
+		SourceOrder  *string `json:"sourceOrder"`
+		QueueMinutes *int    `json:"queueMinutes"`
 	}
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "That request couldn't be read.")
@@ -657,6 +722,7 @@ func (s *Server) handlePutSoulseek(w http.ResponseWriter, r *http.Request) {
 		_ = tx.Set(settings.KeySoulseekURL, "", false)
 		_ = tx.Set(settings.KeySoulseekAPIKey, "", true)
 		_ = tx.Set(settings.KeySoulseekFolder, "", false)
+		_ = tx.Set(settings.KeySoulseekAuto, "", false)
 		if err := s.commitSettings(tx); err != nil {
 			writeError(w, http.StatusInternalServerError, "That couldn't be saved.")
 			return
@@ -669,7 +735,7 @@ func (s *Server) handlePutSoulseek(w http.ResponseWriter, r *http.Request) {
 	if key == "" {
 		key = cfg.Key
 	}
-	if rejectBad(w, checkIndexerAddress(addr), checkAPIKey(key)) {
+	if rejectBad(w, checkIndexerAddress(addr), checkAPIKey(key), checkSoulseekAuto(req.SourceOrder, req.QueueMinutes)) {
 		return
 	}
 	if key == "" {
@@ -702,6 +768,19 @@ func (s *Server) handlePutSoulseek(w http.ResponseWriter, r *http.Request) {
 		folder = filepath.Clean(folder)
 	}
 	_ = tx.Set(settings.KeySoulseekFolder, folder, false)
+	if req.Automatic != nil {
+		v := ""
+		if *req.Automatic {
+			v = "1"
+		}
+		_ = tx.Set(settings.KeySoulseekAuto, v, false)
+	}
+	if req.SourceOrder != nil {
+		_ = tx.Set(settings.KeyMusicSourceOrder, strings.TrimSpace(*req.SourceOrder), false)
+	}
+	if req.QueueMinutes != nil {
+		_ = tx.Set(settings.KeySoulseekQueueMinutes, strconv.Itoa(*req.QueueMinutes), false)
+	}
 	if err := s.commitSettings(tx); err != nil {
 		writeError(w, http.StatusInternalServerError, "That couldn't be saved.")
 		return

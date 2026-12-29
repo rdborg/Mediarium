@@ -44,6 +44,9 @@ var (
 	ErrNotSlskd = errors.New("that address answered with a web page, not slskd's API. Check the address and port (slskd's web port is usually 5030) and any login a proxy puts in front of it")
 	// ErrUserOffline is returned when the user who has the files is gone.
 	ErrUserOffline = errors.New("that Soulseek user is offline")
+	// ErrNotQueued: slskd took the request but could not queue the files, mostly
+	// because the user could not be reached or refused them.
+	ErrNotQueued = errors.New("slskd couldn't queue the files")
 	// ErrBusy is returned when slskd asks to wait (another search is starting).
 	ErrBusy = errors.New("slskd is busy, try again in a moment")
 )
@@ -259,7 +262,7 @@ func (c *Client) Enqueue(ctx context.Context, username string, files []Want) err
 	status, err := c.do(ctx, http.MethodPost, "/transfers/downloads/batches", map[string]any{"username": username, "files": files}, nil)
 	switch {
 	case err == nil && status == http.StatusOK:
-		return fmt.Errorf("slskd couldn't queue any of the files from %s", username) // 200 = every file failed
+		return fmt.Errorf("%w from %s", ErrNotQueued, username) // 200 = every file failed
 	case err == nil:
 		return nil
 	case status == http.StatusNotFound && !strings.Contains(strings.ToLower(err.Error()), "offline"):
@@ -268,11 +271,19 @@ func (c *Client) Enqueue(ctx context.Context, username string, files []Want) err
 		return ErrUserOffline
 	case status == http.StatusMethodNotAllowed:
 	default:
-		return err
+		return notQueued(status, err)
 	}
 	status, err = c.do(ctx, http.MethodPost, "/transfers/downloads/"+url.PathEscape(username), files, nil)
 	if status == http.StatusNotFound {
 		return ErrUserOffline
+	}
+	return notQueued(status, err)
+}
+
+// notQueued marks slskd's own server errors as ErrNotQueued.
+func notQueued(status int, err error) error {
+	if err != nil && status >= http.StatusInternalServerError {
+		return fmt.Errorf("%w: %w", ErrNotQueued, err)
 	}
 	return err
 }

@@ -1274,6 +1274,7 @@ h2 { font-size: 1.15rem; }
   color: var(--text-dim);
   pointer-events: none;
   display: flex;
+  z-index: 1; /* above the field: its blurred glass smudged the icon */
 }
 
 .searchbox-panel {
@@ -1561,7 +1562,7 @@ button.health-action { font: inherit; cursor: pointer; }
 .date-chip b { display: block; font-size: 1.15rem; color: var(--text); font-family: var(--font-display); }
 
 .folder-list { display: grid; gap: 12px; }
-.folder-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); display: grid; gap: 8px; }
+.folder-card { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } /* a long path is cut short, it doesn't widen the card */
 .folder-card.broken { border-color: var(--danger); }
 .folders-tile { margin-bottom: 22px; }
 .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; align-items: start; }

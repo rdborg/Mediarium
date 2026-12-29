@@ -7,9 +7,9 @@ When you install Mediarium on your home screen, the page fills the whole screen.
 On a phone that opens into a near-square screen, the top strip has room to spare. With the foldable layout on:
 
 - **Held upright:** the header (menu, search, theme and profile) sits in the top strip, next to the clock and battery icons, instead of below them.
-- **Held sideways:** the system icons sit at the right. The profile and theme buttons move into a strip down that side, under the icons. The header keeps its room for the title and search. The tool buttons (players, help, report a problem, GitHub, support) move to the bottom of the menu on the left.
+- **Held sideways:** the system icons sit at the right. A panel down that side, under the icons, holds the profile and theme buttons and the tool buttons (players, help, report a problem, GitHub, support). The header keeps its room for the title and search. On the closed outer screen the panel is too short for the tool buttons, so they stay at the bottom of the menu.
 
-The layout follows the phone when you turn it or open and close the fold. The closed outer screen gets the same layout as the open one. After a turn or a fold, the page measures the screen again for a few seconds, because the phone is slow to report the free space. If a black bar stays at the top or the right, close the app and open it again.
+The layout follows the phone when you turn it or open and close the fold. The closed outer screen gets the same layout as the open one. After a turn or a fold, the page measures the screen again for a few seconds, because the phone is slow to report the free space. If a black bar stays at the top or the right, or an empty strip stays under the bottom bar, close the app and open it again.
 
 ## Settings
 

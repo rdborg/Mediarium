@@ -71,6 +71,8 @@ If the service behind your webhook needs a token, add it as a header. Under **Cu
 3. Under **Tell me when**, choose what it should tell you about: **Download started**, **Downloaded**, **Failed**, **Needs a decision**, **Subtitles**, **Something is wrong**, **New version** and **Requests** (someone asked for a title, reported a problem or asked for a removal). There are also **Weekly summary** (see [below](#weekly-summary)), **Download client down** and **Download client back** (see [below](#download-client-down-and-back)), and **TRaSH Guides sync applied** (see [below](#trash-guides-sync-applied)). The default is Downloaded, Failed, Something is wrong, New version and Requests. The download client events and the TRaSH Guides event are off until you tick them. Notifications that you made before these events existed do not get them.
 4. Press **Send a test** and check your device. Then press the add button (for example **Add Discord**). Adding works without a test, but a test finds a wrong address or password before you need the notification.
 
+**Failed** comes when Mediarium has nothing else to try right now. When a release is broken, Mediarium starts another one by itself and stays quiet. You get a message when no other release takes over, or when the problem is not the release (for example a full disk). [Activity](./activity.md) lists every failed release.
+
 ### The test log
 
 **Send a test** shows a dark log box under the form, for every method, with a line for each step and the time it happened, for example:

@@ -342,8 +342,13 @@ func (s *Server) handleAlbumSearchNow(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "This album is already downloading.")
 		return
 	}
-	instances, ok := s.hasIndexers(w)
-	if !ok {
+	instances, err := s.searchableIndexers()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	if !s.canSearchMusic(instances) {
+		s.hasIndexers(w) // says what to set up
 		return
 	}
 	profile, err := s.albumProfile(artist)
@@ -384,15 +389,7 @@ func (s *Server) huntAlbum(ctx context.Context, artist music.Artist, album music
 	if !force && !album.Monitored {
 		return false
 	}
-	asked, _ := indexers.SplitByCategories(ctx, instances, musicCategories)
-	outcomes := searchAlbumQueries(ctx, asked, albumQueries(artist, album))
-	results, expired := s.freshResults(indexers.MergeResults(outcomes))
-	results, thin := s.keepSeeded(ctx, results)
-	sources := s.sourcesFor("")
-	best, verdict := pickMusicRelease(results, blocked, sources, artist, album, profile, current)
-	verdict.addExpired(expired, s.retentionDays())
-	verdict.addThin(thin)
-	verdict.failedIndexers = failedIndexers(outcomes)
+	best, verdict := s.pickAlbumRelease(ctx, artist, album, profile, current, instances, blocked)
 	what := "Searched"
 	if current != "" {
 		what = "Searched for an upgrade over " + string(current)
@@ -517,7 +514,7 @@ func (s *Server) albumEvent(albumID int64, kind string, level queue.Level, messa
 // maxMusicSearchesPerHunt per run, carrying on where the last run stopped.
 // Nothing happens while the music module is off.
 func (s *Server) huntMusic(ctx context.Context, instances []indexers.Instance) {
-	if !s.musicEnabled() || len(instances) == 0 {
+	if !s.musicEnabled() || !s.canSearchMusic(instances) {
 		return
 	}
 	missing, err := s.wantedAlbums(false)
@@ -536,7 +533,11 @@ func (s *Server) huntMusic(ctx context.Context, instances []indexers.Instance) {
 	}
 	s.music.mu.Lock()
 	start := s.music.huntOffset % len(wanted)
-	n := min(len(wanted), maxMusicSearchesPerHunt)
+	perHunt := maxMusicSearchesPerHunt
+	if s.soulseekAutoOn() {
+		perHunt = maxMusicSearchesWithSoulseek
+	}
+	n := min(len(wanted), perHunt)
 	s.music.huntOffset = start + n
 	s.music.mu.Unlock()
 
@@ -561,7 +562,7 @@ func (s *Server) huntMusic(ctx context.Context, instances []indexers.Instance) {
 // who is behind ctx (see withGrabBy).
 func (s *Server) searchArtistAlbums(ctx context.Context, artistID int64) {
 	instances, err := s.searchableIndexers()
-	if err != nil || len(instances) == 0 {
+	if err != nil || !s.canSearchMusic(instances) {
 		return
 	}
 	wanted, err := s.wantedAlbums(false)
@@ -600,34 +601,37 @@ func (s *Server) recentAlbumBlocklists(albumID int64) int {
 }
 
 // retryAlbum tries the next-best release after a bad one was blocklisted,
-// when automation is on and the album is still wanted.
-func (s *Server) retryAlbum(albumID int64) {
+// when automation is on and the album is still wanted. It reports whether it
+// started another release.
+func (s *Server) retryAlbum(albumID int64) bool {
 	if !s.automationEnabled() || !s.musicEnabled() {
-		return
+		return false
 	}
 	album, err := s.MusicRepo.GetAlbum(albumID)
 	if err != nil || album.Status != music.StatusMissing {
-		return
+		return false
 	}
 	artist, err := s.MusicRepo.GetArtist(album.ArtistID)
 	if err != nil {
-		return
+		return false
 	}
 	if n := s.recentAlbumBlocklists(albumID); n > maxAutoRetries {
 		s.albumEvent(albumID, "retry", queue.LevelWarn, retryPausedMessage(n))
-		return
+		return false
 	}
 	instances, err := s.searchableIndexers()
-	if err != nil || len(instances) == 0 {
-		return
+	if err != nil || !s.canSearchMusic(instances) {
+		return false
 	}
 	profile, err := s.albumProfile(artist)
 	if err != nil {
-		return
+		return false
 	}
 	if !s.huntAlbum(context.Background(), artist, album, profile, instances, s.searchSkipKeys(), false) {
 		s.albumEvent(albumID, "retry", queue.LevelWarn, noOtherRelease)
+		return false
 	}
+	return true
 }
 
 // albumIncomplete reports whether a downloaded album has tracks without a

@@ -5,7 +5,6 @@ import { PicksProvider, pickKey, usePicks } from '../discoverPicks'
 import AddDialog, { type AddTarget } from '../components/AddDialog'
 import type { AddMusicTarget } from '../components/AddMusicDialog'
 import DiscoverRail from '../components/DiscoverRail'
-import { EagerImagesProvider } from '../components/PosterCard'
 import { BookAddDialog, BookBody } from '../components/BookDiscover'
 import { MusicAddDialog, MusicBody } from '../components/MusicDiscover'
 import { MUSIC_GENRES, MUSIC_TYPE_OPTIONS } from '../components/MusicRails'
@@ -147,9 +146,7 @@ function SelectToggle() {
 export default function Discover() {
   return (
     <PicksProvider>
-      <EagerImagesProvider>
       <DiscoverPage />
-      </EagerImagesProvider>
     </PicksProvider>
   )
 }

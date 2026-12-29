@@ -61,7 +61,7 @@ type Release struct {
 	Episodes   []int // populated for multi-episode releases (e.g. E01E02)
 	Resolution string
 	Source     string // WEB-DL, WEBRip, BluRay, REMUX, HDTV, DVDRip, CAM, ...
-	Codec      string // x264, x265, XviD, ...
+	Codec      string // x264, x265, x266, XviD, ...
 	AudioCodec string // AAC, AC3, DTS, TrueHD, Atmos, ...
 	HDR        string // HDR10, HDR10+, DV
 	Edition    string // Extended, Director's Cut, Unrated, IMAX, ...
@@ -101,6 +101,9 @@ type token struct {
 	re     *regexp.Regexp
 	assign func(*Release, []string)
 }
+
+// lateEditionRe matches the edition words that Parse only accepts after the title.
+var lateEditionRe = regexp.MustCompile(`(?i)\b(Redux|Encore)[. )\]]`)
 
 var (
 	yearRe = `((?:19|20)\d{2})`
@@ -173,7 +176,7 @@ var (
 		// not an episode number. It only ends the title.
 		{regexp.MustCompile(`(?i)\b(?:10[ .-]?bit|hi10p?|8[ .-]?bit)\b`), func(_ *Release, _ []string) {}},
 
-		{regexp.MustCompile(`(?i)\b(x264|x265|h[. ]?264|h[. ]?265|hevc|avc|xvid|divx|av1)\b`), func(r *Release, m []string) { r.Codec = normalizeCodec(m[1]) }},
+		{regexp.MustCompile(`(?i)\b(x264|x265|h[. ]?264|h[. ]?265|hevc|x266|h[. ]?266|vvc|avc|xvid|divx|av1)\b`), func(r *Release, m []string) { r.Codec = normalizeCodec(m[1]) }},
 
 		{regexp.MustCompile(`(?i)\b(TrueHD|Atmos|DTS-?HD|DTS|DDP?5\.1|DD5\.1|AC3|EAC3|AAC2?\.0|AAC|FLAC|MP3)\b`), func(r *Release, m []string) { r.AudioCodec = normalizeAudio(m[1]) }},
 
@@ -629,6 +632,13 @@ func Parse(name string) Release {
 		titleEnd = len(working)
 	}
 	r.Title = cleanTitle(working[:titleEnd])
+	// These two are also title words ("Encore.2008"), so they only count as an
+	// edition of a movie, after its title and year and before another tag.
+	if r.Edition == "" && r.Year > 0 && r.Season == 0 && len(r.Episodes) == 0 {
+		if m := lateEditionRe.FindStringSubmatch(working[titleEnd:]); m != nil {
+			r.Edition = m[1]
+		}
+	}
 	afterTitle := titleEnd
 	// "Season.2.Show.1080p": nothing before the season marker, so the title
 	// is what comes after it, up to the next tag.
@@ -765,6 +775,8 @@ func normalizeCodec(s string) string {
 		return "x264"
 	case "x265", "h265", "hevc":
 		return "x265"
+	case "x266", "h266", "vvc":
+		return "x266"
 	case "xvid":
 		return "XviD"
 	case "divx":

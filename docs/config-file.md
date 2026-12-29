@@ -140,6 +140,10 @@ Options for all three commands: `--url` (the address of your Mediarium) and `--k
 
 Outside Docker, the same command is `mediarium config apply mediarium.yml` (the program file is the `app` binary).
 
+## OpenTofu and Terraform
+
+A community provider, not part of Mediarium, can set up modules, accounts and your media server, and apply the settings file at start: [eduvhc/terraform-provider-mediarium](https://github.com/eduvhc/terraform-provider-mediarium).
+
 ## Idea or missing block
 
 This is a first version, built from what people asked for. If a setting you want in git is not in one of these blocks, tell me which one on [GitHub](https://github.com/rdborg/Mediarium/issues) and I will add it.

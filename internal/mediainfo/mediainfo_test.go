@@ -67,6 +67,11 @@ func TestMatroska(t *testing.T) {
 			want: Info{Container: "matroska", Duration: 60, Video: &Video{Codec: "HEVC", Width: 3840, Height: 2160, BitDepth: 10, HDR: "HDR10+", FPS: 23.976}},
 		},
 		{
+			name: "H.266 (VVC)",
+			data: buildMKV("matroska", 60, nil, mkvT{kind: mkTypeVideo, codec: "V_MPEGI/ISO/VVC", w: 3840, h: 2160}),
+			want: Info{Container: "matroska", Duration: 60, Video: &Video{Codec: "VVC", Width: 3840, Height: 2160, HDR: "SDR"}},
+		},
+		{
 			name: "HLG",
 			data: buildMKV("matroska", 60, nil, mkvT{kind: mkTypeVideo, codec: "V_MPEGH/ISO/HEVC", w: 1920, h: 1080, depth: 10, transfer: 18}),
 			want: Info{Container: "matroska", Duration: 60, Video: &Video{Codec: "HEVC", Width: 1920, Height: 1080, BitDepth: 10, HDR: "HLG"}},

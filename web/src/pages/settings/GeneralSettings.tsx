@@ -6,6 +6,7 @@ import { UsageStatsCard } from '../../components/UsageStats'
 import PublicAddress from '../../components/PublicAddress'
 import ThemeToggle from '../../components/ThemeToggle'
 import Switch from '../../components/Switch'
+import { useToast } from '../../components/Toast'
 import FoldSettings from '../../components/FoldSettings'
 import { savedBlack, savedSimple, savedTextSize, setBlack, setSimple, setTextSize, type TextSize } from '../../look'
 import { PushCard, UpdatesCard } from '../../components/UpdateCards'
@@ -30,14 +31,14 @@ function LanguageCard() {
             </option>
           ))}
         </select>
-        <span style={{ color: 'var(--text-dim)' }}>{t('The language the menus and buttons of Mediarium are shown in. It is kept in this browser. Audio and subtitle languages are set elsewhere.')}</span>
+        <span style={{ color: 'var(--text-dim)', textWrap: 'balance' }}>{t('The language the menus and buttons of Mediarium are shown in. It is kept in this browser. Audio and subtitle languages are set elsewhere.')}</span>
       </div>
     </fieldset>
   )
 }
 
 // Light or dark, kept per browser.
-function LookCard() {
+function LookCard({ admin }: { admin: boolean }) {
   return (
     <fieldset className="group">
       <legend>
@@ -45,10 +46,50 @@ function LookCard() {
       </legend>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14 }}>
         <ThemeToggle />
-        <span style={{ color: 'var(--text-dim)' }}>{t('Switches Mediarium between its dark and light look. It is kept in this browser.')}</span>
+        <span style={{ color: 'var(--text-dim)', textWrap: 'balance' }}>{t('Switches Mediarium between its dark and light look. It is kept in this browser.')}</span>
       </div>
       <LookExtras />
+      {admin && <NewBrowserLook />}
     </fieldset>
+  )
+}
+
+// The look a browser starts with until somebody picks one in it. For administrators.
+function NewBrowserLook() {
+  const toast = useToast()
+  const [look, setLook] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    api.getSettings().then((s) => setLook(s.defaultLook ?? '')).catch(() => undefined)
+  }, [])
+  if (look === null) return null
+  async function save(next: string) {
+    const before = look
+    setLook(next)
+    setBusy(true)
+    try {
+      await api.putSettings({ defaultLook: next })
+      toast.success(t('Saved.'))
+    } catch (e) {
+      setLook(before)
+      toast.error(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div style={{ marginTop: 14 }}>
+      <label className="inline-field" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px' }}>
+        {t('Look for new browsers')}
+        <select style={{ margin: 0 }} value={look} disabled={busy} onChange={(e) => void save(e.target.value)}>
+          <option value="">{t('Dark')}</option>
+          <option value="light">{t('Light')}</option>
+          <option value="simple">{t('Dark, Simple look')}</option>
+          <option value="light simple">{t('Light, Simple look')}</option>
+        </select>
+      </label>
+      <p style={{ margin: '6px 0 0', color: 'var(--text-dim)', textWrap: 'balance' }}>{t('Everyone starts with this look, also on the sign-in page. A choice made in a browser stays as it is.').replaceAll('-', '-\u2060')}</p>
+    </div>
   )
 }
 
@@ -156,7 +197,7 @@ export default function GeneralSettings() {
   return (
     <div className="settings-stack">
       <LanguageCard />
-      <LookCard />
+      <LookCard admin={admin} />
       <FoldCard />
       <TimeZoneCard />
       <InstallCard />

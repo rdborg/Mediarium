@@ -12,7 +12,7 @@ import { MEDIA_SERVER_BRAND, MediaServerMark } from './mediaServerBrand'
 import { withBase } from '../base'
 import './InfoTip.css'
 
-type Tip = { text: string; x: number; y: number; below?: boolean }
+type Tip = { text: string; x: number; y: number; place?: string }
 
 // The icon a person picked for an add-on, or a plain tile when it is not one Mediarium has.
 const appIcon = (name: string): IconName => (name in ICON_NAMES ? (name as IconName) : 'grid')
@@ -20,7 +20,7 @@ const appIcon = (name: string): IconName => (name in ICON_NAMES ? (name as IconN
 // Everything that plays, in one small menu that opens next to the play button:
 // the book reader and the audiobook player, the music player, and the media
 // servers.
-function PlayMenu({ homes, apps, ebooksOn, audiobooksOn, musicOn, at, onClose, below }: { homes: WatchLink[]; apps: AppLink[]; ebooksOn: boolean; audiobooksOn: boolean; musicOn: boolean; at: { x: number; y: number }; onClose: () => void; below?: boolean }) {
+function PlayMenu({ homes, apps, ebooksOn, audiobooksOn, musicOn, at, onClose, place = '' }: { homes: WatchLink[]; apps: AppLink[]; ebooksOn: boolean; audiobooksOn: boolean; musicOn: boolean; at: { x: number; y: number }; onClose: () => void; place?: string }) {
   const box = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
   const player = useMusicPlayer()
@@ -46,7 +46,7 @@ function PlayMenu({ homes, apps, ebooksOn, audiobooksOn, musicOn, at, onClose, b
     }
   }, [onClose])
   return createPortal(
-    <div ref={box} className={`side-menu${below ? ' below' : ''}`} role="menu" aria-label={t('Players and media servers')} style={{ left: at.x, top: at.y }}>
+    <div ref={box} className={`side-menu ${place}`} role="menu" aria-label={t('Players and media servers')} style={{ left: at.x, top: at.y }}>
       {(ebooksOn || audiobooksOn) && (
         <>
           <div className="side-menu-head">{t('Read and listen')}</div>
@@ -188,23 +188,29 @@ function Tool({ label, className = '', href, onClick, children, expanded, showTi
 
 // The row of small buttons at the bottom of the sidebar: the players menu
 // (books, music, media servers), reporting a problem, GitHub and support.
-export default function SideTools({ ebooksOn, audiobooksOn, musicOn, homes, apps = [], showSupport, variant = 'side', children }: { ebooksOn: boolean; audiobooksOn: boolean; musicOn: boolean; homes: WatchLink[]; apps?: AppLink[]; showSupport: boolean; variant?: 'side' | 'top'; children?: ReactNode }) {
+export default function SideTools({ ebooksOn, audiobooksOn, musicOn, homes, apps = [], showSupport, variant = 'side', children }: { ebooksOn: boolean; audiobooksOn: boolean; musicOn: boolean; homes: WatchLink[]; apps?: AppLink[]; showSupport: boolean; variant?: 'side' | 'top' | 'rail'; children?: ReactNode }) {
   const navigate = useNavigate()
   const [tip, setTip] = useState<Tip | null>(null)
-  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null)
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number; place?: string } | null>(null)
   const top = variant === 'top'
+  const rail = variant === 'rail' // the strip at the side of a foldable phone: menus and tips open beside it
   const anyPlayer = ebooksOn || audiobooksOn || musicOn || homes.length > 0 || apps.length > 0
   const showTip = (text: string, el: HTMLElement) => {
     const r = el.getBoundingClientRect()
+    if (rail) {
+      const right = r.left > window.innerWidth / 2
+      setTip({ text, x: right ? r.left - 16 : r.right + 16, y: r.top + r.height / 2, place: right ? 'beside-right' : 'beside-left' })
+      return
+    }
     // Kept clear of the window's edges (the tip is at most 260px wide).
     const x = Math.min(Math.max(r.left + r.width / 2, 138), window.innerWidth - 138)
-    setTip(top ? { text, x, y: r.bottom, below: true } : { text, x, y: r.top })
+    setTip(top ? { text, x, y: r.bottom, place: 'below' } : { text, x, y: r.top })
   }
   const hideTip = () => setTip(null)
   const props = { showTip, hideTip }
 
   return (
-    <div className={top ? 'top-tools' : 'side-tools'} role="group" aria-label={t('Apps and links')}>
+    <div className={variant === 'side' ? 'side-tools' : 'top-tools'} role="group" aria-label={t('Apps and links')}>
       {anyPlayer && (
         <Tool
           label={t('Players and media servers')}
@@ -212,6 +218,11 @@ export default function SideTools({ ebooksOn, audiobooksOn, musicOn, homes, apps
           expanded={!!menuAt}
           onClick={(el) => {
             const r = el.getBoundingClientRect()
+            if (rail) {
+              const right = r.left > window.innerWidth / 2
+              setMenuAt(menuAt ? null : { x: right ? r.left - 20 : r.right + 20, y: r.bottom, place: right ? 'beside-right' : 'beside-left' })
+              return
+            }
             setMenuAt(menuAt ? null : top ? { x: Math.min(r.left, window.innerWidth - 340), y: r.bottom + 8 } : { x: r.left, y: r.top - 8 })
           }}
           {...props}
@@ -219,7 +230,7 @@ export default function SideTools({ ebooksOn, audiobooksOn, musicOn, homes, apps
           <Icon name="play" size={16} />
         </Tool>
       )}
-      {menuAt && <PlayMenu homes={homes} apps={apps} ebooksOn={ebooksOn} audiobooksOn={audiobooksOn} musicOn={musicOn} at={menuAt} onClose={() => setMenuAt(null)} below={top} />}
+      {menuAt && <PlayMenu homes={homes} apps={apps} ebooksOn={ebooksOn} audiobooksOn={audiobooksOn} musicOn={musicOn} at={menuAt} onClose={() => setMenuAt(null)} place={top ? 'below' : menuAt.place} />}
       <Tool label={t('User guide')} onClick={() => navigate('/help')} className="help-tool" {...props}>
         <span className="side-q" aria-hidden="true">
           ?
@@ -240,7 +251,7 @@ export default function SideTools({ ebooksOn, audiobooksOn, musicOn, homes, apps
       {tip &&
         !menuAt &&
         createPortal(
-          <div className={`side-tip${tip.below ? ' below' : ''}`} role="tooltip" style={{ left: tip.x, top: tip.y }}>
+          <div className={`side-tip${tip.place ? ` ${tip.place}` : ''}`} role="tooltip" style={{ left: tip.x, top: tip.y }}>
             {tip.text}
           </div>,
           document.body,

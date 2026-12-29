@@ -1,4 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react'
+import { scrollParent } from './nearScreen'
 
 // True once the element is on screen or about to be (within `margin` of it),
 // and it stays true after that. A list far down a long page uses it to wait
@@ -29,7 +30,7 @@ export function useNearViewport(ref: RefObject<Element | null>, margin = 1600, w
           watch.disconnect()
         }
       },
-      { rootMargin: `${margin}px 0px` },
+      { root: scrollParent(el), rootMargin: `${margin}px 0px` },
     )
     watch.observe(el)
     return () => watch.disconnect()

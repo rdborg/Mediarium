@@ -136,7 +136,7 @@ func detectLanguages(tail string) (langs []string, multi, subbed bool) {
 
 // firstTechTokenRe finds the first resolution, source, codec or audio tag of a
 // release name: where the episode title of a TV release ends.
-var firstTechTokenRe = regexp.MustCompile(`(?i)\b(?:2160p|1080p|720p|576p|480p|4K|WEB-?DL|WEBRip|WEB|BluRay|BDRip|BRRip|HDTV|PDTV|SDTV|HD-?Rip|DVDRip|DVD|Remux|x264|x265|h[. ]?26[45]|hevc|avc|xvid|AC3|EAC3|DDP?5\.1|DTS|AAC|Atmos)\b`)
+var firstTechTokenRe = regexp.MustCompile(`(?i)\b(?:2160p|1080p|720p|576p|480p|4K|WEB-?DL|WEBRip|WEB|BluRay|BDRip|BRRip|HDTV|PDTV|SDTV|HD-?Rip|DVDRip|DVD|Remux|x264|x265|x266|h[. ]?26[456]|hevc|vvc|avc|xvid|AC3|EAC3|DDP?5\.1|DTS|AAC|Atmos)\b`)
 
 // withoutEpisodeTitle takes the episode title out of the tail of a TV release
 // name ("S03E04.French.Toast.1080p.WEB-DL"): the words between the episode

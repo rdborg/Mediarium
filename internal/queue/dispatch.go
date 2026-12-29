@@ -19,10 +19,14 @@ type Dispatcher struct {
 	cfg  DispatchConfig
 
 	mu      sync.Mutex
-	active  map[int64]struct{} // started and not yet ended: these hold a place
-	holds   int                // while above zero nothing new starts (see Hold)
-	stopped bool               // set by Stop: the app is shutting down
+	active  map[int64]*place // started and not yet ended: these hold a place
+	holds   int              // while above zero nothing new starts (see Hold)
+	stopped bool             // set by Stop: the app is shutting down
 }
+
+// place is one start of a download. Each start has its own, so the end of an
+// earlier start never frees the place of a later one.
+type place struct{ id int64 }
 
 // Stop makes the dispatcher start nothing more, for good. Mediarium calls it
 // when it shuts down, before the database closes: the downloads that end
@@ -58,7 +62,7 @@ func NewDispatcher(repo *Repo, cfg DispatchConfig) *Dispatcher {
 	if cfg.Limit == nil {
 		cfg.Limit = func() int { return 1 }
 	}
-	return &Dispatcher{repo: repo, cfg: cfg, active: map[int64]struct{}{}}
+	return &Dispatcher{repo: repo, cfg: cfg, active: map[int64]*place{}}
 }
 
 // Limit is the number of downloads allowed to run at once: at least one.
@@ -82,6 +86,19 @@ func (d *Dispatcher) Holding(id int64) bool {
 	defer d.mu.Unlock()
 	_, ok := d.active[id]
 	return ok
+}
+
+// Yield gives up the place of a running download that has nothing to do for now
+// (its files wait in another person's queue), so the next one in the line can
+// start. The download carries on, and may later run next to the others.
+func (d *Dispatcher) Yield(id int64) {
+	d.mu.Lock()
+	_, held := d.active[id]
+	delete(d.active, id)
+	d.mu.Unlock()
+	if held {
+		d.Kick()
+	}
 }
 
 // Hold stops new downloads from starting until the returned function is
@@ -134,12 +151,15 @@ func (d *Dispatcher) Kick() {
 			continue // paused, stopped or removed a moment ago: look again
 		}
 		id := item.ID
-		d.active[id] = struct{}{}
+		mine := &place{id: id}
+		d.active[id] = mine
 		var once sync.Once
 		done := func() {
 			once.Do(func() {
 				d.mu.Lock()
-				delete(d.active, id)
+				if d.active[id] == mine {
+					delete(d.active, id)
+				}
 				d.mu.Unlock()
 				d.Kick()
 			})

@@ -89,15 +89,52 @@ func (s *Server) blocklistBadRelease(queueID int64, releaseTitle string, protoco
 
 // retryAfterBadRelease, when automation is on, tries the next-best release
 // for the same movie or series in the background. Call it only after the
-// failed item has been put back to "missing".
-func (s *Server) retryAfterBadRelease(movieID, seriesID int64) {
-	s.background(func() {
+// failed item has been put back to "missing". targets are the episodes the
+// failed download was for (none for a movie). tell sends the "failed" message,
+// and runs only when no other release took over: see tellUnlessReplaced.
+func (s *Server) retryAfterBadRelease(movieID, seriesID int64, targets []library.Episode, tell func()) {
+	s.tellUnlessReplaced(tell, func() bool {
 		if movieID != 0 {
-			s.retryMovie(movieID)
-		} else if seriesID != 0 {
-			s.retrySeries(seriesID)
+			return s.retryMovie(movieID)
 		}
+		return seriesID != 0 && s.retrySeries(seriesID) && s.episodesDownloading(seriesID, targets)
 	})
+}
+
+// tellUnlessReplaced runs retry in the background and calls tell when retry
+// did not start another release. A title whose first five releases are broken
+// then sends one message when Mediarium gives up, or only "ready to watch"
+// when the sixth works, and not one message for every broken release.
+func (s *Server) tellUnlessReplaced(tell func(), retry func() bool) {
+	s.background(func() {
+		replaced := false
+		// Deferred, so a crash in the search can't swallow the message.
+		defer func() {
+			if !replaced {
+				tell()
+			}
+		}()
+		replaced = retry()
+	})
+}
+
+// episodesDownloading reports whether a download runs again for every one of
+// these episodes. A search for the whole show may have found only others.
+func (s *Server) episodesDownloading(seriesID int64, targets []library.Episode) bool {
+	all, err := s.MovieRepo.ListEpisodes(seriesID)
+	if err != nil {
+		return false
+	}
+	busy := make(map[int64]bool, len(all))
+	for _, ep := range all {
+		busy[ep.ID] = ep.Status == library.StatusDownloading
+	}
+	for _, ep := range targets {
+		if !busy[ep.ID] {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Server) retryBudgetLeft(movieID, seriesID int64) bool {
@@ -114,46 +151,52 @@ func (s *Server) retryBudgetLeft(movieID, seriesID int64) bool {
 	return true
 }
 
-func (s *Server) retryMovie(movieID int64) {
+// retryMovie reports whether it started another release.
+func (s *Server) retryMovie(movieID int64) bool {
 	if !s.automationEnabled() || !s.moviesEnabled() {
-		return
+		return false
 	}
 	m, err := s.MovieRepo.Get(movieID)
 	if err != nil || !m.Monitored || m.Status != library.StatusMissing || !s.retryBudgetLeft(movieID, 0) {
-		return
+		return false
 	}
 	instances, err := s.searchableIndexers()
 	if err != nil || len(instances) == 0 {
-		return
+		return false
 	}
 	profiles, err := s.loadProfiles()
 	if err != nil {
-		return
+		return false
 	}
 	if !s.huntMovie(context.Background(), m, instances, profiles, s.searchSkipKeys(), false) {
 		s.retryEvent(movieID, 0, noOtherRelease)
+		return false
 	}
+	return true
 }
 
-func (s *Server) retrySeries(seriesID int64) {
+// retrySeries reports whether it started another release for the show.
+func (s *Server) retrySeries(seriesID int64) bool {
 	if !s.automationEnabled() || !s.tvEnabled() {
-		return
+		return false
 	}
 	sr, err := s.MovieRepo.GetSeries(seriesID)
 	if err != nil || !sr.Monitored || !s.retryBudgetLeft(0, seriesID) {
-		return
+		return false
 	}
 	instances, err := s.searchableIndexers()
 	if err != nil || len(instances) == 0 {
-		return
+		return false
 	}
 	profiles, err := s.loadProfiles()
 	if err != nil {
-		return
+		return false
 	}
 	if s.autoGrabTV(s.targetedTVSearcher(context.Background(), instances, maxTVSearchesPerHunt, false), "retry", profiles, tvScope{seriesID: seriesID}) == 0 {
 		s.retryEvent(0, seriesID, noOtherRelease)
+		return false
 	}
+	return true
 }
 
 type blocklistPayload struct {

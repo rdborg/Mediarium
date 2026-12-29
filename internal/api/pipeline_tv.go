@@ -224,11 +224,20 @@ func (s *Server) runTVPipeline(queueID int64, series library.Series, season int,
 		_ = s.QueueRepo.LogSeriesActivity(series.ID, "failed", message)
 		failedItem := s.localizedSeriesItemFor(series, season, targets)
 		failedItem.Reason, failedItem.Release = plain, releaseTitle
+		tell := func() {}
 		if s.failureNotifyWanted(stepErr, downloadURL, releaseTitle) {
-			s.notifyItem("failed", failedItem)
+			tell = func() { s.notifyItem("failed", failedItem) }
 		}
 		if blocklisted {
-			s.retryAfterBadRelease(0, series.ID)
+			var undelivered []library.Episode
+			for _, ep := range targets {
+				if !handled[ep.ID] {
+					undelivered = append(undelivered, ep)
+				}
+			}
+			s.retryAfterBadRelease(0, series.ID, undelivered, tell)
+		} else {
+			tell()
 		}
 		return stepErr
 	}

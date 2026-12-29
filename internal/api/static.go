@@ -21,14 +21,16 @@ import (
 // index.html for any path that isn't a real static asset — required for
 // client-side routing (search/library/settings/onboarding are all
 // client-side routes).
-func frontendHandler() http.Handler { return frontendHandlerBase("") }
+func frontendHandler() http.Handler { return frontendHandlerBase("", nil) }
 
 // frontendHandlerBase is frontendHandler for an app served under a sub-path
 // (URL_BASE, "" for the root). The built page, the "Add to home screen" files
 // and the Books page are rewritten once, here, so every address in them
 // carries the prefix; the built scripts and styles use relative addresses and
-// need no change.
-func frontendHandlerBase(base string) http.Handler {
+// need no change. look answers the look a browser starts with (defaultLook);
+// the page carries it in a tag, so it counts before anything is drawn, also
+// on the sign-in page. nil means the standard look.
+func frontendHandlerBase(base string, look func() string) http.Handler {
 	sub, err := fs.Sub(web.DistFS, web.DistDir)
 	if err != nil {
 		// Should be unreachable: web.DistFS always embeds at least the
@@ -36,9 +38,16 @@ func frontendHandlerBase(base string) http.Handler {
 		panic("web: embedded dist not found: " + err.Error())
 	}
 	fileServer := http.FileServer(http.FS(sub))
-	pages := preparePages(sub, base)
+	byLook := map[string]pageSet{}
+	for _, l := range defaultLooks {
+		byLook[l] = preparePages(sub, base, l)
+	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		pages := byLook[""]
+		if look != nil {
+			pages = byLook[look()]
+		}
 		if _, err := fs.Stat(sub, trimLeadingSlash(r.URL.Path)); err != nil {
 			if r.URL.Path == "/bookshelf" || strings.HasPrefix(r.URL.Path, "/bookshelf/") {
 				// Mediarium Books installs as an app of its own: the same

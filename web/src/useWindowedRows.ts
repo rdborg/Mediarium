@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { scrollParent } from './nearScreen'
 import { spaces, visibleRows } from './windowRange'
 
 // A long list (a library of thousands of posters) is not put on the page all at
@@ -8,15 +9,6 @@ import { spaces, visibleRows } from './windowRange'
 
 // Below this many rows nothing is held back.
 const MIN_ROWS = 24
-
-// The nearest ancestor that scrolls (the page content), or null for the window.
-function scrollParent(el: HTMLElement | null): HTMLElement | null {
-  for (let p = el?.parentElement; p; p = p.parentElement) {
-    const oy = getComputedStyle(p).overflowY
-    if (oy === 'auto' || oy === 'scroll' || oy === 'overlay') return p
-  }
-  return null
-}
 
 // The row heights measured so far, by list shape and width.
 const measured = new Map<string, number>()

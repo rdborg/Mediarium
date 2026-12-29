@@ -485,7 +485,7 @@ func (s *Server) Routes() http.Handler {
 	s.opdsRoutes(root)
 	s.koboRoutes(root)
 	root.HandleFunc("GET /robots.txt", robotsTxt)
-	root.Handle("/", frontendHandlerBase(s.cfg.URLBase))
+	root.Handle("/", frontendHandlerBase(s.cfg.URLBase, s.defaultLook))
 	return withBodyDeadline(s.harden(withURLBase(s.cfg.URLBase, root)))
 }
 

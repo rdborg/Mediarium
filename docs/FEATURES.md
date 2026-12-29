@@ -398,6 +398,6 @@ The matrix above was written for 3.0. The lists below name what came in 3.1 to 4
 - **Keep seeding from the library** with the built-in torrent client.
 - **A folder name per music artist**, for two artists with the same name ([music.md](./music.md)).
 - **A Manage menu** on title pages for the rarely used buttons, **Request** and **Cancel request** on the title page, and **one status word per season**.
-- **Simple look:** a switch under Settings > Basics > General > Light or dark that makes the app plainer.
+- **Simple look:** a switch under Settings > Basics > General > Light or dark that makes the app plainer. An administrator can make it, or the light look, the look for new browsers.
 - **Set up without a browser:** `MEDIARIUM_ADMIN_USERNAME` and `MEDIARIUM_ADMIN_PASSWORD` make the first administrator at the first start ([INSTALL.md](./INSTALL.md#setting-up-without-a-browser)).
 - **A release that Real-Debrid refuses as infringing** goes on the blocklist, and **NZBIndex** no longer needs an API key.

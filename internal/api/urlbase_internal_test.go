@@ -140,7 +140,7 @@ func TestWithURLBaseStripsThePrefix(t *testing.T) {
 }
 
 func TestFrontendHandlerServesPreparedPages(t *testing.T) {
-	h := frontendHandlerBase("/mediarium")
+	h := frontendHandlerBase("/mediarium", nil)
 	get := func(target string, hdr map[string]string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodGet, target, nil)
 		for k, v := range hdr {

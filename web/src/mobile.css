@@ -152,6 +152,26 @@
   .pcard:hover, .pcard:focus-within { transform: none; }
 }
 
+/* Cards on a touch screen: one plain clip draws the ticket. The blurred shadows, the mask and the entrance
+   animation each kept a layer of their own around every poster. On a sharp phone screen that is a lot of memory, and
+   an iPhone then left the pictures out until the page was drawn again. There is no pointer, so a tap does not
+   tilt or tear a card either. */
+@media (hover: none) {
+  .poster-grid > .pcard, .pcard { animation: none; }
+  .pcard.kind-movie, .pcard.kind-movie:hover, .pcard.kind-movie:focus-within { filter: none; transform: none; transition: none; }
+  .pcard.kind-movie.selected { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+  .pcard.kind-movie .pcard-art, .pcard.kind-movie:hover .pcard-art, .pcard.kind-movie:focus-within .pcard-art {
+    -webkit-mask: none; mask: none; transition: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0px) calc(100% - 9px), calc(100% - 1.56px) calc(100% - 8.86px), calc(100% - 3.08px) calc(100% - 8.46px), calc(100% - 4.5px) calc(100% - 7.79px), calc(100% - 5.79px) calc(100% - 6.89px), calc(100% - 6.89px) calc(100% - 5.79px), calc(100% - 7.79px) calc(100% - 4.5px), calc(100% - 8.46px) calc(100% - 3.08px), calc(100% - 8.86px) calc(100% - 1.56px), calc(100% - 9px) calc(100% - 0px), 9px calc(100% - 0px), 8.86px calc(100% - 1.56px), 8.46px calc(100% - 3.08px), 7.79px calc(100% - 4.5px), 6.89px calc(100% - 5.79px), 5.79px calc(100% - 6.89px), 4.5px calc(100% - 7.79px), 3.08px calc(100% - 8.46px), 1.56px calc(100% - 8.86px), 0px calc(100% - 9px));
+  }
+  .pcard.kind-movie .pcard-body, .pcard.kind-movie:hover .pcard-body, .pcard.kind-movie:focus-within .pcard-body {
+    -webkit-mask: none; mask: none; transform: none; transition: none;
+    clip-path: polygon(0px 9px, 1.56px 8.86px, 3.08px 8.46px, 4.5px 7.79px, 5.79px 6.89px, 6.89px 5.79px, 7.79px 4.5px, 8.46px 3.08px, 8.86px 1.56px, 9px 0px, calc(100% - 9px) 0px, calc(100% - 8.86px) 1.56px, calc(100% - 8.46px) 3.08px, calc(100% - 7.79px) 4.5px, calc(100% - 6.89px) 5.79px, calc(100% - 5.79px) 6.89px, calc(100% - 4.5px) 7.79px, calc(100% - 3.08px) 8.46px, calc(100% - 1.56px) 8.86px, calc(100% - 0px) 9px, 100% 100%, 0 100%);
+  }
+  .pcard.kind-tv:hover, .pcard.kind-tv:focus-within { transform: none; }
+  .pcard:hover .pcard-art img { transform: none; animation: none; }
+}
+
 /* The profile menu fits the screen: as wide as the longest line needs (up to the screen), and lines wrap instead of being cut off. */
 .menu-pop { width: min(310px, calc(100vw - 20px)); max-height: calc(100dvh - 90px); overflow-y: auto; }
 .menu-pop a, .menu-pop button { white-space: normal; line-height: 1.25; }

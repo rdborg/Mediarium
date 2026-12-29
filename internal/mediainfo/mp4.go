@@ -337,6 +337,8 @@ func videoEntry(e []byte) Video {
 		v.Codec = "H.264"
 	case "hvc1", "hev1", "dvh1", "dvhe":
 		v.Codec = "HEVC"
+	case "vvc1", "vvi1":
+		v.Codec = "VVC"
 	case "av01", "dav1":
 		v.Codec = "AV1"
 	case "vp09":

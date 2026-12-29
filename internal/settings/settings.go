@@ -22,6 +22,7 @@ const (
 	KeyLastVersion         = "system.version"                   // the version that last started, written at every start; a copy made before an update keeps the version it belonged to
 	KeyPushVAPID           = "notify.vapid_key"                 // this server's key for push notifications (encrypted; made on first start)
 	KeyTrailerSound        = "ui.trailer_sound"                 // "1" starts the trailer behind a title page with its sound on, where the browser allows it; unset or "0" starts it muted
+	KeyDefaultLook         = "ui.default_look"                  // the look a browser starts with until somebody picks one in it: "light", "simple" or "light simple"; unset = dark with everything on
 	KeyTrailerBackground   = "ui.trailer_background"            // unset or "1" plays the trailer behind movie and show pages for everyone, unless a browser chose otherwise; "0" switches it off for everyone
 	KeyArtworkProxy        = "ui.artwork_proxy"                 // unset or "1" loads posters, backdrops and pictures of people through this server (resized, kept here, so the browser never contacts the picture host); "0" lets each browser load them straight from the picture host
 	KeyShowAdvanced        = "ui.show_advanced"                 // "1" shows custom formats and format scores on the Quality page; unset follows whether any custom format exists
@@ -156,25 +157,28 @@ const (
 	// Phase 3 — curated/public list import (Discover). Trakt's
 	// public list-items endpoint only needs a client ID (an app
 	// registration on trakt.tv), no OAuth user login — see internal/trakt.
-	KeyTraktClientID     = "metadata.trakt_client_id"   // encrypted
-	KeySimklClientID     = "metadata.simkl_client_id"   // encrypted; the Client ID of a Simkl app (own, or the one a release ships with)
-	KeySimklToken        = "metadata.simkl_token"       // encrypted; the access token of the connected Simkl account
-	KeySimklRefresh      = "metadata.simkl_refresh"     // encrypted; the refresh token Simkl gave with the access token, when it gave one
-	KeySimklExpires      = "metadata.simkl_expires"     // when the access token runs out (Unix seconds), when Simkl said; unset for a token that does not expire
-	KeyHardcoverToken    = "books.hardcover_token"      // encrypted; a personal Hardcover API token for better book series and release dates. Unset = Open Library only
-	KeyGoogleBooksAPIKey = "books.google_books_api_key" // encrypted; an optional personal Google Books API key. Book search asks Google Books without one. A key is for people who reach Google's limit.
-	KeySoulseekURL       = "soulseek.url"               // slskd's address (Soulseek for music, api/soulseek.go); unset = off
-	KeySoulseekAPIKey    = "soulseek.api_key"           // encrypted; a read-write slskd API key
-	KeySoulseekFolder    = "soulseek.folder"            // the folder slskd downloads into, as Mediarium sees it
-	KeyTVDBAPIKey        = "metadata.tvdb_api_key"      // encrypted; a TheTVDB v4 API key, for filling in shows TMDB is missing seasons or episodes of. Unset = TMDB only
-	KeyOMDbAPIKey        = "metadata.omdb_api_key"      // the person's own OMDb key, for IMDb, Rotten Tomatoes and Metacritic scores (encrypted); unset = off
-	KeyTVDBPIN           = "metadata.tvdb_pin"          // encrypted; the subscriber PIN that goes with a TheTVDB user key, when it needs one
-	KeyProwlarrURL       = "indexers.prowlarr_url"      // the address of a running Prowlarr whose indexers Mediarium keeps in step; unset = no link
-	KeyProwlarrAPIKey    = "indexers.prowlarr_api_key"  // encrypted; that Prowlarr's API key
-	KeyProwlarrSync      = "indexers.prowlarr_sync"     // "1" keeps the linked Prowlarr's indexers in Mediarium up to date every few hours
-	KeyProwlarrLinks     = "indexers.prowlarr_links"    // which Mediarium indexer is each Prowlarr indexer: JSON {"5": 12}
-	KeyProwlarrResult    = "indexers.prowlarr_result"   // what the last sync did, as a sentence, and when (JSON)
-	KeyTVDBFill          = "metadata.tvdb_fill"         // "1" fills in seasons and episodes TMDB is missing from TheTVDB when a show is refreshed; off by default
+	KeyTraktClientID        = "metadata.trakt_client_id"   // encrypted
+	KeySimklClientID        = "metadata.simkl_client_id"   // encrypted; the Client ID of a Simkl app (own, or the one a release ships with)
+	KeySimklToken           = "metadata.simkl_token"       // encrypted; the access token of the connected Simkl account
+	KeySimklRefresh         = "metadata.simkl_refresh"     // encrypted; the refresh token Simkl gave with the access token, when it gave one
+	KeySimklExpires         = "metadata.simkl_expires"     // when the access token runs out (Unix seconds), when Simkl said; unset for a token that does not expire
+	KeyHardcoverToken       = "books.hardcover_token"      // encrypted; a personal Hardcover API token for better book series and release dates. Unset = Open Library only
+	KeyGoogleBooksAPIKey    = "books.google_books_api_key" // encrypted; an optional personal Google Books API key. Book search asks Google Books without one. A key is for people who reach Google's limit.
+	KeySoulseekURL          = "soulseek.url"               // slskd's address (Soulseek for music, api/soulseek.go); unset = off
+	KeySoulseekAPIKey       = "soulseek.api_key"           // encrypted; a read-write slskd API key
+	KeySoulseekFolder       = "soulseek.folder"            // the folder slskd downloads into, as Mediarium sees it
+	KeySoulseekAuto         = "soulseek.automatic"         // "1" = automatic music searches ask Soulseek too; off when unset
+	KeySoulseekQueueMinutes = "soulseek.queue_minutes"     // how long a download may wait in a Soulseek user's queue, in minutes (10 to 2880); unset = 360
+	KeyMusicSourceOrder     = "music.source_order"         // the order automatic music searches try the sources in, for example soulseek,usenet,torrent; only used while soulseek.automatic is on; unset = the best quality from any source
+	KeyTVDBAPIKey           = "metadata.tvdb_api_key"      // encrypted; a TheTVDB v4 API key, for filling in shows TMDB is missing seasons or episodes of. Unset = TMDB only
+	KeyOMDbAPIKey           = "metadata.omdb_api_key"      // the person's own OMDb key, for IMDb, Rotten Tomatoes and Metacritic scores (encrypted); unset = off
+	KeyTVDBPIN              = "metadata.tvdb_pin"          // encrypted; the subscriber PIN that goes with a TheTVDB user key, when it needs one
+	KeyProwlarrURL          = "indexers.prowlarr_url"      // the address of a running Prowlarr whose indexers Mediarium keeps in step; unset = no link
+	KeyProwlarrAPIKey       = "indexers.prowlarr_api_key"  // encrypted; that Prowlarr's API key
+	KeyProwlarrSync         = "indexers.prowlarr_sync"     // "1" keeps the linked Prowlarr's indexers in Mediarium up to date every few hours
+	KeyProwlarrLinks        = "indexers.prowlarr_links"    // which Mediarium indexer is each Prowlarr indexer: JSON {"5": 12}
+	KeyProwlarrResult       = "indexers.prowlarr_result"   // what the last sync did, as a sentence, and when (JSON)
+	KeyTVDBFill             = "metadata.tvdb_fill"         // "1" fills in seasons and episodes TMDB is missing from TheTVDB when a show is refreshed; off by default
 
 	// Illegal filename character handling ("configurable
 	// (replace vs. strip)"). The engine (internal/organizer.Sanitize) has

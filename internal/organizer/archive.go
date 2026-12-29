@@ -217,6 +217,31 @@ func FindPrimaryArchivesDeep(dir string) ([]string, error) {
 	return primaries, nil
 }
 
+// besideArchives are the small files a release puts next to its archives.
+var besideArchives = map[string]bool{
+	".nfo": true, ".sfv": true, ".diz": true, ".txt": true, ".url": true, ".nzb": true, ".par2": true,
+	".srr": true, ".srs": true, ".md5": true, ".jpg": true, ".jpeg": true, ".png": true,
+}
+
+// OnlyArchives reports whether names holds at least one volume of an archive
+// and nothing else that matters: just the info files a release puts next to
+// its archives. That is what comes out of an archive that holds archives.
+func OnlyArchives(names []string) bool {
+	found := false
+	for _, n := range names {
+		lower := strings.ToLower(filepath.Base(n))
+		switch {
+		case rarOldStyle.MatchString(lower), sevenZipSplitRe.MatchString(lower),
+			strings.HasSuffix(lower, ".rar"), strings.HasSuffix(lower, ".zip"), strings.HasSuffix(lower, ".7z"):
+			found = true
+		case besideArchives[filepath.Ext(lower)]:
+		default:
+			return false
+		}
+	}
+	return found
+}
+
 // primariesIn picks the first volume of each archive set out of one folder's
 // entries.
 func primariesIn(dir string, entries []os.DirEntry) []string {

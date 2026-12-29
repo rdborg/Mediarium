@@ -432,6 +432,8 @@ func mkvVideoCodec(id string, private []byte) string {
 		return "H.264"
 	case id == "V_MPEGH/ISO/HEVC":
 		return "HEVC"
+	case id == "V_MPEGI/ISO/VVC":
+		return "VVC"
 	case id == "V_AV1":
 		return "AV1"
 	case id == "V_VP9":

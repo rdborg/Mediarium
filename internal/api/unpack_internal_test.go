@@ -2,6 +2,7 @@ package api
 
 import (
 	"archive/zip"
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -114,5 +115,98 @@ func TestUnpackArchivesHandlesZipWithoutSevenZip(t *testing.T) {
 	}
 	if got, err := os.ReadFile(filepath.Join(dir, "Movie.2001.mkv")); err != nil || string(got) != "video" {
 		t.Fatalf("extracted file: %q, %v", got, err)
+	}
+}
+
+// zipOf makes a zip file in memory, from name and content pairs.
+func zipOf(t *testing.T, pairs ...string) string {
+	t.Helper()
+	var b bytes.Buffer
+	zw := zip.NewWriter(&b)
+	for i := 0; i < len(pairs); i += 2 {
+		w, err := zw.Create(pairs[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := w.Write([]byte(pairs[i+1])); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return b.String()
+}
+
+// A release can be an archive that holds archives. They are unpacked when
+// nothing else came out, and only so many levels deep.
+func TestUnpackArchivesInsideArchives(t *testing.T) {
+	video := zipOf(t, "Movie.2001.mkv", "video")
+	level4 := zipOf(t, "c.zip", zipOf(t, "b.zip", zipOf(t, "a.zip", video)))
+	for _, tc := range []struct {
+		name, outer string
+		want, not   string
+	}{
+		{"one level", video, "Movie.2001.mkv", ""},
+		{"an archive with an info file next to it", zipOf(t, "inner.zip", video, "release.nfo", "x"), "Movie.2001.mkv", ""},
+		{"in a folder of its own", zipOf(t, "Movie/inner.zip", video), "Movie/Movie.2001.mkv", ""},
+		{"three levels", zipOf(t, "b.zip", zipOf(t, "a.zip", video)), "Movie.2001.mkv", ""},
+		{"too deep stops without an error", level4, "a.zip", "Movie.2001.mkv"},
+		{"a sample folder next to the archive", zipOf(t, "Sample/movie-sample.mkv", "clip", "inner.zip", video), "Movie.2001.mkv", ""},
+		{"a small file named sample next to the archive", zipOf(t, "movie.sample.mkv", "clip", "inner.zip", video), "Movie.2001.mkv", ""},
+		{"a sample next to the video and its subtitles", zipOf(t, "Sample/s.mkv", "clip", "Movie.2001.mkv", "video", "subs.zip", zipOf(t, "en.srt", "x")), "subs.zip", "en.srt"},
+		{"subtitles next to a video stay packed", zipOf(t, "Movie.2001.mkv", "video", "subs.zip", zipOf(t, "en.srt", "x")), "subs.zip", "en.srt"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, "release.zip"), []byte(tc.outer), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := unpackArchives(dir); err != nil {
+				t.Fatalf("unpack: %v", err)
+			}
+			if _, err := os.Stat(filepath.Join(dir, tc.want)); err != nil {
+				t.Errorf("%s is missing", tc.want)
+			}
+			if tc.not != "" {
+				if _, err := os.Stat(filepath.Join(dir, tc.not)); err == nil {
+					t.Errorf("%s should not be there", tc.not)
+				}
+			}
+		})
+	}
+}
+
+// The release from GitHub #270: an outer archive with a sample clip and the
+// real video in a set of RAR volumes. The set is a real one, made with the rar
+// tool (see internal/organizer/archive_password_test.go).
+func TestUnpackRARVolumesInsideAnArchive(t *testing.T) {
+	pairs := []string{"Sample/episode-sample.mkv", "clip"}
+	for i := 1; i <= 3; i++ {
+		name := fmt.Sprintf("set5-hp.part%d.rar", i)
+		b, err := os.ReadFile(filepath.Join("..", "organizer", "testdata", "encrypted", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		pairs = append(pairs, name, string(b))
+	}
+	dir := t.TempDir()
+	for name, content := range map[string]string{
+		"release.zip":       zipOf(t, pairs...),
+		archivePasswordFile: "S3cret",
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := unpackArchives(dir); err != nil {
+		t.Fatalf("unpack: %v", err)
+	}
+	info, err := os.Stat(filepath.Join(dir, "big.mkv"))
+	if err != nil {
+		t.Fatal("the video in the inner RAR set was not unpacked")
+	}
+	if info.Size() != 30000 {
+		t.Errorf("big.mkv has %d bytes, want 30000", info.Size())
 	}
 }

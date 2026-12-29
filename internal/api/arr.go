@@ -1200,7 +1200,7 @@ func (s *Server) arrSearchAlbum(albumID int64) {
 		return
 	}
 	instances, err := s.searchableIndexers()
-	if err != nil || len(instances) == 0 {
+	if err != nil || !s.canSearchMusic(instances) {
 		return
 	}
 	profile, err := s.albumProfile(artist)

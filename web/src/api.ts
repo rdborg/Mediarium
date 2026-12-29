@@ -804,6 +804,7 @@ export interface Settings {
   trashFormatsEveryDays?: number // 1 (every day, the default) or 7 (every week)
   trailerBackground?: boolean // play the trailer behind movie and show pages for everyone (on by default)
   artworkProxy?: boolean // load posters, backdrops and pictures of people through this server, not straight from TMDB (on by default)
+  defaultLook?: string // the look a browser starts with: '' (dark), 'light', 'simple' or 'light simple'
   trailerSound?: boolean // start that trailer with its sound on (off by default)
   unmonitorDownloaded?: boolean // stop monitoring a movie once it is downloaded (off by default)
   unmonitorFinished?: boolean // stop monitoring a show once it has ended and every episode is in (off by default)
@@ -1653,6 +1654,7 @@ export interface RollingWindowState {
 export interface Series {
   id: number
   origin?: Origin // how it came into the library; left out when that was not recorded
+  addedBy?: { id: number; name: string } | null // the account that added it; null when unknown
   rootPath?: string // the library folder chosen for it (left out = the main one)
   folderPath?: string // the full folder of its files, as Mediarium sees it (single show only)
   copyOf?: number // the main show's id when this is a second copy
@@ -1687,7 +1689,7 @@ export interface Series {
 
 // What a video file holds, read from its headers (see fileInfo.ts).
 export interface FileVideo {
-  codec: string // "H.264", "HEVC", "AV1"...
+  codec: string // "H.264", "HEVC", "VVC", "AV1"...
   width?: number
   height?: number
   bitDepth?: number
@@ -1824,6 +1826,7 @@ export interface WantedPageQuery {
 export interface Movie {
   id: number
   origin?: Origin // how it came into the library; left out when that was not recorded
+  addedBy?: { id: number; name: string } | null // the account that added it; null when unknown
   rootPath?: string // the library folder chosen for it (left out = the main one)
   copyOf?: number // the main movie's id when this is a second copy
   copies?: number // how many second copies a main movie has
@@ -3880,6 +3883,22 @@ export interface MonitorChange {
   started: number
 }
 
+// Soulseek for music through the person's own slskd.
+export interface SoulseekState {
+  url: string
+  hasKey: boolean
+  folder: string
+  version?: string
+  // The save worked, but Soulseek is still skipped (no downloads folder, or
+  // slskd is not logged in to Soulseek).
+  warning?: string
+  // Automatic music searches: ask Soulseek too, the order of the sources
+  // ('' = best quality) and the longest wait in a user's queue.
+  automatic: boolean
+  sourceOrder: string
+  queueMinutes: number
+}
+
 export const api = {
   version: () => get<{ version: string }>('/version'),
   onboardingStatus: () => get<OnboardingStatus>('/onboarding/status'),
@@ -4269,8 +4288,8 @@ export const api = {
   answerFeatureOffer: (body: { id: string; choice: 'later' | 'never' | 'clear'; version: string }) => put<{ choices: Partial<Record<string, string>> }>('/feature-offers', body),
   getAnimeSettings: () => get<AnimeSettings>('/settings/anime'),
   putAnimeSettings: (body: { path?: string; moviesPath?: string; episodeFormat?: string; profileId?: number }) => put<AnimeSettings>('/settings/anime', body),
-  getSoulseek: () => get<{ url: string; hasKey: boolean; folder: string; version?: string; warning?: string }>('/settings/soulseek'),
-  putSoulseek: (body: { url?: string; apiKey?: string; folder?: string; remove?: boolean }) => put<{ url: string; hasKey: boolean; folder: string; version?: string; warning?: string }>('/settings/soulseek', body),
+  getSoulseek: () => get<SoulseekState>('/settings/soulseek'),
+  putSoulseek: (body: { url?: string; apiKey?: string; folder?: string; remove?: boolean; automatic?: boolean; sourceOrder?: string; queueMinutes?: number }) => put<SoulseekState>('/settings/soulseek', body),
   getOMDb: () => get<{ set: boolean }>('/settings/omdb'),
   putOMDb: (body: { key?: string; remove?: boolean }) => put<{ set: boolean }>('/settings/omdb', body),
   titleScores: (kind: 'movie' | 'tv', tmdbId: number, imdbId: string) => get<{ set: boolean; scores: OutsideScores | null }>(`/scores/${kind}/${tmdbId}?imdb=${encodeURIComponent(imdbId)}`),

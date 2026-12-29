@@ -484,7 +484,7 @@ Installing needs an https address (or `localhost`), for example through a revers
 
 **Settings > Basics > General > Install as an app** helps with it. Chrome, Edge and Android show an **Install app** button. Safari has no such button, so the card gives the steps instead. On an iPhone, use Share > **Add to Home Screen**. On an iPad, use Share at the top > **Add to Home Screen**. In Safari on a Mac (Sonoma or newer), use **File > Add to Dock**. The card disappears once Mediarium runs as an app.
 
-- **Your look:** under **Settings > Basics > General > Light or dark** you can pick light or dark. **Pure black background** gives the dark look a black ground for OLED screens (and a black browser bar on a phone). **Text size** makes all text Large or Larger. **Simple look** is a plainer look: no animations, glow, gradients, background pictures or shaped cards, flat posters, grey colours with one blue accent, the system font and small corners. It works with light and dark. All three are kept in each browser, so a phone and a computer can differ.
+- **Your look:** under **Settings > Basics > General > Light or dark** you can pick light or dark. **Pure black background** gives the dark look a black ground for OLED screens (and a black browser bar on a phone). **Text size** makes all text Large or Larger. **Simple look** is a plainer look: no animations, glow, gradients, background pictures or shaped cards, flat posters, grey colours with one blue accent, the system font and small corners. It works with light and dark. All three are kept in each browser, so a phone and a computer can differ. An administrator can pick the **Look for new browsers** on the same card: dark or light, with or without the Simple look. Everyone starts with it, also on the sign-in page, until they pick a look themselves. A browser that was used with an older version keeps its light or dark (scripts: `defaultLook` in `PUT /api/settings`).
 - **On a phone** the main pages sit in a bar along the bottom of the screen, where your thumb reaches them: Home, Discover, Library, Activity (with the number of downloads running) and **More**, which opens the menu with everything else. Pop-ups rise from the bottom edge. The phone's Back button (or the back swipe) closes a pop-up or the menu instead of leaving the page.
 - The menu also fits tablets and foldable phones. On a tablet in landscape the menu is narrower, and in portrait it is a wider drawer. Touch targets are bigger on a touch screen. On a tablet the [Library](./library.md) shows its list on the left and the open film, show, artist or book on the right.
 - When the server can't be reached (you are away from the home network and the VPN is off, or the server is down), the installed app shows a short "Mediarium can't be reached" page with a **Try again** button, instead of the browser's error. There is no offline mode. Mediarium shows nothing from memory, so it never shows stale data.
@@ -508,8 +508,8 @@ This downloads the newest image and restarts Mediarium with it. Your settings an
 
   | Tag | Moves when |
   |---|---|
-  | `ghcr.io/rdborg/mediarium:4.2.2` (`:4.2.2-full`) | never |
-  | `ghcr.io/rdborg/mediarium:4.2` (`:4.2-full`) | a bug-fix release of 4.2 comes out (4.2.2, 4.2.3...) |
+  | `ghcr.io/rdborg/mediarium:4.2.3` (`:4.2.3-full`) | never |
+  | `ghcr.io/rdborg/mediarium:4.2` (`:4.2-full`) | a bug-fix release of 4.2 comes out (4.2.3, 4.2.4...) |
   | `ghcr.io/rdborg/mediarium:latest` (`:latest-full`) | any new release |
 
   A pre-release (for example `4.3.0-beta.1`) only gets its exact tag. What the numbers mean: [RELEASING.md](./RELEASING.md#what-the-version-numbers-mean).

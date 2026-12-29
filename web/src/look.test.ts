@@ -26,3 +26,21 @@ test('the Simple look is off until it is switched on, and is kept in the browser
   assert.equal(savedSimple(), false)
   assert.equal(dataset.look, undefined)
 })
+
+test('the look for new browsers counts until one is picked here', async () => {
+  const store = new Map<string, string>()
+  Object.assign(globalThis, {
+    localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) },
+    document: {
+      documentElement: { dataset: {} },
+      querySelector: (q: string) => (q.includes('mediarium-look') ? { getAttribute: () => 'light simple' } : null),
+    },
+  })
+  const { savedSimple, savedTheme, setSimple, setTheme } = await import('./look.ts')
+  assert.equal(savedTheme(), 'light')
+  assert.equal(savedSimple(), true)
+  setTheme('dark')
+  setSimple(false)
+  assert.equal(savedTheme(), 'dark')
+  assert.equal(savedSimple(), false)
+})

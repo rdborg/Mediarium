@@ -1,19 +1,13 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
+import { api, type SoulseekState } from '../api'
 import Icon from './Icon'
 import TipLabel from './TipLabel'
 import { useToast } from './Toast'
-import { st, t } from '../i18n'
+import { plural, st, t } from '../i18n'
 
-interface SoulseekState {
-  url: string
-  hasKey: boolean
-  folder: string
-  version?: string
-  // The save worked, but Soulseek is still skipped (no downloads folder, or
-  // slskd is not logged in to Soulseek).
-  warning?: string
-}
+// The orders the sources can be tried in ('' = best quality).
+const orders = ['soulseek,usenet,torrent', 'soulseek,torrent,usenet', 'usenet,soulseek,torrent', 'usenet,torrent,soulseek', 'torrent,soulseek,usenet', 'torrent,usenet,soulseek']
+const waits = [30, 60, 120, 360, 720, 1440]
 
 // Settings > Downloading > Download rules: Soulseek for music through your
 // own slskd (#143). Albums' Choose a release then also lists the folders
@@ -24,30 +18,36 @@ export default function SoulseekCard() {
   const [url, setUrl] = useState('')
   const [key, setKey] = useState('')
   const [folder, setFolder] = useState('')
+  const [automatic, setAutomatic] = useState(false)
+  const [order, setOrder] = useState('')
+  const [wait, setWait] = useState(360)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [warning, setWarning] = useState('')
 
+  function show(s: SoulseekState) {
+    setState(s)
+    setUrl(s.url)
+    setFolder(s.folder)
+    setAutomatic(s.automatic)
+    setOrder(s.sourceOrder)
+    setWait(s.queueMinutes)
+  }
+
   useEffect(() => {
     api
       .getSoulseek()
-      .then((s) => {
-        setState(s)
-        setUrl(s.url)
-        setFolder(s.folder)
-      })
+      .then(show)
       .catch(() => undefined)
   }, [])
 
-  async function send(body: { url?: string; apiKey?: string; folder?: string; remove?: boolean }, done: (s: SoulseekState) => string) {
+  async function send(body: Parameters<typeof api.putSoulseek>[0], done: (s: SoulseekState) => string) {
     setBusy(true)
     setError('')
     setWarning('')
     try {
       const s = await api.putSoulseek(body)
-      setState(s)
-      setUrl(s.url)
-      setFolder(s.folder)
+      show(s)
       setKey('')
       if (s.warning) {
         setWarning(s.warning)
@@ -60,6 +60,9 @@ export default function SoulseekCard() {
     }
   }
 
+  const sourceName: Record<string, string> = { soulseek: 'Soulseek', usenet: 'Usenet', torrent: t('Torrents') }
+  const orderText = (o: string) => o.split(',').map((x, i) => `${i + 1}. ${sourceName[x] ?? x}`).join('  ')
+  const waitText = (m: number) => (m % 60 === 0 ? plural(m / 60, '{n} hour', '{n} hours') : plural(m, '{n} minute', '{n} minutes'))
   const linked = !!state?.url && !!state.hasKey && !!state.folder
   return (
     <fieldset className="group usenet">
@@ -87,11 +90,43 @@ export default function SoulseekCard() {
             <small className="field-hint error-text">{t('Soulseek is skipped on albums until this folder is filled in.')}</small>
           )}
         </label>
+        <div>
+          <label className="inline-field">
+            <input type="checkbox" checked={automatic} disabled={busy} onChange={(e) => setAutomatic(e.target.checked)} />
+            {t('Use Soulseek in automatic searches')}
+          </label>
+          <small className="field-hint">{t('When this is off, Mediarium asks Soulseek only when you press Choose a release. When it is on, it also takes a folder by itself, but only one with the whole album in a quality your profile accepts.')}</small>
+        </div>
+        {automatic && (
+          <label>
+            {t('Which source to try first')}
+            <select value={order} disabled={busy} onChange={(e) => setOrder(e.target.value)}>
+              <option value="">{t('Best quality, from any source')}</option>
+              {orders.map((o) => (
+                <option key={o} value={o}>
+                  {orderText(o)}
+                </option>
+              ))}
+            </select>
+            <small className="field-hint">{t('For music only. If a source has nothing your profile accepts, or its downloads fail, Mediarium tries the next one.')}</small>
+          </label>
+        )}
+        <label>
+          {t("Longest wait in a user's queue")}
+          <select value={wait} disabled={busy} onChange={(e) => setWait(Number(e.target.value))}>
+            {[...new Set([...waits, wait])].sort((a, b) => a - b).map((m) => (
+              <option key={m} value={m}>
+                {waitText(m)}
+              </option>
+            ))}
+          </select>
+          <small className="field-hint">{t('After this wait, Mediarium gives up on the user. An automatic search then tries another one, up to three users a day for an album.')}</small>
+        </label>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button
             className="primary"
             disabled={busy || url.trim() === '' || (!state?.hasKey && key.trim() === '')}
-            onClick={() => void send({ url: url.trim(), apiKey: key.trim(), folder: folder.trim() }, (s) => t('slskd {version} connected.', { version: s.version ?? '' }))}
+            onClick={() => void send({ url: url.trim(), apiKey: key.trim(), folder: folder.trim(), automatic, sourceOrder: order, queueMinutes: wait }, (s) => t('slskd {version} connected.', { version: s.version ?? '' }))}
           >
             {busy ? t('Checking…') : t('Save')}
           </button>

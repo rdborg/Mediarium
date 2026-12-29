@@ -173,7 +173,7 @@ export default function ModulesSettings() {
           )
         })}
       </div>
-      {modules.anime.enabled && <AnimeSettingsCard />}
+      <AnimeSettingsCard on={modules.anime.enabled} />
       {modules.lifecycle.enabled && <LifecycleSettingsCard />}
       <ArchiverSettingsCard />
       {appVersion && <FeatureOffers mode="settings" version={appVersion} />}

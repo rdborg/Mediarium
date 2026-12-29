@@ -8,6 +8,35 @@ under [Unreleased]. How releases are cut: [docs/RELEASING.md](docs/RELEASING.md)
 
 ## [Unreleased]
 
+## [4.2.3] - 2026-12-29
+
+### Added
+- **Soulseek in automatic music searches (suggestion from thepixlpirate, GitHub #264).** Switch it on under **Settings > Downloading > Download rules > Soulseek through slskd**. It is off by default. You can choose which source Mediarium tries first: Soulseek, Usenet or torrents. It takes only a folder that has the whole album in a quality your profile accepts. If a user can't send the files, it tries up to two more users and then your other sources. See [Soulseek in automatic searches](docs/downloads.md#soulseek-in-automatic-searches).
+- **You choose how long a download may wait in a Soulseek user's queue.** It was always 6 hours. You can now pick from 30 minutes to 24 hours.
+- **An "Added by" filter in the Library (suggestion from CodedNil, GitHub #226).** Administrators can show only the movies or shows that one person added. The list names each person with how many titles they added. **No account recorded** shows the titles that came from import lists, folder scans or older versions. The filter appears when there is more than one choice. See [Your library](docs/library.md#who-added-a-title).
+- **A look for new browsers (idea from HenryMBaldwin, GitHub discussion #267).** Administrators can pick it under **Settings > Basics > General > Light or dark**: dark or light, with or without the Simple look. Everyone starts with it, also on the sign-in page. A look that somebody picked in a browser stays as it is.
+- **The docs mention a provider for OpenTofu and Terraform (pull request from eduvhc, GitHub #265).** It is made and kept by a user, not by this project. See [OpenTofu and Terraform](docs/config-file.md#opentofu-and-terraform).
+- **H.266 (VVC) video is recognised.** Mediarium reads `x266`, `H.266` and `VVC` in release names, and it finds the codec in MKV and MP4 files. It shows in the file details, the Library's codec filter and file names.
+- **Redux and Encore are read as editions of a movie.** They count only after the title and the year, so a movie that is called "Encore" keeps its name.
+
+### Fixed
+- **A fault at your Usenet provider is no longer shown as a wrong password.** Some providers answer "400 DENIED" to a sign-in when their servers have trouble. Mediarium said that the username and password were refused or that the subscription had ended. It now says that the news server isn't available right now.
+- **Anime folders can be changed while Anime is switched off (reported by soulchainer, cause found by wesleysmyth, GitHub discussion #269).** Mediarium keeps using these folders, so it warned when one was missing, but no page showed them. The fields now stay under **Settings > Basics > Media types** as long as a folder is set. The Dashboard and the warnings call them the anime folders, not "Movies folder 3".
+- **A long folder path no longer sticks out of its card on the Dashboard.** The path is cut short; hold the pointer over it to see all of it.
+- **Archives inside archives are unpacked (sample case reported by nightraveth, GitHub #270).** Some Usenet releases are an archive that holds more archives. Mediarium unpacked only the outer one, found no video and blocked the release. It now unpacks up to three levels when nothing but archives came out. A sample clip next to the archives no longer gets the release blocked.
+- **A Soulseek download that only waits no longer holds up your other downloads.** With one download at a time, a user with a long queue could block everything for hours. The waiting download now lets the next one start.
+- **Mediarium cleans up in slskd when it gives up on a user.** The files that still waited stayed in slskd's queue and could download later for nothing. Another user with the same folder is also no longer blocked together with the one that failed.
+- **One "Download failed" message, not one for every broken release.** When a release is broken, Mediarium tries another one. Each broken release sent its own message, even when a later one worked. The message now comes only when no other release takes over. Activity still lists every failure.
+- **Posters on an iPhone no longer stay empty until you turn the phone.** Each movie card used several drawing layers around its picture, and an iPhone could leave the picture out. On touch screens a card now uses one simple shape, and the picture is drawn together with the card. The ticket looks the same, without the soft shadow behind it.
+- **No empty strip under the bottom bar when you open the app on an iPhone.** The app on the home screen could open too short, and only turning the phone fixed it. The page now asks for the whole screen at the start.
+- **The side strip of a foldable iPhone held sideways is no longer empty.** The profile and theme buttons were meant to be there, but the iPhone cut them off. The strip is now a panel under the clock with your profile, the theme and the tool buttons (players, help, report a problem, GitHub, support). The search field in the header is wider too.
+- **Posters load before you reach them.** They start about two screens early. Discover no longer asks for all of its posters at once, so the ones on the screen come first.
+- **The installed app spends less time on its saved pictures.** It cleans up its saved pictures now and then, not after each one. A second try for a picture that hung goes straight to the server.
+- **A tap no longer tilts a movie card on a touch screen.**
+- **The search icon in the top bar is sharp again.** The blurred glass of the search field covered it.
+- **An open list stays on the screen on a phone.** A list with a long name in it, such as a folder path, could stick out on the right and make the whole page slide sideways. It now moves to the left to fit.
+- **The Simple look is now plain on the last setup step and on Media types.** The last step still had a glow, a coloured strip and a rounded card, and the Media types cards still had shaped corners and shading.
+
 ## [4.2.2] - 2026-12-23
 
 ### Added

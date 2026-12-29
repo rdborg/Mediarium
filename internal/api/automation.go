@@ -165,7 +165,11 @@ func (s *Server) hunt(ctx context.Context) {
 		return
 	}
 	instances, err := s.searchableIndexers()
-	if err != nil || len(instances) == 0 {
+	if err != nil {
+		return
+	}
+	if len(instances) == 0 {
+		s.huntMusic(ctx, nil) // music can still come from Soulseek
 		return
 	}
 	profiles, err := s.loadProfiles()
@@ -175,7 +179,9 @@ func (s *Server) hunt(ctx context.Context) {
 	}
 
 	if !anyIndexerAvailable(instances) {
-		return // all paused or out of searches for today: nothing would be asked
+		// All paused or out of searches for today: only Soulseek can be asked.
+		s.huntMusic(ctx, nil)
+		return
 	}
 
 	blocked := s.searchSkipKeys()

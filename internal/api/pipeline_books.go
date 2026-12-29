@@ -198,20 +198,25 @@ func (s *Server) runBookPipeline(queueID int64, b books.Book, f books.Format, re
 		s.doctorNoteFailure(queueID, stepErr)
 		_ = s.BookRepo.SetState(b.ID, f, restore, "", "")
 		_ = s.QueueRepo.LogActivity(0, "failed", fmt.Sprintf("%s (%s): %s", label, f, plain))
+		tell := func() {}
 		if s.failureNotifyWanted(stepErr, downloadURL, releaseTitle) {
-			s.notifyItem("failed", notify.Item{Media: string(f), Title: b.Title, Year: b.Year, Reason: plain, Release: releaseTitle, LinkPath: bookLink(b.ID)})
+			tell = func() {
+				s.notifyItem("failed", notify.Item{Media: string(f), Title: b.Title, Year: b.Year, Reason: plain, Release: releaseTitle, LinkPath: bookLink(b.ID)})
+			}
 		}
 		if isBadRelease(stepErr) {
 			if err := s.Blocklist.Add(blocklist.Entry{ReleaseTitle: releaseTitle, Protocol: string(protocol), Reason: stepErr.Error(), BookID: b.ID, ReleaseID: s.queueReleaseID(queueID)}); err == nil {
 				// The same daily budget as movies and shows: an indexer that
 				// keeps handing out bad releases can't empty a book's list.
 				if n, ok := bookRetriesOf(s).allow(b.ID, f, time.Now()); ok {
-					s.background(func() { s.searchBook(b.ID, f, true, origin.Origin{}) })
+					s.tellUnlessReplaced(tell, func() bool { return s.searchBook(b.ID, f, true, origin.Origin{}) })
+					return stepErr
 				} else {
 					_ = s.QueueRepo.LogActivity(0, "failed", fmt.Sprintf("%s (%s): %s", label, f, retryPausedMessage(n)))
 				}
 			}
 		}
+		tell()
 		return stepErr
 	}
 

@@ -167,6 +167,8 @@ func videoFamily(s string) string {
 		return "avc"
 	case "x265", "h265", "hevc":
 		return "hevc"
+	case "x266", "h266", "vvc":
+		return "vvc"
 	case "xvid", "divx", "mpeg4":
 		return "mpeg4"
 	case "mpeg2", "mpeg2video":
@@ -187,6 +189,8 @@ func videoCodecName(c string) string {
 		return "x264"
 	case "hevc":
 		return "x265"
+	case "vvc":
+		return "x266"
 	case "mpeg2":
 		return "MPEG2"
 	case "mpeg4":

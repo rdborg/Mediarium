@@ -44,6 +44,8 @@ func CodeFor(err error, fallback string) string {
 		return CodeIndexerFetchFailed
 	case hasAny(msg, "too many connections", "connection limit", "max connections"):
 		return CodeUsenetTooMany
+	case hasAny(msg, "the news server isn't available right now"), serverUnavailable(msg):
+		return CodeUsenetUnreachable
 	case hasAny(msg, "refused this username and password", "nntp 481", "nntp 482", "authentication failed", "nntp authenticate"):
 		return CodeUsenetAuthRefused
 	case hasAny(msg, "the download failed") && hasAny(msg, "dial tcp", "no such host", "connection refused", "i/o timeout"):
@@ -107,6 +109,20 @@ func MediaServerCode(err error) string {
 	return CodeMediaServerRefresh
 }
 
+// NamesTheLogin reports whether a news server's own words are about the
+// username, the password or the subscription.
+func NamesTheLogin(answer string) bool {
+	return hasAny(strings.ToLower(answer), "authentication", "password", "credential", "username", "login", "expired", "subscription", "account")
+}
+
+// serverUnavailable reports whether msg holds a news server's "400 service not
+// available" answer. A provider with a fault can send it during the sign-in,
+// so it must not be read as a wrong password.
+func serverUnavailable(msg string) bool {
+	_, answer, found := strings.Cut(msg, "nntp 400: ")
+	return found && !NamesTheLogin(answer)
+}
+
 // UsenetCode says why a news server login could not be used: the provider
 // refused it, the limit of connections was reached or the server could not be
 // reached.
@@ -121,6 +137,8 @@ func UsenetCode(err error) string {
 	case hasAny(msg, "quota", "bandwidth", "limit reached", "limit exceeded"):
 		return CodeUsenetQuota
 	case hasAny(msg, "no such host", "connection refused", "connection reset", "i/o timeout", "timed out", "timeout", "unexpected eof", ": eof", "dial tcp", "network is unreachable", "tls:", "certificate"):
+		return CodeUsenetUnreachable
+	case serverUnavailable(msg):
 		return CodeUsenetUnreachable
 	case hasAny(msg, "refused this username", "nntp 481", "nntp 482", "nntp 502", "authenticat", "unauthorized", "access denied", "invalid login", "login failed"):
 		return CodeUsenetAuthRefused

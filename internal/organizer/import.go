@@ -149,13 +149,8 @@ func FindVideoFiles(dir string, opts ...FindOption) ([]string, error) {
 		if err != nil {
 			rel = filepath.Base(path)
 		}
-		if isSample(rel) {
-			// A "sample" folder is always a sample. A file that only has the word
-			// in its name is one when it is small: a show called "Sample" has
-			// episodes of normal size.
-			if inSampleFolder(rel) || sizeOf(path, info, links) < sampleMaxBytes {
-				return nil
-			}
+		if IsSampleClip(rel, sizeOf(path, info, links)) {
+			return nil
 		}
 		files = append(files, path)
 		return nil
@@ -473,6 +468,13 @@ func copyFile(src, dest string, srcInfo os.FileInfo) (err error) {
 // real video. Pass the path below the folder that was scanned, so a folder
 // the scan started in cannot make every file in it a sample.
 func IsSample(path string) bool { return isSample(path) }
+
+// IsSampleClip is IsSample for a file of a known size. A "sample" folder always
+// holds samples. A file that only has the word in its name is one when it is
+// small: a show called "Sample" has episodes of normal size.
+func IsSampleClip(path string, size int64) bool {
+	return isSample(path) && (inSampleFolder(path) || size < sampleMaxBytes)
+}
 
 // RecoverExtensionlessVideos gives positively identified videos a name the
 // organizer recognizes. Call only in a private, checked download work folder,

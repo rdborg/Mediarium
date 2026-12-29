@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import BrandMark from './BrandMark'
 import Icon, { type IconName } from './Icon'
@@ -7,6 +7,7 @@ import type { OutsideScores } from '../api'
 import { t } from '../i18n'
 import { coverThumb, isMusicCover, THUMB_SIDE } from '../coverThumb'
 import { plainJpeg } from '../imageRetry'
+import { useNearScreen } from '../nearScreen'
 import { useImageRetry } from './useImageRetry'
 
 // Shown when a title has no poster (or its image fails to load): the Mediarium
@@ -78,20 +79,10 @@ export interface CardRibbon {
 // One poster in a grid: the picture and title open the item, a status pill sits
 // on the image, and a row of quick actions (search, monitor, remove...) is
 // always one tap away (on a mouse they appear over the poster on hover).
-// On a long page of lists (Discover) the posters far down are fetched in the background a moment after the
-// page opens, at low priority, instead of only when they are about to scroll into view, so they are there
-// when you arrive. A connection set to save data keeps the usual wait-until-near behaviour.
-const EagerImages = createContext(false)
-export function EagerImagesProvider({ children, afterMs = 1500 }: { children: ReactNode; afterMs?: number }) {
-  const [on, setOn] = useState(false)
-  useEffect(() => {
-    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    if (saver) return
-    const timer = window.setTimeout(() => setOn(true), afterMs)
-    return () => window.clearTimeout(timer)
-  }, [afterMs])
-  return <EagerImages.Provider value={on}>{children}</EagerImages.Provider>
-}
+// A phone or tablet draws the picture together with its card. Decoded later, on its own, an iPhone can leave the
+// place empty until something makes it draw the page again (turning the phone).
+const TOUCH = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches
+const DECODING = TOUCH ? 'sync' : 'async'
 
 // A TMDB poster comes in several sizes. A card is a couple of hundred pixels wide, so the
 // browser gets the 342 wide one, and the 500 wide one only on a sharp screen.
@@ -147,21 +138,24 @@ export default function PosterCard({
   // A poster that fails or hangs is tried again (as a plain JPEG), and again when the app wakes up; after the
   // last try the placeholder shows. See useImageRetry.
   const thumb = isMusicCover(poster)
-  const retry = useImageRetry(poster)
+  // The picture is asked for about two screens before it scrolls into view (see nearScreen.ts), so it is there
+  // when you arrive and a long page never asks for all of its posters at once.
+  const art = useRef<HTMLDivElement>(null)
+  const near = useNearScreen(art)
+  const retry = useImageRetry(near ? poster : undefined)
   const { tries } = retry
   const brokenSrc = retry.gaveUp ? poster : undefined
-  const eager = useContext(EagerImages)
   // The card whose page is open beside the list (the tablet layout) is marked.
   const here = useLocation().pathname
   const current = !!to && !selection && to.split('?')[0] === here
   // A music cover on this server comes as a small thumbnail (the server keeps it), always at low priority so a
   // grid of them never holds up a click.
   const image =
-    poster && brokenSrc !== poster ? (
+    poster && !near ? null : poster && brokenSrc !== poster ? (
       thumb ? (
-        <img key={retry.key} {...retry.img} src={coverThumb(poster)} width={THUMB_SIDE} height={THUMB_SIDE} alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority="low" decoding="async" />
+        <img key={retry.key} {...retry.img} src={coverThumb(poster)} width={THUMB_SIDE} height={THUMB_SIDE} alt="" fetchPriority="low" decoding={DECODING} />
       ) : (
-        <img key={retry.key} {...retry.img} src={tries > 0 ? plainJpeg(cardPoster(poster, 342)) : cardPoster(poster, 342)} srcSet={tries > 0 ? undefined : cardSrcSet(poster)} sizes="(max-width: 700px) 45vw, 240px" alt="" loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'low' : undefined} decoding="async" />
+        <img key={retry.key} {...retry.img} src={tries > 0 ? plainJpeg(cardPoster(poster, 342)) : cardPoster(poster, 342)} srcSet={tries > 0 ? undefined : cardSrcSet(poster)} sizes="(max-width: 700px) 45vw, 240px" alt="" decoding={DECODING} />
       )
     ) : kind === 'music' || kind === 'audiobook' ? <MusicFallback /> : <PosterFallback />
   const wanted = !!state && WANTED.has(state.key)
@@ -175,7 +169,7 @@ export default function PosterCard({
           <rect width="100%" height="100%" rx="12" />
         </svg>
       )}
-      <div className="pcard-art">
+      <div className="pcard-art" ref={art}>
         <ShapeParts kind={kind} />
         {selection ? (
           <button className="pcard-link pcard-select" onClick={(e) => selection.onToggle({ shiftKey: e.shiftKey })} aria-pressed={selection.selected} aria-label={t('Select {title}', { title })}>

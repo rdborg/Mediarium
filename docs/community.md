@@ -74,7 +74,7 @@ Mediarium gets better because people who use it say what is missing or what brok
 | [@brezinajn](https://github.com/brezinajn) | GitHub | The compatible queue lists ignoring the movie and show filters ([#244](https://github.com/rdborg/Mediarium/issues/244)) |
 | [@koendevries](https://github.com/koendevries) | GitHub | Rolling window: keep a few episodes ahead of what you watch ([#245](https://github.com/rdborg/Mediarium/issues/245)) |
 | [@scarzxx](https://github.com/scarzxx) | GitHub | The indexer Test that found nothing on TreZzoR ([#247](https://github.com/rdborg/Mediarium/issues/247)) |
-| [@CodedNil](https://github.com/CodedNil) | GitHub | Seeding from the library after an import ([#248](https://github.com/rdborg/Mediarium/issues/248)) |
+| [@CodedNil](https://github.com/CodedNil) | GitHub | Seeding from the library after an import ([#248](https://github.com/rdborg/Mediarium/issues/248)); filtering the library by who added a title ([#226](https://github.com/rdborg/Mediarium/issues/226)) |
 | LunchboxLingo | In-app report | Opening a book's page from the add panel before adding it |
 | Marco | In-app report | Sorting the book library by series, and filing books in a folder per series, under the author: `Author/Series/01. Title (Year).epub`, as an option ([how it works](books.md#filing-books-by-series)) |
 | Andrey | In-app report | Searching for titles in your own language, such as the Russian name, besides the English one (from the website idea form) |
@@ -83,7 +83,7 @@ Mediarium gets better because people who use it say what is missing or what brok
 | [@Salih800](https://github.com/Salih800) | GitHub | Renaming existing files from the release they came from ([#208](https://github.com/rdborg/Mediarium/issues/208)), and naming files from the details read from the file ([#209](https://github.com/rdborg/Mediarium/issues/209)), reading a season pack named S01 S05 as five seasons, and adding a whole-series pack by hand ([#219](https://github.com/rdborg/Mediarium/issues/219)); custom format scores deciding between releases of the same quality ([#224](https://github.com/rdborg/Mediarium/issues/224)) |
 | [@kryptamine](https://github.com/kryptamine) | GitHub | Fixing the Manage menu on title pages, written as a pull request ([#255](https://github.com/rdborg/Mediarium/pull/255)) |
 | [@knabach-png](https://github.com/knabach-png) | GitHub | NZBIndex asking for an API key it does not need ([#254](https://github.com/rdborg/Mediarium/issues/254)) |
-| [@eduvhc](https://github.com/eduvhc) | GitHub | Making the first administrator from environment variables, written as a pull request ([#256](https://github.com/rdborg/Mediarium/pull/256)) |
+| [@eduvhc](https://github.com/eduvhc) | GitHub | Making the first administrator from environment variables, written as a pull request ([#256](https://github.com/rdborg/Mediarium/pull/256)); a provider for OpenTofu and Terraform ([#265](https://github.com/rdborg/Mediarium/pull/265)) |
 | [@theshadillac](https://github.com/theshadillac) | GitHub | Magnet links from Torznab and Prowlarr indexers that came with spaces around them or a capital letter in "Magnet:" |
 | [@WassawRoki](https://github.com/WassawRoki) | GitHub | A number box for how many downloads run at the same time ([#102](https://github.com/rdborg/Mediarium/issues/102)); choosing which folder new movies and shows go to, and a storage total that counted only one drive on Docker Desktop ([#135](https://github.com/rdborg/Mediarium/issues/135)); a Retry button and picking more than 200 downloads in Activity ([#118](https://github.com/rdborg/Mediarium/issues/118)) |
 | [@shinjuku712](https://github.com/shinjuku712) | GitHub | Adding a download by hand with a magnet link that has spaces in its name ([#124](https://github.com/rdborg/Mediarium/issues/124)) |
@@ -93,8 +93,12 @@ Mediarium gets better because people who use it say what is missing or what brok
 | [@lazy-adams](https://github.com/lazy-adams) | GitHub | Importing a file by hand from any folder ([#110](https://github.com/rdborg/Mediarium/issues/110)) |
 | [@Deemer15](https://github.com/Deemer15) | GitHub | A Books tab on the search results page ([#112](https://github.com/rdborg/Mediarium/issues/112)); searching for book releases without asking movie and TV sites ([#111](https://github.com/rdborg/Mediarium/issues/111)) |
 | [@leestow](https://github.com/leestow) | GitHub | Videos that were unpacked without a file extension, written as a pull request ([#261](https://github.com/rdborg/Mediarium/issues/261), [#262](https://github.com/rdborg/Mediarium/pull/262)) |
-| [@thepixlpirate](https://github.com/thepixlpirate) | GitHub | Choosing a .torrent file on an iPhone ([#263](https://github.com/rdborg/Mediarium/issues/263)) |
+| [@thepixlpirate](https://github.com/thepixlpirate) | GitHub | Choosing a .torrent file on an iPhone ([#263](https://github.com/rdborg/Mediarium/issues/263)); Soulseek in automatic music searches, with an order for the sources ([#264](https://github.com/rdborg/Mediarium/issues/264)) |
 | [@adam-palmer1](https://github.com/adam-palmer1) | GitHub | A private security report about removing torrents after an import (Adam Palmer, CWA Security) |
+| [@HenryMBaldwin](https://github.com/HenryMBaldwin) | GitHub | A default look for everyone ([#267](https://github.com/rdborg/Mediarium/discussions/267)) |
+| [@soulchainer](https://github.com/soulchainer) | GitHub | Warnings about anime folders that no page let you remove ([#269](https://github.com/rdborg/Mediarium/discussions/269)) |
+| [@wesleysmyth](https://github.com/wesleysmyth) | GitHub | Finding where the anime folders are kept ([#269](https://github.com/rdborg/Mediarium/discussions/269)) |
+| [@nightraveth](https://github.com/nightraveth) | GitHub | Archives inside archives with a sample next to them ([#270](https://github.com/rdborg/Mediarium/issues/270)) |
 
 ## Suggest something
 

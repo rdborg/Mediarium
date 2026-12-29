@@ -224,6 +224,18 @@
 :root[data-look='simple'] .kind-glyph :is(.g-top, .g-mid, .g-low, .v-top, .v-mid, .v-low) { stop-color: currentColor; }
 :root[data-look='simple'] .kind-glyph :is(.shine, .logo-depth) { display: none; }
 
+:root[data-look='simple'] .finish-card { background: var(--surface); background-image: none; border: 1px solid var(--border); border-radius: calc(var(--radius) * 2); box-shadow: none; }
+:root[data-look='simple'] .finish-card::before,
+:root[data-look='simple'] .finish-card::after { content: none !important; display: none !important; }
+:root[data-look='simple'] .finish-confetti { display: none !important; }
+:root[data-look='simple'] .finish-mark { filter: none !important; }
+:root[data-look='simple'] .finish-card h1 span { background: none; color: inherit; }
+
+/* ---- Settings > Media types: plain cards -------------------------------- */
+:root[data-look='simple'] .module-grid .module-card { background: var(--surface); background-image: none; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: none; }
+:root[data-look='simple'] .module-grid .module-card::before,
+:root[data-look='simple'] .module-grid .module-card::after { content: none !important; display: none !important; }
+
 /* Small calendar and schedule text uses the normal dim text colour so it stays readable. */
 :root[data-look='simple'] :is(.prog-slot-meta, .prog-time) { color: var(--text-dim); opacity: 1; }
 

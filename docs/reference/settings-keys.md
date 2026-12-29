@@ -161,6 +161,7 @@ The keys the app stores in its settings table. You normally change these from th
 | `music.lyrics_online` | "0" stops the player asking LRCLIB for lyrics a file doesn't have; anything else (including unset) leaves it on |
 | `music.path` | music library folder; falls back to the MUSIC_DIR env default (/music) when unset |
 | `music.show_types` | release types the artist pages list and following adds, a comma separated list of album, ep, single; unset = all three |
+| `music.source_order` | the order automatic music searches try the sources in, for example soulseek,usenet,torrent; only used while soulseek.automatic is on; unset = the best quality from any source |
 | `naming.folders_in_info_language` | "1" names new movie and show folders and files with the title in the info language; unset or "0" keeps the English title |
 | `network.proxy` | e.g. "socks5://user:pass@10.0.0.2:1080" |
 | `network.proxy_for` | e.g. "torrents,indexers" |
@@ -188,7 +189,9 @@ The keys the app stores in its settings table. You normally change these from th
 | `search.min_size_check` | "0" turns the built-in minimum size per quality off (Settings > Finding releases > Quality > Size limits); anything else, including unset, leaves it on |
 | `server.public_url` | the address you open Mediarium at from your own devices (like https://mediarium.example.com); links in notification messages use it; unset = no links |
 | `soulseek.api_key` | encrypted; a read-write slskd API key |
+| `soulseek.automatic` | "1" = automatic music searches ask Soulseek too; off when unset |
 | `soulseek.folder` | the folder slskd downloads into, as Mediarium sees it |
+| `soulseek.queue_minutes` | how long a download may wait in a Soulseek user's queue, in minutes (10 to 2880); unset = 360 |
 | `soulseek.url` | slskd's address (Soulseek for music, api/soulseek.go); unset = off |
 | `stats.choice` | the administrator's answer about sharing anonymous usage numbers: "yes", "no", or unset when not asked yet. Nothing is sent unless it is "yes" (see docs/usage-stats.md) |
 | `stats.install_id` | a random number made when the answer is yes, sent with the numbers so one install counts once; set by the app, cleared on "no" and by "Reset my ID" |
@@ -227,6 +230,7 @@ The keys the app stores in its settings table. You normally change these from th
 | `torrent.skip_junk` | "0" downloads every file of a torrent; anything else (including unset) skips samples and .nfo, .txt, .exe, .url files |
 | `torrent.upload_limit_kb` | upload speed limit of the built-in client in KB/s; empty or unset = no limit, "0" = no uploading at all. Applies in the same hours as the download limit |
 | `ui.artwork_proxy` | unset or "1" loads posters, backdrops and pictures of people through this server (resized, kept here, so the browser never contacts the picture host); "0" lets each browser load them straight from the picture host |
+| `ui.default_look` | the look a browser starts with until somebody picks one in it: "light", "simple" or "light simple"; unset = dark with everything on |
 | `ui.feature_offers` | what an administrator chose for each "switch this on?" offer after an update: JSON {"anime": "never" \| "later:4.0.0"} |
 | `ui.show_advanced` | "1" shows custom formats and format scores on the Quality page; unset follows whether any custom format exists |
 | `ui.trailer_background` | unset or "1" plays the trailer behind movie and show pages for everyone, unless a browser chose otherwise; "0" switches it off for everyone |

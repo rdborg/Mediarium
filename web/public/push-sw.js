@@ -25,6 +25,9 @@ const OFFLINE_PAGE = base + '/offline.html'
 const IMG_CACHE = 'mediarium-img-v1'
 const IMG_PREFIX = base + '/api/img/'
 const IMG_MAX = 500 // pictures kept; the oldest go first
+const IMG_TIDY_EVERY = 40 // pictures saved between clean-ups: listing the cache is slow on a phone
+const IMG_WAIT_MS = 400 // how long the phone's storage may take before the picture is fetched instead
+let imgSaved = 0
 const OFFLINE_FILES = [OFFLINE_PAGE, base + '/offline.js']
 
 self.addEventListener('install', (event) => {
@@ -83,26 +86,29 @@ async function asset(req) {
 // server's Vary says, so a JPEG is never given to a page that asked for AVIF.
 async function picture(event) {
   const req = event.request
-  let cache
-  try {
-    cache = await caches.open(IMG_CACHE)
-    const hit = await cache.match(req)
-    if (hit) return hit
-  } catch {
-    return fetch(req)
-  }
+  const saved = caches
+    .open(IMG_CACHE)
+    .then((c) => c.match(req))
+    .catch(() => undefined)
+  const hit = await Promise.race([saved, new Promise((done) => setTimeout(done, IMG_WAIT_MS))])
+  if (hit) return hit
   const res = await fetch(req)
   if (res.status === 200 && res.type === 'basic' && /\bimmutable\b/.test(res.headers.get('Cache-Control') || '')) {
     const copy = res.clone()
     event.waitUntil(
-      cache
-        .put(req, copy)
-        .then(() => cache.keys())
-        .then((keys) => Promise.all(keys.slice(0, Math.max(0, keys.length - IMG_MAX)).map((k) => cache.delete(k))))
+      caches
+        .open(IMG_CACHE)
+        .then((cache) => cache.put(req, copy).then(() => (imgSaved++ % IMG_TIDY_EVERY === 0 ? tidyPictures(cache) : undefined)))
         .catch(() => undefined),
     )
   }
   return res
+}
+
+// Removes the oldest pictures above the limit.
+async function tidyPictures(cache) {
+  const keys = await cache.keys()
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - IMG_MAX)).map((k) => cache.delete(k)))
 }
 
 // Makes sure the page for a missing server is saved. It is saved when the
@@ -145,7 +151,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(async () => (await caches.match(base + '/offline.js')) || Response.error()))
   } else if (req.method === 'GET' && new URL(req.url).origin === self.location.origin && new URL(req.url).pathname.startsWith(ASSET_PREFIX)) {
     event.respondWith(asset(req))
-  } else if (req.method === 'GET' && !req.headers.has('range') && new URL(req.url).origin === self.location.origin && new URL(req.url).pathname.startsWith(IMG_PREFIX)) {
+  } else if (req.method === 'GET' && !req.headers.has('range') && new URL(req.url).origin === self.location.origin && new URL(req.url).pathname.startsWith(IMG_PREFIX) && new URL(req.url).searchParams.get('f') !== 'jpg') {
+    // (?f=jpg is a second try after a picture hung: it goes past the worker, straight to the server.)
     event.respondWith(picture(event))
   }
 })

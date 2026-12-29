@@ -1414,6 +1414,8 @@ fieldset.group .card, fieldset.group table { max-width: 100%; }
   margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); animation: pop-scale 0.14s ease both; transform-origin: top left;
 }
+.dropdown-list { max-width: calc(100vw - 16px); }
+.dropdown-list .dd-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .dropdown-list li {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 8px;
   font-size: 0.9rem; white-space: nowrap; cursor: pointer; color: var(--text);

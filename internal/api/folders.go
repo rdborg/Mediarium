@@ -106,6 +106,24 @@ func (s *Server) tvFolders() []string {
 	return out
 }
 
+// animeFolders are the anime library's own folders for shows and for films as
+// they stand in tvFolders and movieFolders, "" for one that isn't set or that
+// is also in the list of extra folders.
+func (s *Server) animeFolders() (tv, movies string) {
+	own := func(key, extraKey, main string) string {
+		v, _ := s.Settings.Get(key)
+		if strings.TrimSpace(v) == "" {
+			return ""
+		}
+		v = filepath.Clean(strings.TrimSpace(v))
+		if slices.Contains(s.extraFolders(extraKey, main), v) {
+			return ""
+		}
+		return v
+	}
+	return own(settings.KeyAnimePath, settings.KeyTVExtraPaths, s.tvRoot()), own(settings.KeyAnimeMoviesPath, settings.KeyMoviesExtraPaths, s.moviesRoot())
+}
+
 // chosenFolder returns want when it is one of the folders on offer, else def.
 func chosenFolder(want string, offered []string, def string) string {
 	if want == "" {

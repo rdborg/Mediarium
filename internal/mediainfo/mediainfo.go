@@ -28,7 +28,7 @@ type Info struct {
 
 // Video is the picture track.
 type Video struct {
-	Codec     string  `json:"codec"` // "H.264", "HEVC", "AV1", "VP9", "MPEG-2"...
+	Codec     string  `json:"codec"` // "H.264", "HEVC", "VVC", "AV1", "VP9", "MPEG-2"...
 	Width     int     `json:"width,omitempty"`
 	Height    int     `json:"height,omitempty"`
 	BitDepth  int     `json:"bitDepth,omitempty"` // 8, 10, 12; 0 when the file doesn't say

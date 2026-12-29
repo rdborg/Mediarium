@@ -7,6 +7,7 @@ Posters, backdrops and the photos of actors and directors come from TMDB. By def
 - Each picture is fetched from TMDB's picture host once per size. It is kept in the `img-cache` folder inside your config folder and sent from there.
 - A page asks for the size it needs. A poster card on a phone gets a picture about 342 pixels wide, not the 2000-pixel original. A title page backdrop comes in 780 or 1280 pixels wide, depending on the screen. The sizes are 92, 154, 185, 342, 500, 780, 1280 and the original. A picture is never made bigger than it is.
 - A browser that reads AVIF (a small image format) is sent AVIF. Every other browser gets JPEG, and a transparent PNG logo stays PNG. The first time an AVIF is asked for, the JPEG is sent at once and the AVIF is made in the background. The next visit gets the smaller file. At most two AVIF files are made at a time, so artwork never takes CPU away from downloads and imports.
+- A poster card asks for its picture about two screens before you scroll to it. A long page does not ask for all of its posters at once.
 - Browsers keep each picture for a week. After that, they ask Mediarium if it changed (`304 Not Modified`) and do not download it again.
 - Only signed-in accounts can use it. Someone who is not signed in cannot use your server to fetch pictures.
 

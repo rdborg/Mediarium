@@ -162,11 +162,16 @@ func (s *Server) runMusicPipelineFrom(queueID, artistID, albumID int64, restore 
 		_ = s.MusicRepo.SetAlbumStatus(albumID, restore)
 		message := fmt.Sprintf("%s: %s", label, plain)
 		_ = s.QueueRepo.LogItemEvent(queue.ItemEvent{AlbumID: albumID, Kind: "failed", Level: queue.LevelError, Message: message})
+		tell := func() {}
 		if s.failureNotifyWanted(stepErr, downloadURL, releaseTitle) {
-			s.notifyItem("failed", notify.Item{Media: "album", Title: label, Reason: plain, Release: releaseTitle, LinkPath: fmt.Sprintf("/music/artist/%d", artistID)})
+			tell = func() {
+				s.notifyItem("failed", notify.Item{Media: "album", Title: label, Reason: plain, Release: releaseTitle, LinkPath: fmt.Sprintf("/music/artist/%d", artistID)})
+			}
 		}
 		if blocklisted {
-			s.background(func() { s.retryAlbum(albumID) })
+			s.tellUnlessReplaced(tell, func() bool { return s.retryAlbum(albumID) })
+		} else {
+			tell()
 		}
 		return stepErr
 	}

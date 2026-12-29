@@ -25,6 +25,9 @@ func firstID(ids []string) string {
 
 // resultReleaseIDs are the ids a search result is known by.
 func resultReleaseIDs(r indexers.Result) []string {
+	if ids, ok := soulseekReleaseIDs(r.DownloadURL); ok {
+		return ids
+	}
 	return blocklist.ReleaseIDs(r.IndexerID, r.GUID, r.SizeBytes, r.DownloadURL)
 }
 
@@ -42,6 +45,9 @@ func releaseBlocked(set map[string]bool, r indexers.Result, sc blocklist.Scope) 
 // downloadReleaseIDs are the ids of the upload at a download link, for a grab:
 // the indexer and the guid are the ones that gave the link.
 func (s *Server) downloadReleaseIDs(downloadURL string, sizeBytes int64) []string {
+	if ids, ok := soulseekReleaseIDs(downloadURL); ok {
+		return ids
+	}
 	id, _ := s.indexerOfRelease(downloadURL)
 	var guid string
 	if s.IndexerRepo != nil {
@@ -52,6 +58,9 @@ func (s *Server) downloadReleaseIDs(downloadURL string, sizeBytes int64) []strin
 
 // itemReleaseIDs are the ids of the upload a download is.
 func (s *Server) itemReleaseIDs(item queue.Item) []string {
+	if ids, ok := soulseekReleaseIDs(item.NZBURL); ok {
+		return ids
+	}
 	id, ok := item.IndexerID.Int64, item.IndexerID.Valid
 	if !ok {
 		id, _ = s.indexerOfRelease(item.NZBURL)

@@ -73,6 +73,7 @@ func TestServerTroubleIsLoggedByKind(t *testing.T) {
 		want string // "" means nothing is logged here
 	}{
 		{"refused login", &NNTPError{Code: 481, Message: "Authentication failed"}, problems.CodeUsenetAuthRefused},
+		{"unavailable during the sign-in", &NNTPError{Code: 400, Message: "DENIED*"}, problems.CodeUsenetUnreachable},
 		{"cannot connect", errors.New("dial tcp: lookup news.example.com: no such host"), problems.CodeUsenetUnreachable},
 		{"too many is logged by the gate", &NNTPError{Code: 502, Message: "Too many connections"}, ""},
 		{"a removed server is not a problem", errServerRemoved, ""},

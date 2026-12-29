@@ -142,6 +142,8 @@ func TestCodeFor(t *testing.T) {
 		{"disk text", errors.New("write /d/x: no space left on device"), problems.CodeDiskFull},
 		{"too many", errors.New("Your Usenet provider says there are too many connections on this login."), problems.CodeUsenetTooMany},
 		{"auth", errors.New("the download failed: news.example.com: The provider refused this username and password."), problems.CodeUsenetAuthRefused},
+		{"server unavailable", errors.New("the download failed: news.example.com: The news server isn't available right now. This is usually a short fault at your provider. Try again later."), problems.CodeUsenetUnreachable},
+		{"server unavailable in the server's words", errors.New("nntp authenticate on news.example.com: nntp 400: DENIED*"), problems.CodeUsenetUnreachable},
 		{"unreachable", errors.New("the download failed: dial tcp: lookup news.example.com: no such host"), problems.CodeUsenetUnreachable},
 		{"missing parts found by the check before downloading", errors.New("the download failed: Checked 48 articles; 9 of them are not on your Usenet servers"), problems.CodeUsenetMissingParts},
 		{"missing parts", errors.New("the download failed: 12 articles couldn't be found on your Usenet servers and the release has no PAR2 files to repair it"), problems.CodeUsenetMissingParts},
@@ -201,11 +203,13 @@ func TestIndexerMediaServerAndUsenetCodes(t *testing.T) {
 		}
 	}
 	nn := map[string]string{
-		"nntp 502 Too many connections":  problems.CodeUsenetTooMany,
-		"nntp 481 authentication failed": problems.CodeUsenetAuthRefused,
-		"nntp 502 access denied":         problems.CodeUsenetAuthRefused,
-		"dial tcp: no such host":         problems.CodeUsenetUnreachable,
-		"400 quota exceeded":             problems.CodeUsenetQuota,
+		"nntp 502 Too many connections":                                          problems.CodeUsenetTooMany,
+		"nntp 481 authentication failed":                                         problems.CodeUsenetAuthRefused,
+		"nntp 502 access denied":                                                 problems.CodeUsenetAuthRefused,
+		"dial tcp: no such host":                                                 problems.CodeUsenetUnreachable,
+		"400 quota exceeded":                                                     problems.CodeUsenetQuota,
+		"nntp authenticate on news.example.com: nntp 400: DENIED*":               problems.CodeUsenetUnreachable,
+		"nntp authenticate on news.example.com: nntp 400: authentication failed": problems.CodeUsenetAuthRefused,
 	}
 	for msg, want := range nn {
 		if got := problems.UsenetCode(errors.New(msg)); got != want {

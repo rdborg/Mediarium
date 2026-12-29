@@ -8,6 +8,7 @@ export type TextSize = 'normal' | 'large' | 'larger'
 const BLACK_KEY = 'mediarium-black'
 const TEXT_KEY = 'mediarium-text-size'
 const SIMPLE_KEY = 'mediarium-simple'
+const THEME_KEY = 'mediarium-theme'
 
 function read(key: string): string {
   try {
@@ -35,8 +36,27 @@ export function savedTextSize(): TextSize {
   return v === 'large' || v === 'larger' ? v : 'normal'
 }
 
+// What the administrator picked for browsers where nobody has chosen a look
+// yet. The server writes it into the page (internal/api/static_prefix.go).
+export function defaultLook(): { theme: 'light' | 'dark'; simple: boolean } {
+  const words = (document.querySelector('meta[name="mediarium-look"]')?.getAttribute('content') ?? '').split(' ')
+  return { theme: words.includes('light') ? 'light' : 'dark', simple: words.includes('simple') }
+}
+
+export function savedTheme(): 'light' | 'dark' {
+  const v = read(THEME_KEY)
+  return v === 'light' || v === 'dark' ? v : defaultLook().theme
+}
+
+export function setTheme(theme: 'light' | 'dark') {
+  write(THEME_KEY, theme)
+  document.documentElement.dataset.theme = theme
+  applyLook() // the browser bar colour follows light or dark
+}
+
 export function savedSimple(): boolean {
-  return read(SIMPLE_KEY) === '1'
+  const v = read(SIMPLE_KEY)
+  return v ? v === '1' : defaultLook().simple
 }
 
 // The colour of the browser bar and the phone's status strip. Pure black only
@@ -68,6 +88,6 @@ export function setTextSize(size: TextSize) {
 }
 
 export function setSimple(on: boolean) {
-  write(SIMPLE_KEY, on ? '1' : '')
+  write(SIMPLE_KEY, on ? '1' : '0') // off is a choice too: it wins over the look for new browsers
   applyLook()
 }

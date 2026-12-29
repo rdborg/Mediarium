@@ -2,6 +2,11 @@
    system status strip (index.html), so no black bar is left; the page keeps its own
    content out of the clock, signal and battery icons with the safe-area values. */
 
+/* The app on an iPhone's home screen (fold.ts): without this it opens with an empty strip under the
+   bottom bar that only goes away when the phone is turned. 100vh is the whole screen there, also
+   while the window is still short. When the window is right, it is the same height and nothing scrolls. */
+:root[data-home-screen] { min-height: 100vh; }
+
 /* The light look has pale pages, and the system icons are white. A dark strip
    behind them keeps them readable. It is 0 high where there is no strip. */
 :root[data-theme='light'] body::before {
@@ -30,29 +35,44 @@
    safe area at one side that is not covered, and the bar then sat off to one side. */
 :root[data-fold] .bottom-nav { padding-left: 8px; padding-right: 8px; }
 
-/* Held sideways: the system icons sit at one side. The header keeps its title and the
-   search box. Only the profile and theme buttons go in a strip down that side, under
-   the icons (the page gives the strip its width); the tool buttons (players, help,
-   report, GitHub, support) move to the bottom of the menu on the left, where they
-   already sit on a narrow screen. */
+/* Held sideways: the system icons sit at one side. The page leaves that side free and a panel
+   (FoldRail.tsx) fills it under the icons: profile, theme and the tool buttons (players, help,
+   report, GitHub, support). The header keeps its room for the title and the search box. */
 :root[data-fold='wide'] .app-shell { box-sizing: border-box; }
 :root[data-fold='wide'][data-fold-side='right'] .app-shell { padding-right: var(--fold-strip, 72px); }
 :root[data-fold='wide'][data-fold-side='left'] .app-shell { padding-left: var(--fold-strip, 72px); }
-/* a blurred header would become the box the fixed strip is placed in */
-:root[data-fold='wide'] .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: max(10px, env(safe-area-inset-top, 0px)); }
-:root[data-fold='wide'] .top-tools, :root[data-fold='wide'] .top-actions .demo-chip { display: none; }
-:root[data-fold='wide'] .sidebar .side-tools { display: flex; position: static; background: none !important; padding: 10px 8px 4px; margin-top: auto; justify-content: flex-start; gap: 6px; }
-:root[data-fold='wide'] .top-actions {
-  position: fixed; top: var(--fold-side, 130px); z-index: 60;
-  width: var(--fold-strip, 72px); box-sizing: border-box; padding: 0; margin: 0;
+:root[data-fold='wide'] .topbar { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+/* the page already keeps clear of the strip, so the header does not leave the room a second time */
+:root[data-fold='wide'][data-fold-side='right'] .topbar { padding-right: 12px; }
+:root[data-fold='wide'][data-fold-side='left'] .topbar { padding-left: 18px; }
+.fold-rail {
+  position: fixed; top: var(--fold-side, 130px); bottom: 12px; z-index: 40; box-sizing: border-box;
+  width: calc(var(--fold-strip, 72px) - 12px); padding: 12px 0;
   display: flex; flex-direction: column; align-items: center; gap: 12px;
-  background: none; box-shadow: none; border-radius: 0;
+  border-radius: 24px; background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px var(--rim);
 }
-:root[data-fold='wide'][data-fold-side='right'] .top-actions { right: 0; }
-:root[data-fold='wide'][data-fold-side='left'] .top-actions { left: 0; }
-:root[data-fold='wide'] .top-actions .top-theme { display: inline-flex; }
+:root[data-fold-side='right'] .fold-rail { right: 12px; }
+:root[data-fold-side='left'] .fold-rail { left: 12px; }
+.fold-rail .avatar { width: 40px; height: 40px; min-height: 40px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--accent) 70%, transparent); }
+.fold-rail .top-tools { display: flex; flex-direction: column; gap: 10px; margin: auto 0 0; }
+.fold-rail .top-tools .side-tool { width: 42px; height: 42px; min-height: 42px; border-radius: 12px; }
+.fold-rail .top-tools .side-tool .side-q { font-size: 1.1rem; }
+:root[data-fold='wide'] .sidebar .side-tools { display: none; }
+.side-tip.beside-right { transform: translate(-100%, -50%); }
+.side-tip.beside-left { transform: translate(0, -50%); }
+.side-menu.beside-right { transform: translate(-100%, -100%); }
+/* the closed phone held sideways: the bottom bar is there and the panel is too short for the tools,
+   so they stay in the menu */
+@media (max-height: 560px) {
+  .fold-rail { bottom: auto; }
+  .fold-rail .top-tools { display: none; }
+  :root[data-fold='wide'] .sidebar .side-tools { display: flex; }
+}
+/* a pop-up has the screen to itself */
+body:has(.modal-backdrop:not([hidden])) .fold-rail { visibility: hidden; }
 /* the profile menu opens beside the strip and fits the screen */
-:root[data-fold='wide'] .menu-pop { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); bottom: auto; max-height: calc(100dvh - 24px); overflow-y: auto; }
+:root[data-fold='wide'] .menu-pop { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); bottom: auto; max-height: calc(100dvh - var(--bn-h, 0px) - 24px); overflow-y: auto; }
 :root[data-fold='wide'][data-fold-side='right'] .menu-pop { right: calc(var(--fold-strip, 72px) + 6px); left: auto; }
 :root[data-fold='wide'][data-fold-side='left'] .menu-pop { left: calc(var(--fold-strip, 72px) + 6px); right: auto; }
 

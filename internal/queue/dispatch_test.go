@@ -673,3 +673,27 @@ func TestLineStartsNothingOnceStopped(t *testing.T) {
 		t.Fatalf("the stopped line looked for the next download: %s", logs.String())
 	}
 }
+
+// A download that only waits for somebody else gives up its place, and its end
+// later does not free the place of another.
+func TestLineYieldLetsTheNextOneStart(t *testing.T) {
+	h := newLineHarness(t, 1)
+	first, second, third := h.add(queue.PriorityManual), h.add(queue.PriorityManual), h.add(queue.PriorityManual)
+	h.d.Kick()
+	if got := h.startedIDs(); !reflect.DeepEqual(got, []int64{first}) {
+		t.Fatalf("started %v", got)
+	}
+	h.d.Yield(first)
+	h.d.Yield(first) // again changes nothing
+	if got := h.startedIDs(); !reflect.DeepEqual(got, []int64{first, second}) {
+		t.Fatalf("after the first yields, started %v", got)
+	}
+	h.finish(first, queue.StatusCompleted)
+	if got := h.startedIDs(); !reflect.DeepEqual(got, []int64{first, second}) || h.d.Running() != 1 {
+		t.Fatalf("the end of the first freed the second's place: started %v, running %d", got, h.d.Running())
+	}
+	h.finish(second, queue.StatusCompleted)
+	if got := h.startedIDs(); !reflect.DeepEqual(got, []int64{first, second, third}) {
+		t.Fatalf("started %v", got)
+	}
+}

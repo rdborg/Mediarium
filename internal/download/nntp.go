@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/rdborg/mediarium/internal/netproxy"
+	"github.com/rdborg/mediarium/internal/problems"
 )
 
 // NNTPConn is a single connection to a Usenet server. The engine opens one
@@ -328,6 +329,19 @@ func IsTooManyConnections(err error) bool {
 	return true
 }
 
+// ServerUnavailableMessage is what a person is told when the news server
+// answers that it can't serve anyone at the moment.
+const ServerUnavailableMessage = "The news server isn't available right now. This is usually a short fault at your provider. Try again later."
+
+// isUnavailable reports whether err is the server's "400 service not
+// available" (RFC 3977). Some providers send it in the middle of a sign-in
+// when they have a fault ("400: DENIED"), and it says nothing about the
+// username or password, unless the server's own words do.
+func isUnavailable(err error) bool {
+	var ne *NNTPError
+	return errors.As(err, &ne) && ne.Code == 400 && !problems.NamesTheLogin(ne.Message)
+}
+
 // FriendlyError says what went wrong with a news server in plain words, for
 // the connection test and the download queue. ok is false when there is
 // nothing better to say than the error itself.
@@ -337,6 +351,9 @@ func FriendlyError(err error) (message string, ok bool) {
 	}
 	if IsTooManyConnections(err) {
 		return TooManyConnectionsMessage, true
+	}
+	if isUnavailable(err) {
+		return ServerUnavailableMessage, true
 	}
 	var ne *NNTPError
 	if errors.As(err, &ne) && (ne.Code == 481 || ne.Code == 482 || ne.Code == 502) {

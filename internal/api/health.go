@@ -309,10 +309,21 @@ func (s *Server) collectHealth() []healthItem {
 		{"tv", "TV", tv, "warn", tvMissing, tvReadonly},
 		{"downloads", "Downloads", dl, "error", downloadMissing, downloadReadonly},
 	}
+	// The anime folders are kept in a setting of their own, so they go by their
+	// own name and lead to the page that has it.
+	animeTV, animeMovies := s.animeFolders()
 	for i, f := range s.movieFolders()[min(1, len(s.movieFolders())):] {
+		if f == animeMovies {
+			folders = append(folders, folderCheck{"anime-movies", "Anime movies", f, "warn", moreMovieMissing, moreMovieReadonly})
+			continue
+		}
 		folders = append(folders, folderCheck{"movies-" + strconv.Itoa(i+2), "Movies folder " + strconv.Itoa(i+2), f, "warn", moreMovieMissing, moreMovieReadonly})
 	}
 	for i, f := range s.tvFolders()[min(1, len(s.tvFolders())):] {
+		if f == animeTV {
+			folders = append(folders, folderCheck{"anime", "Anime", f, "warn", moreTVMissing, moreTVReadonly})
+			continue
+		}
 		folders = append(folders, folderCheck{"tv-" + strconv.Itoa(i+2), "TV folder " + strconv.Itoa(i+2), f, "warn", moreTVMissing, moreTVReadonly})
 	}
 	if c := s.movieCopiesRoot(); c != "" {
@@ -323,24 +334,28 @@ func (s *Server) collectHealth() []healthItem {
 	}
 	for _, f := range folders {
 		info := inspectCached(f.path)
+		page := "/settings/media"
+		if f.id == "anime" || f.id == "anime-movies" {
+			page = "/settings/modules"
+		}
 		switch {
 		case !info.Exists || !info.IsDir:
 			addHealth(f.id+"-folder-missing", f.level, fmt.Sprintf("%s folder not found (%s)", f.label, f.path),
 				f.missing,
-				"Fix folders", "/settings/media")
+				"Fix folders", page)
 		case !info.Writable:
 			addHealth(f.id+"-folder-readonly", f.level, fmt.Sprintf("%s folder isn't writable (%s)", f.label, f.path),
 				f.readonly,
-				"Fix folders", "/settings/media")
+				"Fix folders", page)
 		case info.MountKnown && !info.Mounted:
 			addHealth(f.id+"-folder-unmapped", "warn", fmt.Sprintf("%s folder isn't a mapped folder (%s)", f.label, f.path),
 				"Anything saved there is lost when the container is updated. Map a host folder to this path.",
-				"See folders", "/settings/media")
+				"See folders", page)
 		default:
 			if len(info.Warnings) > 0 {
 				addHealth(f.id+"-folder-space", "warn", fmt.Sprintf("%s drive is almost full (%s)", f.label, f.path),
 					"Downloads and imports fail when it runs out of space.",
-					"See folders", "/settings/media")
+					"See folders", page)
 			}
 		}
 	}

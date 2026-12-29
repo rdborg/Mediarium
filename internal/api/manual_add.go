@@ -256,7 +256,7 @@ func (s *Server) handleAddMusicManual(w http.ResponseWriter, r *http.Request) {
 		by := userOrigin(r, origin.Search)
 		s.background(func() {
 			instances, err := s.searchableIndexers()
-			if err != nil || len(instances) == 0 {
+			if err != nil || !s.canSearchMusic(instances) {
 				return
 			}
 			profile, err := s.albumProfile(artist)

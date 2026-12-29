@@ -582,6 +582,7 @@ func TestFriendlyErrorsReadLikeAPersonWroteThem(t *testing.T) {
 	}{
 		{&NNTPError{Code: 502, Message: "Too many connections."}, TooManyConnectionsMessage},
 		{&NNTPError{Code: 481, Message: "Authentication failed"}, "The provider refused this username and password."},
+		{&NNTPError{Code: 400, Message: "DENIED*"}, ServerUnavailableMessage},
 		{&NNTPError{Code: 502, Message: "Access denied"}, "The provider refused this username and password."},
 	}
 	for _, tc := range tests {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { scrollParent } from '../nearScreen'
 import { backoffMs, failed, mayRestart, START, WATCHDOG_MS, woke, type RetryState } from '../imageRetry'
 
 // Keeps a picture honest on a phone. It tries again when the picture fails, and also when it hangs: a
@@ -56,7 +57,7 @@ export function useImageRetry(src: string | undefined) {
           if (near.current) arm()
           else stop()
         },
-        { rootMargin: '300px' },
+        { root: scrollParent(img), rootMargin: '300px 0px' },
       )
       io.observe(img)
     } else {

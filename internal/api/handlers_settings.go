@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -167,8 +168,11 @@ type settingsPayload struct {
 	ArtworkProxy *bool `json:"artworkProxy,omitempty"`
 	// TrailerSound starts that trailer with its sound on (a browser that does
 	// not allow it keeps it muted, and each browser can choose for itself).
-	TrailerSound      *bool `json:"trailerSound,omitempty"`
-	UnmonitorFinished *bool `json:"unmonitorFinished,omitempty"`
+	TrailerSound *bool `json:"trailerSound,omitempty"`
+	// DefaultLook is the look a browser starts with until somebody picks one in
+	// it: "" (dark), "light", "simple" or "light simple".
+	DefaultLook       *string `json:"defaultLook,omitempty"`
+	UnmonitorFinished *bool   `json:"unmonitorFinished,omitempty"`
 	// SeasonPacks looks for a season pack once a season has ended (off unless
 	// switched on; a show can say otherwise for itself).
 	SeasonPacks *bool `json:"seasonPacks,omitempty"`
@@ -439,6 +443,7 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 	trailerBackground := s.trailerBackground()
 	artworkProxy := s.artworkProxy()
 	trailerSound := s.trailerSound()
+	defaultLook := s.defaultLook()
 	subtitlesOn := s.subtitlesEnabled()
 	osUser, _ := s.Settings.Get(settings.KeyOpenSubtitlesUsername)
 	illegalCharMode, _ := s.Settings.Get(settings.KeyIllegalCharMode)
@@ -543,6 +548,7 @@ func (s *Server) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 		TrailerBackground:          &trailerBackground,
 		ArtworkProxy:               &artworkProxy,
 		TrailerSound:               &trailerSound,
+		DefaultLook:                &defaultLook,
 		UnmonitorFinished:          &unmonitorFinished,
 		SeasonPacks:                &seasonPacks,
 		AddMonitored:               &addMonitored,
@@ -995,6 +1001,16 @@ func (s *Server) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.TrailerSound != nil {
 		if err := setBool(tx, settings.KeyTrailerSound, *req.TrailerSound); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
+	if req.DefaultLook != nil {
+		if !slices.Contains(defaultLooks, *req.DefaultLook) {
+			writeError(w, http.StatusBadRequest, "That look isn't one Mediarium has.")
+			return
+		}
+		if err := tx.Set(settings.KeyDefaultLook, *req.DefaultLook, false); err != nil {
 			writeError(w, http.StatusInternalServerError, err.Error())
 			return
 		}

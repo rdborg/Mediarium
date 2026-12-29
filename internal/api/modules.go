@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 
 	"github.com/rdborg/mediarium/internal/settings"
 )
@@ -313,6 +314,20 @@ func (s *Server) requireModule(w http.ResponseWriter, module string) bool {
 func (s *Server) trailerSound() bool {
 	v, _ := s.Settings.Get(settings.KeyTrailerSound)
 	return v == "1"
+}
+
+// defaultLooks are the looks a browser can start with: dark unless "light" is
+// in it, and the plain Simple look when "simple" is.
+var defaultLooks = []string{"", "light", "simple", "light simple"}
+
+// defaultLook is the look of a browser in which nobody has picked one yet
+// (Settings > Basics > General); "" is the dark, full look.
+func (s *Server) defaultLook() string {
+	v, _ := s.Settings.Get(settings.KeyDefaultLook)
+	if !slices.Contains(defaultLooks, v) {
+		return ""
+	}
+	return v
 }
 
 // artworkProxy says whether posters and backdrops are loaded through this

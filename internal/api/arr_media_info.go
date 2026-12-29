@@ -116,6 +116,8 @@ func arrVideoCodec(c string) string {
 		return "h264"
 	case "HEVC":
 		return "h265"
+	case "VVC":
+		return "h266"
 	case "MPEG-2":
 		return "MPEG2"
 	case "MPEG-4":

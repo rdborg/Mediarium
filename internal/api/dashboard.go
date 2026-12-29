@@ -427,6 +427,7 @@ func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 	// A kind with more folders (Settings > Library and files > Folders) gets a card for
 	// each: the main one keeps the totals less what the extra ones hold, and
 	// the one new titles go to right now is marked.
+	animeTV, animeMovies := s.animeFolders()
 	kindFolders := func(on bool, kind, label, moreLabel string, roots []string, totalBytes int64, totalItems int, itemsLabel string, bytesByRoot map[string]int64, itemsByRoot map[string]int, newFolder string) []dashFolder {
 		main := ""
 		if len(roots) > 0 {
@@ -437,7 +438,14 @@ func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 		}
 		var extra []dashFolder
 		for i, root := range roots[min(1, len(roots)):] {
-			d := mkFolder(fmt.Sprintf("%s-extra-%d", kind, i+1), moreLabel, root, bytesByRoot[root], itemsByRoot[root], itemsLabel)
+			key, name := fmt.Sprintf("%s-extra-%d", kind, i+1), moreLabel
+			switch {
+			case kind == "tv" && root == animeTV:
+				key, name = "tv-extra-anime", "Anime folder"
+			case kind == "movies" && root == animeMovies:
+				key, name = "movies-extra-anime", "Anime movies folder"
+			}
+			d := mkFolder(key, name, root, bytesByRoot[root], itemsByRoot[root], itemsLabel)
 			d.NewTitles = newFolder == root
 			totalBytes -= bytesByRoot[root]
 			totalItems -= itemsByRoot[root]

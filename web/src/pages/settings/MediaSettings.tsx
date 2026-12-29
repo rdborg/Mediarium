@@ -4,7 +4,7 @@ import MetadataFilesCard from '../../components/MetadataFilesCard'
 import RenameCard from '../../components/RenameCard'
 import ScriptCard from '../../components/ScriptCard'
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useToast } from '../../components/Toast'
 import { api, type Settings as SettingsData } from '../../api'
 import FolderStatus from '../../components/FolderStatus'
@@ -16,7 +16,7 @@ import { useModules } from '../../ModulesContext'
 import { firstError, folderPath, required } from '../../validate'
 import { coreParent, pathInside, type FolderKind } from '../../setupHelpers'
 import { FieldError, FormProblem, useValidation } from '../../useValidation'
-import { t } from '../../i18n'
+import { t, tx } from '../../i18n'
 import TipLabel from '../../components/TipLabel'
 
 // A quick check while typing; the full one (known tokens, padding, a title
@@ -342,6 +342,7 @@ function LibrarySection({ part, onSettings }: { part: 'folders' | 'naming'; onSe
           <ExtraFolders kind="movies" />
           <ExtraFolders kind="tv" />
         </div>
+        <AnimeFoldersNote />
       </fieldset>
 
       <fieldset className="group folders span-all">
@@ -491,5 +492,23 @@ export function NamingSettings() {
       <RenameCard keepOriginalNames={keepNames} />
       <ScriptCard />
     </div>
+  )
+}
+
+// The anime library's folders are set on another page. The Dashboard and the
+// warnings lead here, so say where they are when one is set.
+function AnimeFoldersNote() {
+  const [folders, setFolders] = useState<string[]>([])
+  useEffect(() => {
+    api
+      .getAnimeSettings()
+      .then((s) => setFolders([s.path, s.moviesPath].filter(Boolean)))
+      .catch(() => undefined)
+  }, [])
+  if (folders.length === 0) return null
+  return (
+    <p style={{ marginBottom: 0 }}>
+      {tx('The anime library also uses {folders}. You change that under {link}.', { folders: <code>{folders.join(', ')}</code>, link: <Link to="/settings/modules">{t('Media types')}</Link> })}
+    </p>
   )
 }

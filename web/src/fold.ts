@@ -116,6 +116,7 @@ export function foldInUse(f = readFacts()): boolean {
 // screen is held), data-fold-side says which side strip holds the system icons.
 export function applyFold() {
   const root = document.documentElement
+  const before = root.dataset.fold
   const f = readFacts()
   if (foldInUse(f)) {
     root.dataset.fold = f.innerW >= f.innerH ? 'wide' : 'tall'
@@ -129,6 +130,16 @@ export function applyFold() {
   }
   root.style.setProperty('--fold-top', `${savedTop()}px`)
   root.style.setProperty('--fold-side', `${savedSide()}px`)
+  if (root.dataset.fold !== before) watchers.forEach((run) => run())
+}
+
+// The way the phone is held while the layout is on ("tall" or "wide"), for the parts of
+// the page that change with it (FoldRail.tsx).
+const watchers = new Set<() => void>()
+export const foldPosture = (): string => document.documentElement.dataset.fold ?? ''
+export function watchFold(run: () => void): () => void {
+  watchers.add(run)
+  return () => void watchers.delete(run)
 }
 
 export function setFold(choice: FoldChoice) {
@@ -163,7 +174,7 @@ function nudge() {
     // A second poke for a window that kept its old size: one pixel more height for a
     // frame makes the page measure itself again.
     const root = document.documentElement
-    root.style.minHeight = 'calc(100dvh + 1px)'
+    root.style.minHeight = 'calc(100vh + 1px)'
     window.requestAnimationFrame(() => {
       root.style.minHeight = ''
       window.scrollTo(window.scrollX, window.scrollY)
@@ -183,6 +194,10 @@ function settle(run: () => void) {
 // startFold applies the layout now and again whenever the screen changes shape
 // (turning the phone, opening or closing the fold).
 export function startFold() {
+  // An app on an iPhone's home screen (only an iPhone or iPad has this value) opens with a page that is too short by the
+  // height of the clock strip, and paints nothing below it. It gives the page the whole
+  // screen once the page itself is as tall as the screen, which this mark asks for (fold.css).
+  if ((navigator as { standalone?: boolean }).standalone === true) document.documentElement.dataset.homeScreen = '1'
   const run = () => applyFold()
   if (document.body) run()
   else document.addEventListener('DOMContentLoaded', run, { once: true })

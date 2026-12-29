@@ -76,9 +76,12 @@ func (p pageSet) forPath(path string) *preparedFile {
 	return p.manifests[strings.TrimPrefix(path, "/")]
 }
 
-func preparePages(sub fs.FS, base string) pageSet {
+func preparePages(sub fs.FS, base, look string) pageSet {
 	var set pageSet
 	if page, err := fs.ReadFile(sub, "index.html"); err == nil {
+		if look != "" {
+			page = withHeadTag(page, `<meta name="mediarium-look" content="`+html.EscapeString(look)+`" />`)
+		}
 		set.index = newPreparedFile(rewritePage(page, base), "text/html; charset=utf-8")
 		set.books = newPreparedFile(rewritePage(bookshelfPage(page), base), "text/html; charset=utf-8")
 	}
@@ -111,12 +114,18 @@ var pageAddress = regexp.MustCompile(`\b(src|href)="\.?/([^/"])`)
 func rewritePage(page []byte, base string) []byte {
 	out := pageAddress.ReplaceAll(page, []byte(`${1}="`+base+`/${2}`))
 	if base != "" {
-		tag := []byte(`<meta name="mediarium-base" content="` + html.EscapeString(base) + `" />`)
-		if loc := headOpen.FindIndex(out); loc != nil {
-			out = append(out[:loc[1]:loc[1]], append(tag, out[loc[1]:]...)...)
-		}
+		out = withHeadTag(out, `<meta name="mediarium-base" content="`+html.EscapeString(base)+`" />`)
 	}
 	return out
+}
+
+// withHeadTag puts a tag at the start of the page's head.
+func withHeadTag(page []byte, tag string) []byte {
+	loc := headOpen.FindIndex(page)
+	if loc == nil {
+		return page
+	}
+	return append(page[:loc[1]:loc[1]], append([]byte(tag), page[loc[1]:]...)...)
 }
 
 var headOpen = regexp.MustCompile(`(?i)<head[^>]*>`)

@@ -576,6 +576,8 @@ func normalizeVideoCodec(s string) string {
 		return "h264"
 	case "h265", "x265", "hevc":
 		return "hevc"
+	case "h266", "x266", "vvc":
+		return "vvc"
 	case "mpeg2", "mpeg2video":
 		return "mpeg2"
 	}

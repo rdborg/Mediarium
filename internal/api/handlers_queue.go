@@ -561,7 +561,7 @@ func (s *Server) blocklistQueueItem(item queue.Item, itemOnly bool) error {
 	case item.SeriesID > 0:
 		s.background(func() { s.searchSeriesInBackground(item.SeriesID) })
 	case item.AlbumID > 0:
-		s.background(func() { s.retryAlbum(item.AlbumID) })
+		s.background(func() { _ = s.retryAlbum(item.AlbumID) })
 	case item.BookID > 0:
 		s.background(func() { s.searchBook(item.BookID, books.Format(item.BookFormat), true, origin.Origin{}) })
 	}

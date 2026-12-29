@@ -21,6 +21,7 @@ import BrandMark from './BrandMark'
 import CommandPalette from './CommandPalette'
 import PageLoading from './PageLoading'
 import FeedbackNudge from './FeedbackNudge'
+import FoldRail, { useFoldWide } from './FoldRail'
 import ImportBanner from './ImportBanner'
 import Icon, { type IconName } from './Icon'
 import KindGlyph from './KindGlyph'
@@ -191,6 +192,7 @@ function Shell() {
 
   // On a phone the search is an icon that opens a bar over the header.
   const [searchOpen, setSearchOpen] = useState(false)
+  const foldWide = useFoldWide()
   useEffect(() => {
     if (!searchOpen) return
     document.querySelector<HTMLInputElement>('.top-search input')?.focus()
@@ -596,7 +598,7 @@ function Shell() {
           <button type="button" className="icon-btn search-toggle" onClick={() => setSearchOpen(true)} aria-label={t('Search')}>
             <Icon name="search" size={19} />
           </button>
-          <div className="top-actions">
+          {!foldWide && <div className="top-actions">
             {demoEnabled() && (
               <span className="demo-chip" title={t('Sample data is showing. Turn it off from your profile menu.')}>
                 <Icon name="flask" size={14} /> <span className="demo-chip-label">{t('Demo data')}</span>
@@ -607,7 +609,7 @@ function Shell() {
               <ThemeToggle />
             </span>
             <ProfileMenu />
-          </div>
+          </div>}
         </header>
         <ImportBanner />
         <main id="main" className="content" ref={mainRef} tabIndex={-1}>
@@ -624,6 +626,11 @@ function Shell() {
         <ReportHost />
         <CommandPalette />
         <BottomNav active={active} menuOpen={menuOpen} onMenu={() => setMenuOpen((o) => !o)} />
+        {foldWide && (
+          <FoldRail>
+            <SideTools ebooksOn={ebooksOn} audiobooksOn={audiobooksOn} musicOn={musicOn} homes={homes} apps={apps} showSupport={admin && showSupport} variant="rail" />
+          </FoldRail>
+        )}
       </div>
     </div>
   )

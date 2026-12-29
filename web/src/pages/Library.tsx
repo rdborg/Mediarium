@@ -39,6 +39,7 @@ import { compareTitles } from '../titleSort'
 import { looseIncludes } from '../looseText'
 import { largestFirst, libraryTotalText, sumBytes } from '../diskTotals'
 import { compareByProfile, matchesProfile, profileFilterOptions, profileName } from '../libraryProfile'
+import { addedByOptions, addedByUseful, matchesAddedBy, NOBODY } from '../libraryAddedBy'
 import { redoAnswerText, redoRequest } from '../shortFile'
 import { fileFilterOptions, fileFiltersActive, langName, matchesFileFilters, NO_FILE_FILTERS, type FileFilters } from '../fileInfo'
 
@@ -71,6 +72,7 @@ interface Item {
   genres: string[]
   tags: string[]
   rootPath?: string // the library folder chosen for it (left out = the main one)
+  addedBy?: { id: number; name: string } // the account that added it (left out = not known)
   gettingDetails: boolean // an import is still filling in this title's details
   copies: number // second copies kept in another quality
   released: string // "2024-03-01", or the year alone when that is all there is
@@ -111,6 +113,7 @@ function fromMovie(m: Movie, queue: QueueItem[]): Item {
     state: detailsState(m) ?? movieState(m, queue), live: progressFor(queue, (q) => q.movieId === m.id && !q.seriesId), genres: m.genres ?? [], tags: m.tags ?? [], rootPath: m.rootPath,
     gettingDetails: !!m.detailsState,
     copies: m.copies ?? 0,
+    addedBy: m.addedBy ?? undefined,
     released: m.releaseDate || (m.year ? String(m.year) : ''),
     sizeBytes: m.sizeBytes ?? 0,
     showStatus: '',
@@ -127,6 +130,7 @@ function fromSeries(s: Series, queue: QueueItem[]): Item {
     state: detailsState(s) ?? seriesState(s, queue), live: progressFor(queue, (q) => q.seriesId === s.id), genres: s.genres ?? [], tags: s.tags ?? [], rootPath: s.rootPath,
     gettingDetails: !!s.detailsState,
     copies: s.copies ?? 0,
+    addedBy: s.addedBy ?? undefined,
     released: s.firstAirDate || (s.year ? String(s.year) : ''),
     sizeBytes: s.sizeBytes ?? 0,
     showStatus: s.showStatus ?? '',
@@ -181,7 +185,7 @@ export default function Library({ pane = false }: { pane?: boolean }) {
   // Searching and monitoring need the "manage" permission; a viewer only looks.
   const canManage = can(me, 'manage')
   // The tab and the filters live in the address, so Back from a title brings the list back as it was.
-  const [ui, patchUi] = useUrlState({ kind: pane ? paneDefaultTab(loc.pathname) : 'movie', st: 'all', q: '', genre: '', tag: '', decade: '', collection: '', profile: '', folder: '', ...NO_FILE_FILTERS })
+  const [ui, patchUi] = useUrlState({ kind: pane ? paneDefaultTab(loc.pathname) : 'movie', st: 'all', q: '', genre: '', tag: '', decade: '', collection: '', profile: '', folder: '', by: '', ...NO_FILE_FILTERS })
   const { on } = useModules()
   const musicOn = on('music')
   const booksOn = on('ebooks') || on('audiobooks')
@@ -332,6 +336,9 @@ export default function Library({ pane = false }: { pane?: boolean }) {
   // With the anime library on, anime shows have their own tab and the TV tab the others.
   const tabShows = useMemo(() => (shows && animeOn ? shows.filter((s) => !!s.anime === onAnime) : shows), [shows, animeOn, onAnime])
   const items = kind === 'movie' ? movies : tabShows
+  // Who added what is for administrators; a person in the address is ignored when there is nothing to choose between.
+  const addedBy = useMemo(() => addedByOptions(admin ? (items ?? []) : []), [admin, items])
+  const byFilter = addedByUseful(addedBy) ? ui.by : ''
   const shown = useMemo(() => {
     if (!items) return null
     const test = FILTERS[kind].find((f) => f.id === filter)?.test ?? (() => true)
@@ -347,6 +354,7 @@ export default function Library({ pane = false }: { pane?: boolean }) {
         matchesProfile(i, profileFilter, defaultProfile, defaultTvProfile) &&
         (!folderOn || !folderFilter || (i.rootPath || folderChoices[0] || '') === folderFilter) &&
         (!inCollection || inCollection.has(i.id)) &&
+        matchesAddedBy(i, byFilter) &&
         matchesFileFilters(i.media, fileFilters),
     )
     if (sort === 'title') list.sort((a, b) => compareTitles(a.title, b.title))
@@ -356,13 +364,13 @@ export default function Library({ pane = false }: { pane?: boolean }) {
     else if (sort === 'profile') list.sort((a, b) => compareByProfile(a, b, profiles, defaultProfile, defaultTvProfile, (x, y) => compareTitles(x.title, y.title)))
     if (reverse) list.reverse()
     return list
-  }, [items, kind, filter, text, sort, reverse, genre, tag, decade, profileFilter, folderFilter, folderOn, folderChoices, profiles, defaultProfile, defaultTvProfile, collection, collections, fileFilters])
+  }, [items, kind, filter, text, sort, reverse, genre, tag, decade, profileFilter, folderFilter, folderOn, folderChoices, profiles, defaultProfile, defaultTvProfile, collection, collections, byFilter, fileFilters])
   // Everything that narrows the list (sorting does not), and the way back.
-  const filtersActive =text.trim() !== '' || filter !== 'all' || genre !== '' || tag !== '' || decade !== '' || profileFilter !== '' || (folderOn && folderFilter !== '') || (kind === 'movie' && collection !== '') || fileFiltersActive(fileFilters)
+  const filtersActive =text.trim() !== '' || filter !== 'all' || genre !== '' || tag !== '' || decade !== '' || profileFilter !== '' || (folderOn && folderFilter !== '') || (kind === 'movie' && collection !== '') || byFilter !== '' || fileFiltersActive(fileFilters)
   // What the files of this tab take on disk, for the line at the end of the chips.
   const totalText = useMemo(() => libraryTotalText(sumBytes(items ?? []), sumBytes(shown ?? []), filtersActive, kind), [items, shown, filtersActive, kind])
   function clearFilters() {
-    patchUi({ q: '', st: 'all', genre: '', tag: '', decade: '', collection: '', profile: '', folder: '', ...NO_FILE_FILTERS })
+    patchUi({ q: '', st: 'all', genre: '', tag: '', decade: '', collection: '', profile: '', folder: '', by: '', ...NO_FILE_FILTERS })
   }
   const fileOptions = useMemo(() => fileFilterOptions(items ?? []), [items])
   const langOption = (code: string) => ({ value: code, label: `${langName(code)} (${code.toUpperCase()})` })
@@ -721,6 +729,9 @@ export default function Library({ pane = false }: { pane?: boolean }) {
         )}
         {folderOn && (
           <Dropdown icon="folder" label={t('In folder')} value={folderFilter} onChange={setFolderFilter} options={[{ value: '', label: t('All folders') }, ...folderChoices.map((f) => ({ value: f, label: `${f} (${folderCounts.get(f) ?? 0})` }))]} />
+        )}
+        {addedByUseful(addedBy) && (
+          <Dropdown icon="user" label={t('Added by')} value={byFilter} onChange={(v) => patchUi({ by: v })} options={[{ value: '', label: t('Added by anyone') }, ...addedBy.people.map((p) => ({ value: String(p.id), label: `${p.name} (${p.count})` })), ...(addedBy.nobody > 0 ? [{ value: NOBODY, label: `${t('No account recorded')} (${addedBy.nobody})` }] : [])]} />
         )}
         {fileOptions.videoCodecs.length > 0 && (
           <>

@@ -7,12 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -85,11 +87,14 @@ func (s *Server) runPipeline(queueID, movieID int64, movieTitle string, movieYea
 		_ = s.QueueRepo.LogActivity(movieID, "failed", message)
 		failedItem := s.movieItemByID(movieID, movieTitle, movieYear, tmdbID)
 		failedItem.Reason, failedItem.Release = plain, releaseTitle
+		tell := func() {}
 		if s.failureNotifyWanted(stepErr, downloadURL, releaseTitle) {
-			s.notifyItem("failed", failedItem)
+			tell = func() { s.notifyItem("failed", failedItem) }
 		}
 		if blocklisted {
-			s.retryAfterBadRelease(movieID, 0)
+			s.retryAfterBadRelease(movieID, 0, nil, tell)
+		} else {
+			tell()
 		}
 		return stepErr
 	}
@@ -1219,6 +1224,11 @@ func unpackArchives(dir string) error {
 // unpackArchivesWatched is unpackArchives that stops when ctx ends and tells w
 // how far it has come. It returns how many bytes of archives it unpacked and
 // how long that took.
+//
+// Some releases are an archive that holds archives. When nothing but archives
+// came out, those are unpacked as well, up to maxUnpackLevels deep. A sample
+// clip next to them doesn't count (GitHub #270). An archive that comes out next
+// to the real video (a zip of subtitles) is left as it is.
 func unpackArchivesWatched(ctx context.Context, dir string, w *unpackWatch) (int64, time.Duration, error) {
 	extractor := organizer.NewExtractor()
 	extractor.Context = ctx
@@ -1231,20 +1241,69 @@ func unpackArchivesWatched(ctx context.Context, dir string, w *unpackWatch) (int
 	}
 	var bytes int64
 	var took time.Duration
-	for i, a := range archives {
-		if w != nil {
-			w.begin(i+1, len(archives))
-			extractor.Progress = w.report
+	for level := 1; len(archives) > 0; level++ {
+		before := filesUnder(dir)
+		for i, a := range archives {
+			if w != nil {
+				w.begin(i+1, len(archives))
+				extractor.Progress = w.report
+			}
+			if err := extractor.Extract(a, filepath.Dir(a)); err != nil {
+				return bytes, took, err
+			}
+			if w != nil {
+				n, d := w.end()
+				bytes, took = bytes+n, took+d
+			}
 		}
-		if err := extractor.Extract(a, filepath.Dir(a)); err != nil {
+		if level == maxUnpackLevels {
+			break
+		}
+		var fresh []string
+		for f := range filesUnder(dir) {
+			if !before[f] && !sampleVideo(dir, f) {
+				fresh = append(fresh, f)
+			}
+		}
+		if !organizer.OnlyArchives(fresh) {
+			break
+		}
+		all, err := organizer.FindPrimaryArchivesDeep(dir)
+		if err != nil {
 			return bytes, took, err
 		}
-		if w != nil {
-			n, d := w.end()
-			bytes, took = bytes+n, took+d
-		}
+		archives = slices.DeleteFunc(all, func(a string) bool { return before[a] })
 	}
 	return bytes, took, nil
+}
+
+// maxUnpackLevels is how deep archives inside archives are unpacked.
+const maxUnpackLevels = 3
+
+// filesUnder is every file in dir and the folders in it, with its full path.
+func filesUnder(dir string) map[string]bool {
+	out := map[string]bool{}
+	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			out[path] = true
+		}
+		return nil
+	})
+	return out
+}
+
+// sampleVideo reports whether the file at path, somewhere below dir, is a
+// short sample of the release and not the video itself.
+func sampleVideo(dir, path string) bool {
+	if !organizer.IsVideoFile(path) {
+		return false
+	}
+	rel, err := filepath.Rel(dir, path)
+	if err != nil {
+		return false
+	}
+	info, err := os.Stat(path)
+	return err == nil && organizer.IsSampleClip(rel, info.Size())
 }
 
 // archivePasswordFile holds the password of a download's archives, inside the
